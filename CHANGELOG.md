@@ -56,6 +56,356 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
+### 2026-12-23: Password block stays within the protected article (awaiting owner review)
+
+Not yet released. Issue #34, `ProtectedContent.tsx` only.
+
+- **Position:** the password block was `position: fixed` in the center of the
+  screen, so it covered the open demo and the footer area. It is now sticky
+  inside the article wrapper: it holds the middle of the screen while the article
+  is in view, and stops 140px below the article's top (`RAMP_PX`, where the blur
+  reaches full strength) and at its end. A first version that scrolled away with
+  the article was replaced at the owner's request. A `min-h-[28rem]` on the gated
+  wrapper contains the block when an article is short.
+- **Blur edges:** the veil now reaches past the article's sides and end (20px on
+  phones, 40px from `md`) and fades out over that distance, so blurred images no
+  longer end in a straight cut at the column edge.
+- **Removed:** the full-screen scrim, `role="dialog"` with `aria-modal` (now a
+  labelled region), and autofocus. The block is often below the fold when it
+  appears, and a focused field there would swallow the reader's scroll keys.
+- **Verified** in `next dev` with a 100px scroll sweep at 375, 768, 1024, and
+  1440px: 0px outside the article, and a constant screen position while the
+  article is in view.
+
+### 2026-10-12: Reddit evidence on Zeto; unused face files removed (awaiting owner review)
+
+Not yet released (after `4d83b5f`).
+
+- **Reddit:** the Research paragraph is split. After the r/personalfinance
+  sentences comes the coded say/want/value board (`research-say-want-value.jpg`,
+  already on Storage, curl 200) as an `MDXImage` with click-to-zoom, then one
+  sentence quoting a poster who "pay[s] the minimum repayment fee" on a 23
+  percent personal loan, which leads into the interviews. The "$20000" in that
+  post is local currency, so the copy says "25 and in debt" without a figure.
+- **Removed:** `interview-face-a` to `-d` deleted from Storage by name (now
+  404; never referenced by `4d83b5f`), and `media-src` 56 to 59 deleted. No
+  prune run.
+- **Owner decisions:** interviewee ages and degrees stay in the labels.
+- **Deleted:** the original collage with participant names,
+  `research-interviews.jpg`, removed from Storage (404); the local original moved
+  out of `media-src` to `../media-private/` so a sync cannot re-upload it.
+
+### 2026-10-12: Zeto mockups, journey map pan, interview sequence, sankey pool (released)
+
+- **Animated mockups:** `PaymentSlider` (the Make Payment slider, alerts raised
+  and dismissed per stop) and `ZetoChat` (explanation, typed question, streamed
+  answer, highlights, then the CTA, looping), built in code, not screenshots.
+  Each rises in on first view, then plays. The Minimum stop holds 3.8s.
+- **Journey map:** `JourneyMap` = `ScrollImage` + a four-part legend row.
+  `ScrollImage` now pans at every width (no swipe strip that catches the
+  scroll), only while the whole frame is on screen, with the frame height
+  capped at 55svh and the width always the full column. Lens desktop only.
+  Furniture's blueprint shares the change.
+- **Interview sequence:** `ZoomSequence`, the 01 to 04 zoom from the review
+  demo (notes, highlights, insights, all interviews), with an in-frame timed
+  label and click to pause. Images `interview-seq-*` (media-src 52 to 55),
+  with ages, degrees, and a health mention pixelated.
+- **Research sankey:** step 00 "Community observation" is one large input band
+  the full height of the chart, narrowing into 01; the rest is drawn at half
+  height, centred on it.
+- **Quote:** `PullQuote`, the Interviewee 02 line set larger than display type.
+
+### 2026-10-12: Interview calls open the Zeto interview animation; real notes for Interviewee 02 (awaiting owner review)
+
+Not yet released.
+
+- **Intro image:** the interview-call collage with participant names
+  pixelated (the Meet name label, the call title, and a second tile's label;
+  the owner's own label kept), `media-src` 60 → `research-interviews-anon.jpg`,
+  uploaded with `scripts/upload-media.mjs` explicit mode and curl-verified 200.
+- **`ZoomSequence`** (built in a parallel session) takes an optional `intro`
+  image ({ src, alt, width, height }). It prepends an "Interviews" step
+  (3200ms) on the first step's frame. The image fades in over the empty board
+  and out in place, then the first notes layer fades in (extra 0.45s delay).
+  On every loop the last step's layers fade first and the intro comes back
+  (0.7s wait). Layer `from` values in MDX are unchanged; the component shifts
+  them. Reduced motion skips the intro (shows the last step, still).
+  This replaced a first pass with four face bubbles, at the owner's request.
+  The bubble files (`media-src` 56 to 59, `interview-face-a` to `-d` on
+  Storage) are unused now.
+- **Interviewee 02's real notes** replace the two retyped note cards: the
+  column cropped from the full interview board with the age line and the
+  therapist mention pixelated, `media-src` 61 → `interview-02-notes.jpg`
+  (1202x2190, 628 KB), curl-verified 200. Shown as an `MDXImage`, so it is full
+  column width with click-to-zoom. The caption names the interviewee by career
+  stage only. (In `ImageFrame` default mode a lone portrait card shrinks to its
+  aspect fraction of the track, about 307px here, too small to read.)
+- **Quote:** the Interviewee 02 `Dek` is now `<PullQuote>`, a component from the
+  parallel session, swapped at its request.
+- **Anonymity, per the owner:** faces are never matched 1:1 to interview
+  content. The intro never moves toward a column, and it fades out before any
+  notes appear. The board layers and the notes crop have ages, degrees, and
+  the therapist mention pixelated.
+
+### 2026-10-12: Zeto and furniture copy sweep, same rules as Oria (awaiting owner review)
+
+Not yet released. MDX copy only; no facts or media changed.
+
+- **Zeto:** 28 sentences, alt texts, and UI strings with a colon or semicolon
+  rewritten, now zero (several were introduced in the 10-11 pass). Interview
+  note alts now read "A note from…" instead of "Insight: …"; the untested
+  paragraph lists its open questions in first person. Highlights stay at two.
+- **Furniture:** 23 colon or semicolon sentences rewritten, now zero.
+  Highlights eight down to one ("Acting the service out taught more than
+  analyzing it."); the three design directions are a plain list. Removed
+  "X, not Y" slogans ("The convention is broken, not the person", "not a
+  bolt-on", "not just screens", "not by SKU", "performed, not diagrammed"),
+  the figurative "Boston stages a small disaster" and "the service almost
+  defined itself", and "instability, not taste" (it read against the
+  taste-first service). Brief summary no longer repeats the title. Blueprint
+  caption describes the scroll-linked pan instead of telling the reader to
+  scroll. Participant quotes unchanged.
+
+### 2026-10-12: Oria copy sweep for colons and other automated patterns (awaiting owner review)
+
+Not yet released. Oria MDX copy only; no facts or media changed.
+
+- **Colons and semicolons:** 17 sentences, captions, and alt texts that leaned
+  on a colon or semicolon rewritten as plain sentences, now zero. The owner
+  flagged "too many colons" (e.g. "has barely changed: recruit participants,
+  …"). The campaign is now called "Reclaiming Our Space" without its
+  colon subtitle, with topic names in quotes and "a campaign on Oria" instead
+  of "Oria runs".
+- **Related patterns:** captions no longer open with a fragment label ("The
+  institution side in one pass."); "built out of conversations, not
+  assumptions" and "not Oria's" contrasts, the announce-then-list "Three
+  parties hold three different things", the "make…, make…, make…" triplet, and
+  doubled adjectives removed. "Audio and all" dropped from the admin caption
+  (the story in the video is a video).
+- **Highlights:** four down to one, on the stakeholder finding "What ate their
+  time was collecting and analyzing the stories."
+- **Structure:** the Brief summary no longer echoes the title (16 institutions,
+  the Lakeland campaign by name; Brief stays an accordion); analytics split
+  from the ownership paragraph; the tools and stack sentence moved out of the
+  teller paragraph to its own paragraph before Learnings.
+- **Still open from the 10-11 review:** the admin video shows a failed
+  transcript and a Private story being published, the teller video shows an
+  unfilled "Campaign Title / by Organization" and a cropped logo, and the
+  submission screens show one public checkbox where the copy describes public,
+  community-only, or private. Owner to confirm the visibility options,
+  per-campaign agreements, and whether "no AI interpretation of stories" is a
+  rule.
+
+### 2026-10-11: Zeto close review applied (awaiting owner review)
+
+Not yet released. Copy and props in the Zeto MDX only; the `JourneyMap` block
+(being built in a parallel session) is untouched.
+
+- **Highlights:** ten highlighted lead-ins down to two (the minimum-payment
+  decision in The Product, "What is still untested" in Learnings). The owner
+  does not want every first line highlighted.
+- **Slider:** stop labels swapped to match card-issuer terms: $1,920.45 is
+  now "Statement Balance", $3,587.70 "Full Balance". Statement stop moved from
+  `at` 0.56 to 0.66 so its longer label clears "zt0 Suggestion" (desktop and
+  375px checked). Warning reads "in interest" instead of "more". Chat
+  `basedOn` says 2 source documents, matching the two listed.
+- **Copy:** Brief summary now names the interviewee instead of repeating the
+  title (Brief stays an accordion); role "Sole product designer"; research
+  names r/personalfinance, fixes the dangling opener, says why investing and
+  saving were set aside, and ties the choice to Interviewee 02; funnel stage
+  "Validation" is now "Narrowing"; "not information" reconciled (general
+  information is abundant, information about this account is not); features
+  paragraph cut to the features actually shown; journey paragraph covers all
+  four parts; screen captions that repeated the prose removed; brand note
+  moved to the top of The Product; Learnings rewritten so they no longer
+  repeat "the person sets the amount".
+- **Still open (Figma, then a manual upload):** `received-screen.png` still
+  shows the old $873.87 saving (should be $4,742.34 at 22.99% APR). The streak
+  copy on `home-screen.png` / `streak.png` says "full payment", which the
+  assistant's $400 suggestion would break; "on-time payment" would agree.
+  Interviewee ages (03 is 30 and 2 to 3 years out, 04 is 29 and 5 to 7 years
+  out) need the owner's check. (The `JourneyMap` caption, an instruction to
+  the reader, was reworded in the parallel session.)
+
+### 2026-10-11: Reviewer feedback pass on the hero and case studies (awaiting owner review)
+
+Not yet released; staged with the earlier 10-10 work. Previous versions of the
+edited MDX and the hero are saved in `review-demo/backup-2026-10-11/`.
+
+- **Thesis:** hero and footer copy changes were reverted at the owner's
+  request; both keep their original wording.
+- **Openings:** new `Brief` MDX component, a bordered summary box on
+  `surface-subtle`: one sentence, with Problem / AI decision / Result / Role
+  behind "Read more". Closed, it shows a faded peek of the first row (84px,
+  masked); opening measures the height, animates max-height, reveals the
+  remaining rows staggered, and turns the chevron (double rAF on close so the
+  collapse animates from "none"). Replaces About, Outcome and the closing Role
+  section on Zeto, Oria and furniture; the key image follows the box. Summary
+  sentences no longer open with "I".
+- **Panel colour token:** `--color-surface-panel` / `--color-hairline-panel`
+  (light #f5f5f5 / #d9d9d9, unchanged; dark #1c2128 / #30363d, blue-grey one
+  step above the canvas) on the summary box, ImageFrame, ScreenSet,
+  MacbookFrame, TrustTiers, and the ProgressiveImage / ScrollImage loading
+  backdrop. Replaces the warm surface-subtle and the footer-well surface-sunken
+  there in dark mode.
+- **Zeto:** research cut to the sankey (equal-step widths), three plain
+  sentences, interviewee notes and the quote; six boards and the journey map
+  dropped. Payoff figures removed from prose and the CompareBars chart removed;
+  numbers live on the screens only. A consistent 22.99% APR set for the Figma
+  screens is in `review-demo/index.html`. The untested section names the open
+  AI design questions.
+- **Oria:** 16 partners and an October 2025 to March 2026 timeline (About page
+  too); leads with the Lakeland campaign; ownership per the owner: the
+  collection is the institution's asset and downloadable, each teller keeps
+  their story and sets its visibility, public or community-only licenses Oria;
+  Gemini drafts are edited in place like any question; the two-users section
+  names the screen decisions; no reference to the mobile app work for now.
+- **Furniture:** "validated" removed; no "led end to end"; a team of three,
+  with the teammates on recruiting and interview notes; the AI framing names
+  the inferred style tags and the editable assumed room; the template-copy
+  mobile screens are dropped.
+- **Experiments:** Sucholary naming and the Interpret / Outline labels made
+  consistent; the VendorPass human-in-the-loop line moved up to the tiers.
+- Open items needing the owner (timeline, Lakeland numbers and quote, Gemini
+  review flow, ownership terms, test-answer screenshots, furniture team, the
+  conversational AI case study, 3x screen exports, PDFs) are listed in
+  `review-demo/index.html`.
+
+### 2026-10-10: Animated diagrams, transparent-image fixes, project copy review (awaiting owner review)
+
+Not yet released: staged in the working tree for the owner to review via the
+local `review-demo/` build (git-excluded in this clone) before pushing `live`.
+
+- **Diagrams** (`src/components/mdx/diagrams/`): `StepFlow` (a process as
+  boxes and arrows, one row or compared rows, optional loop line, or
+  `connector="none"` chips), `PhaseFunnel` (phased hypotheses as a narrowing
+  funnel with verdicts), `CompareBars` (one small bar chart per measure, direct
+  labels, one emphasised option). CSS-driven build-up (`diagram.css`): the
+  figure gets `data-shown` on scroll-in and parts transition by `--i` index,
+  EASE_OUT and DURATION mirrored from `lib/motion.ts`; reduced motion shows
+  them complete. Monochrome, with `--hl` (the bold-lead-in marker) on the key
+  step. Shared label class lives in `styles.ts`, not the client
+  `DiagramFrame` (a constant exported from a client module reaches server
+  components as a client reference). 12 placed: Zeto 4 (phases, statement vs
+  monitoring, journey in the board's sampled colours, payoff bars), Oria 3,
+  Oria web 2, furniture 3.
+- **Transparent images:** `ProgressiveImage` kept its `bg-surface-subtle`
+  loading backdrop after load, which showed through transparent PNGs (phone
+  corners, UI exports) as a grey box, dark in dark mode. It now clears on load.
+  `ImageFrame` and `ScreenSet` cards sit on white (dark-text UI exports stay
+  legible in dark mode); `ScreenSet` items take `bare` for exports that draw
+  their own card. `ScrollImage` gains `background` (furniture blueprint is a
+  transparent PNG with black lines).
+- **Image fixes:** Oria `submission.jpg` was declared 1600x1000 but is
+  1767x960 (sides cropped); furniture mobile pair and desktop taste pair now
+  side by side instead of ~800px-tall singles; boards on padded white.
+- **Copy sweep** (all four projects, per the owner's voice rules): em-dashes,
+  second person, prose contractions, inline bold on names, figures of speech.
+  Participant quotes unchanged. Open questions for the owner are listed in
+  `review-demo/index.html` (Oria partner count 12 vs 16 on the product's own
+  landing screen; consent caption "community" vs "organization"; Zeto slider
+  headers; storytelling project still all placeholders).
+
+### 2026-10-09: Zeto case study, hypothesis narrative and original images
+
+- **New section, "Hypotheses, and how each was tested"**, in three phases that
+  follow the project's own documentation order: (1) choosing, not knowing,
+  tested by coding community threads and mapping 8 insights to 5 challenges;
+  (2) information, support and confidence, tested by four interviews across
+  career stages (insights coded afterwards, not set beforehand); (3) credit
+  card debt, from one interview, narrowing the how-might-we. The old Problem
+  and Research sections fold into it. The Approach now shows where the
+  features came from (Confidence / Information / Personalized board).
+- **Originals replace the crops.** 28 new files in
+  `media-src/projects/zeto-…/` (13 to 40), uploaded and curl-verified 200:
+  full-resolution research boards, the user journey at 5000px (from the
+  13576px original), clean screen exports, separate streak / score /
+  transactions components, the four slider stops in a row, the brand mark, and
+  a transparent hand mockup as the hero. Files 00 to 12 are no longer
+  referenced (left on Storage).
+- Source material (Original images, Research, presentation) is cleared by the
+  owner to show. The draft chat frame with different payoff figures
+  (`Frame 1597880975`) is deliberately not used.
+
+### 2026-10-09: Home hero rebuilt as an ID card on a wall of taped papers
+
+Replaces the hero's cover-flow carousel. Prototyped first as a standalone
+HTML page (never committed, since deleted) and iterated with the owner.
+
+- **The wall (`src/components/hero/HeroWall.tsx` + `wall.ts` + `hero-wall.css`).**
+  Five taped items on an imaginary wall: three polaroids (lightbox), the love
+  letter's envelope (the owner's `EnvelopeGraphic`, opens the letter like the
+  CTA) and a folded resume (opens the resume sheet like the CTA). Slots are
+  shuffled on every visit; side papers fan outward so their bottoms (and
+  captions) swing away from the card. Handwritten polaroid captions and wall
+  notes with self-drawing arrows ("Love letter / to design", "Resume"), placed
+  per arrangement clear of the card, the papers, the nav and the headline.
+  Hover: a TiltedCard-style spring tilt (amplitude 26, scale 1.2, damping 30 /
+  stiffness 100 / mass 2), and the tape peels off while hovered and is laid back
+  on leave. Fully fluid: everything is sized off the wall's width (cqw), so the
+  composition scales as one piece.
+- **The ID card (`HeroIdCard.tsx` + `lanyard.ts`, three.js).** A rope-constrained
+  card on a printed lanyard, adapted from a lanyard component: drops in from
+  above the page on the sub-text beat, swings away from a hovering cursor (one
+  push, then a 2.2s rest so it never keeps popping), and a click flicks it into
+  the wall and then goes to About. A shadow-only wall plane catches its shadow
+  and stops a flicked card. It trails the page on scroll (parallax 0.3). The
+  face reads name > role > "Get to know me →". three.js loads as its own chunk
+  via dynamic `import()`, and every shader is compiled with `compileAsync`
+  before the first frame. The camera's near/far are fitted tightly around the
+  scene: with near = 0.1, the tall mobile hero put the camera so far back that
+  the depth buffer lost the card face to the body behind it (blank white card).
+- **Sequence (`HeroHeadline.tsx`).** Lines 1 to 3 each tape a photo, the sub
+  text drops the card, and the CTAs arrive with the envelope and the resume.
+  The old deck timer is gone; the beat counter drives everything.
+- **Media: `/api/hero-media/[file]` (new).** Firebase Storage sends no CORS
+  header (a WebGL texture needs a readable image) and serves everything with
+  `cache-control: private, max-age=0`, at 1.7 to 3.8s to the first byte. The
+  route relays an allowlist of hero files from our own origin with a one-year
+  immutable Cache-Control. New right-sized files, uploaded to
+  `media/home/hero/` and curl-verified 200: square crops `*-sq160/sq320.jpg`
+  (4 / 12KB, were 42 to 59KB), card photo `impact-sq320/sq480.jpg` (16 / 34KB,
+  was 98KB), lightbox portrait `impact-1400.avif` (233KB, was the 3.5MB
+  original). See docs/MEDIA-PIPELINE.md.
+- **Font.** Nanum Pen Script via next/font (`--font-hand`), used ONLY for the
+  wall's handwriting: the one exception to the sans-only rule, chosen because it
+  also covers Korean.
+- **First load.** The home board no longer marks its first tile `priority`
+  (it sits below the hero there; /project keeps it).
+- **Removed.** `CoverFlow.tsx`, `HeroCoverFlow.tsx`, `HeroImageStack.tsx` (its
+  `HeroStackItem` type moved to `HeroGallery.tsx`) and the CoverFlow-only
+  `.preserve-3d` utility. The shadcn `--color-foreground/background` bridge
+  tokens in globals.css are now unused (left in place).
+- **Not yet verified:** the deployed site (needs a release), and real-device
+  feel of the drag / flick / hover on touch screens.
+
+### 2026-09-14: New case study — Zeto (BJAK design challenge)
+
+- **New `src/content/en/projects/zeto-proactive-ai-for-credit-card-decisions.mdx`**
+  — "A credit card assistant that prices a payment before it is made." A concept
+  for a proactive AI finance assistant: it monitors card usage, raises a rising
+  balance before the statement closes, and prices each payment option at the
+  moment of the decision. `status: concept`, `org: BJAK Design Challenge`,
+  tags Product Design / Design Research / AI Experience, `tools: Figma`.
+- **Written from the design-challenge deck, not pasted from it.** The source was a
+  20-slide presentation; the write-up follows the same section spine as the other
+  case studies (About, Outcome, The Problem, Research, The Approach, The Journey,
+  The Product, Role, Learnings) in the site's prose voice.
+- **13 images, cropped from the deck.** The deck exports as flat 1920x1080 slides
+  with no separable assets, so the embedded JPEGs were extracted and the visuals
+  cropped out of them. Staged in `media-src/projects/<slug>/` and uploaded to
+  `media/projects/<slug>/`; all 13 verified 200 (see docs/MEDIA-PIPELINE.md).
+- The user-journey map is a `<ScrollImage>` (wide), same treatment as the ISHO
+  service blueprint.
+
+### 2026-09-14: Fixed a corrupt dev prerender manifest
+
+- `.next.nosync/dev/prerender-manifest.json` held a complete JSON object followed
+  by the tail of a longer, different write, so `JSON.parse` threw at char 521 and
+  **every route 500'd in `next dev`**, including `/`. A torn write, most likely
+  two dev servers running against the same `distDir`. Deleted; Next regenerates
+  it. Nothing in the repo was at fault, and the deploy was never affected.
+
 ### 2026-07-26: Resume opens in a PDF viewer modal
 
 - **New `src/components/ResumeModal.tsx`** — `ResumeProvider` + `useResume()`,

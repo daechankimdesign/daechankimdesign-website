@@ -4,6 +4,17 @@ import { MDXImage } from "./MDXImage";
 import { ImageFrame } from "./ImageFrame";
 import { TrustTiers } from "./TrustTiers";
 import { ScrollImage } from "./ScrollImage";
+import { JourneyMap } from "./JourneyMap";
+import { ZoomSequence } from "./ZoomSequence";
+import { PullQuote } from "./PullQuote";
+import { ScrollZoomImage } from "./ScrollZoomImage";
+import { ScreenSet } from "./ScreenSet";
+import { Brief } from "./Brief";
+import { PaymentSlider } from "./PaymentSlider";
+import { ZetoChat } from "./ZetoChat";
+import { StepFlow } from "./diagrams/StepFlow";
+import { PhaseFunnel } from "./diagrams/PhaseFunnel";
+import { CompareBars } from "./diagrams/CompareBars";
 import { PhotoGrid } from "./PhotoGrid";
 import { MacbookFrame } from "./MacbookFrame";
 import { QuoteCarousel } from "./QuoteCarousel";
@@ -37,6 +48,36 @@ export const mdxComponents: MDXComponents = {
   // entrance direction — turning a "slide right" into a diagonal. The panel is
   // the stage and stays put; the cards animate into it.
   ImageFrame: (props) => <ImageFrame {...props} />,
+  // NOT wrapped in RevealBlock (like ImageFrame): runs its own phone-then-
+  // components reveal.
+  ScreenSet: (props) => <ScreenSet {...props} />,
+  // The case-study opening: static, so it takes the standard block fade-up.
+  Brief: (props) => (
+    <RevealBlock as="div">
+      <Brief {...props} />
+    </RevealBlock>
+  ),
+  // Diagrams: NOT wrapped in RevealBlock; each builds itself part by part on
+  // scroll-in (diagrams/diagram.css), and a RevealBlock rise would compound.
+  StepFlow: (props) => <StepFlow {...props} />,
+  // A static figure, so it takes the standard block fade-up.
+  JourneyMap: (props) => (
+    <RevealBlock as="div">
+      <JourneyMap {...props} />
+    </RevealBlock>
+  ),
+  // Plays itself on scroll-in; no RevealBlock (its rise would fight the track).
+  PaymentSlider: (props) => <PaymentSlider {...props} />,
+  // Plays itself on scroll-in, like PaymentSlider.
+  ZetoChat: (props) => <ZetoChat {...props} />,
+  // Plays itself in view; a static frame around it, so the standard fade-up.
+  ZoomSequence: (props) => (
+    <RevealBlock as="div">
+      <ZoomSequence {...props} />
+    </RevealBlock>
+  ),
+  PhaseFunnel: (props) => <PhaseFunnel {...props} />,
+  CompareBars: (props) => <CompareBars {...props} />,
   // NOT wrapped in RevealBlock (like ImageFrame): runs its own staggered card
   // reveal, so a RevealBlock y-rise would compound with each card's entrance.
   TrustTiers: (props) => <TrustTiers {...props} />,
@@ -96,6 +137,14 @@ export const mdxComponents: MDXComponents = {
   h1: (props) => <RevealBlock as="h1" className="text-h1 mt-12 mb-4" {...props} />,
   h2: (props) => <RevealBlock as="h2" className="text-h2 mt-10 mb-3" {...props} />,
   h3: (props) => <RevealBlock as="h3" className="text-h3 mt-8 mb-2" {...props} />,
+  // Zoom tied to the scroll; a RevealBlock rise would fight it.
+  ScrollZoomImage: (props) => <ScrollZoomImage {...props} />,
+  // A participant's words, set as the section's largest line.
+  PullQuote: (props) => (
+    <RevealBlock as="div">
+      <PullQuote {...props} />
+    </RevealBlock>
+  ),
   // Section dek — a quiet one-line summary that sits just under an h2, briefing
   // the section. Muted and body-sized so it reads as a subtitle, not a heading.
   Dek: (props) => (

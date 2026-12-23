@@ -1,0 +1,424 @@
+---
+title: A credit card assistant that prices a payment before it is made
+summary: A concept for a proactive finance assistant that watches how a credit card is used, raises a rising balance before the statement closes, and puts the cost of each payment option in front of the person choosing.
+thumbnail: https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fhero-mockup.png?alt=media
+cover:
+  - https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fhero-mockup.png?alt=media
+  - https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fpayment-screen.png?alt=media
+  - https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fhome-screen.png?alt=media
+date: 2026-08-14
+tags:
+  - Product Design
+  - Design Research
+  - AI Experience
+tools:
+  - Figma
+status: concept
+thumbnailFit: contain
+thumbnailBackground: "#f4f5f7"
+org: BJAK Design Challenge
+---
+<ProjectMeta
+  items={[
+    { label: "Role", value: "Sole Product Designer" },
+    { label: "Timeline", value: "Aug 2026" },
+  ]}
+/>
+
+<Brief
+  summary="An iOS concept for a credit card assistant. It shows the cost of each payment option before a payment is made."
+  items={[
+    { label: "Problem", text: "Young adults get credit cards easily but learn little about them. They see the cost of a payment choice only later." },
+    { label: "AI decision", text: "The assistant forecasts the balance and shows the cost of each option. The person sets the amount." },
+    { label: "Result", text: "A concept for the BJAK AI Human Interaction Design Challenge. It is not tested with users." },
+    { label: "Role", text: "Sole designer for the research, the product design, and the final screens." },
+  ]}
+/>
+
+<ScrollZoomImage
+  src="https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fhero-mockup.png?alt=media"
+  focus="96% 6%"
+  scale={2}
+  background="#f4f5f7"
+  flushBottom
+  alt="The Zeto home screen on a phone held in a hand, showing a monthly spending forecast and an AI alert about a card approaching its limit"
+  width={1006}
+  height={857}
+  caption="Zeto opens on what the month is heading toward rather than on what has already been spent."
+/>
+
+## Research
+
+<PhaseFunnel
+  sketch
+  startAt={0}
+  phases={[
+    {
+      theme: "Observation",
+      scope: "Community observation",
+      method: "Reddit threads where people ask for financial advice",
+      size: 100,
+      ghost: true,
+    },
+    {
+      theme: "Exploration",
+      hypothesis: "People find it challenging to identify the [[most efficient financial decision]], whether it is investing, planning for the future, or paying off debt.",
+      scope: "All decisions",
+      method: "Insight mapping",
+      size: 100,
+      dropped: "Investing",
+    },
+    {
+      theme: "Narrowing",
+      hypothesis: "[[Young adults]] can [[pay off debt and start saving]] with confidence if they have well-informed, personalized support.",
+      scope: "Savings and debt",
+      method: "Interviews",
+      size: 75,
+      dropped: "Savings",
+    },
+    {
+      theme: "Focus",
+      hypothesis: "[[Young adults]] can [[manage their credit card usage]] with confidence if they have well-informed, personalized support.",
+      scope: "Card payment",
+      method: "Synthesis",
+      size: 50,
+    },
+  ]}
+/>
+
+I started where people discuss money openly, on r/personalfinance. I coded three threads by what people say, want, and value, and four of the eight insights pointed at the same difficulty, knowing which financial decision is the efficient one.
+
+<MDXImage
+  src="https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fresearch-say-want-value.jpg?alt=media"
+  background="#ffffff"
+  alt="Three r/personalfinance posts beside what each poster says, wants, and values, with the strongest needs highlighted in yellow"
+  width={2400}
+  height={1665}
+  caption="The three threads, each coded by what the poster says, wants, and values. The highlighted needs are the ones that came up again and again."
+/>
+
+One poster, 25 and in debt, wrote that they "pay the minimum repayment fee" on a personal loan at 23 percent interest. The same habit came up again in the interviews. Four interviews with young adults at four career stages, in South Korea, California, Massachusetts, and Maryland, traced that difficulty to three gaps. People lacked information about their own situation, personalized support, and confidence. Each stage needed a different kind of support. Investing mattered to the people who were already settled, so I set it aside, and saving gave way to debt, the problem that was already costing someone money.
+
+<ZoomSequence
+  board={{ width: 12023, height: 7508 }}
+  layers={[
+    { src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Finterview-seq-all.jpg?alt=media", alt: "All four interviews side by side, each column with its highlighted notes and coded insights", x: 0, y: 0, w: 12023, h: 7508, from: 3, delay: 0.6 },
+    { src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Finterview-seq-insights.jpg?alt=media", alt: "The fresh graduate's interview with the insights coded from it", x: 0, y: 0, w: 3981, h: 7508, from: 2, delay: 0.5 },
+    { src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Finterview-seq-notes.jpg?alt=media", alt: "Raw notes from the fresh graduate's interview", x: 1610, y: 762, w: 1388, h: 2435, from: 0 },
+    { src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Finterview-seq-highlights.jpg?alt=media", alt: "The same notes with key passages highlighted", x: 1610, y: 762, w: 1388, h: 2435, from: 1 },
+  ]}
+  steps={[
+    { label: "Interview notes", frame: { x: 300, y: 720, w: 4000, h: 2500 }, hold: 700 },
+    { label: "Highlight key findings", frame: { x: 300, y: 720, w: 4000, h: 2500 }, hold: 900 },
+    { label: "Insights", frame: { x: 0, y: 600, w: 3981, h: 5000 }, hold: 1100 },
+    { label: "All interviews", frame: { x: 0, y: 0, w: 12023, h: 7508 }, hold: 1600 },
+  ]}
+  intro={{
+    src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fresearch-interviews-anon.jpg?alt=media",
+    alt: "Interview participants and the interviewer on video calls, beside sticky notes of insights from the interviews, with the participants' names blurred",
+    width: 864,
+    height: 670,
+  }}
+  caption="The interview analysis opens on the interview calls, with the participants' names blurred. It then moves from the raw notes of one interview to the passages highlighted, the insights coded from them, and all four interviews side by side. Personal details are blurred."
+/>
+
+<ImageFrame
+  columns={2}
+  row
+  maxWidth={640}
+  items={[
+    {
+      src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fnote-fresh-grad.png?alt=media",
+      alt: "A note from the fresh graduate saying students and fresh graduates may not have much money but are not in trouble yet, under a parent's support",
+      width: 880,
+      height: 480,
+      title: "Interviewee 01",
+      label: "Fresh graduate, 22",
+    },
+    {
+      src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fnote-early-career.png?alt=media",
+      alt: "A note from one to two years out about looking for advice from experienced experts who took the path earlier",
+      width: 880,
+      height: 312,
+      title: "Interviewee 02",
+      label: "1 to 2 years out, 26, bachelor's",
+    },
+    {
+      src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fnote-established.png?alt=media",
+      alt: "A note from two to three years out saying that for an established individual, financial decisions are about investment",
+      width: 880,
+      height: 254,
+      title: "Interviewee 03",
+      label: "2 to 3 years out, 30, master's",
+    },
+    {
+      src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fnote-settled.png?alt=media",
+      alt: "A note from five to seven years out saying the core reason for using fintech is the convenience of knowing one's financial status and history",
+      width: 880,
+      height: 370,
+      title: "Interviewee 04",
+      label: "5 to 7 years out, 29, master's",
+    },
+  ]}
+  caption="One note per career stage, kept as written during synthesis."
+/>
+
+From there, I chose to design for one participant's problem. Interviewee 02 was carrying credit card debt and did not understand the minimum payment, which was the most concrete problem I heard and the most costly.
+
+<MDXImage
+  src="https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Finterview-02-notes.jpg?alt=media"
+  background="#ffffff"
+  alt="Part of the notes from Interviewee 02's interview, on feeling clueless about financial decisions and wishing for an advisor, with highlighted answers and the coded insights beside them"
+  width={1202}
+  height={2190}
+  crop={[0.233, 0.566]}
+  caption="Interviewee 02, one to two years out. Part of the notes from that interview as they were taken, with the coded insights beside them. Personal details are blurred."
+/>
+
+<PullQuote quote="I wish I just had a financial advisor that actually had my best interest in heart." by="Interviewee 02" />
+
+That sentence changed what I was designing for. General information about credit cards is public and abundant. What was missing was information about this one account at the moment of paying. Nothing was watching the balance and saying what a given choice would cost.
+
+## The Approach
+
+The core idea is proactive support rather than answers on request. The assistant monitors the account continuously, flags issues as they emerge, and supplies the information needed to work through them, while the person still decides.
+
+<StepFlow
+  sketch
+  compare
+  rows={[
+    {
+      label: "Conventional flow",
+      steps: [
+        { title: "Spending adds up", note: "Nothing is watching the balance." },
+        { title: "Blind mid-month", note: "Purchases show, but not where the month is heading.", blind: true },
+        { title: "A payment, after the bill", note: "The month has closed, and no option shows its cost." },
+      ],
+    },
+    {
+      label: "Zeto",
+      steps: [
+        { title: "Spending adds up", note: "Zeto reads the pace as it happens." },
+        { title: "The month-end is projected", note: "The balance is known before it lands." },
+        { title: "A red flag, mid-month", note: "Raised while there is still time to act.", mark: true, flag: true },
+        { title: "A priced payment", note: "Each option shows its cost before paying." },
+      ],
+    },
+  ]}
+/>
+
+Each feature on the screens below answers one of the three gaps. The forecast and the priced options give information about the account, and the suggested amount is worked out from its own balance. The streak and the score forecast make slow progress visible, which is where confidence comes from.
+
+I kept the navigation conventional on purpose. Anyone already used to a banking app should be able to onboard and start exploring without relearning anything, so the only unfamiliar part is how the assistant behaves.
+
+## The Journey
+
+The journey runs in four parts. Setup comes first, so nobody arrives at an empty app, and the service can be explored before any commitment. Home holds the forecast and is where the alerts appear. Payment is where the idea has to hold up. Profile collects the streaks, badges, and levels, because a month of better payments is too small a change to notice on its own. The screens that follow go deepest on Home and Payment, and Setup and Profile appear in the map.
+
+<JourneyMap
+  sketch
+  src="https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fjourney-hires.jpg?alt=media"
+  alt="The full user journey map, from onboarding through the home page, the payment decision, and the profile"
+  width={5000}
+  height={2149}
+  zoom={1.5}
+  compactZoom={2.5}
+  background="#ffffff"
+  caption="The full journey map, from onboarding to the profile. It pans left to right with the page."
+  parts={[
+    { title: "Setup", note: "Information, preferences, and card connections.", color: "#c4c4cc" },
+    { title: "Home", note: "The financial vitals, and where the proactive alerts appear.", color: "#34c45c" },
+    { title: "Payment", note: "The decision, priced option by option.", color: "#6454f4" },
+    { title: "Profile", note: "Streaks, badges, and levels that make slow progress visible.", color: "#fc8c2c" },
+  ]}
+/>
+
+## The Product
+
+The name Zeto comes from zero to one. It is an AI credit card advisor for the start of a financial life, the stage this research focused on. The wordmark writes the name with a numeral zero, zt0, and its green is the same green as the assistant's suggestion on the slider and each kept month in the streak.
+
+<MDXImage
+  src="https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fbrand.png?alt=media"
+  alt="The Zeto wordmark, zt0, with the line An AI credit card advisor for your Zero-to-One financial journey"
+  width={1760}
+  height={763}
+/>
+
+The home screen leads with where the month is heading, set against the two months before it, so the number arrives while there is still time to act on it. The alert sits under the forecast. Spending can be down overall while one card runs high, as it is here. The month is 12 percent under July, and the Quick Silver card is still heading for high utilization.
+
+<ScreenSet
+  screen={{
+    src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fhome-screen.png?alt=media",
+    alt: "The home screen showing a projected monthly spend, a trend chart, and an AI trend alert about high utilization",
+    width: 440,
+    height: 920,
+  }}
+  items={[
+    {
+      src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Ftrend-alert.png?alt=media",
+      label: "AI trend alert",
+      alt: "An AI trend alert saying Quick Silver is trending toward high utilization by month-end, with More Details and Make Payment buttons",
+      width: 370,
+      height: 170,
+    },
+    {
+      src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fstreak.png?alt=media",
+      label: "Payment streak",
+      alt: "A five-month payment streak, with a note that keeping it this month could raise the score by two points",
+      width: 370,
+      height: 203,
+    },
+    {
+      src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fscore-categories.png?alt=media",
+      label: "Score and categories",
+      alt: "A Zeto score of 712, up 12 points in three months, beside a categorized spending wheel",
+      width: 370,
+      height: 202,
+    },
+  ]}
+/>
+
+The card detail page holds the record behind that alert. Every transaction is categorized automatically, so nothing needs tagging, and a category running ahead of its usual pace is named. Here, shopping is 38 percent above its pace, and the assistant projects the card at 95 percent utilization by the end of the month.
+
+<ScreenSet
+  screen={{
+    src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fcard-screen.png?alt=media",
+    alt: "The card detail page showing a balance of 3,587.70 dollars and an alert projecting 95 percent utilization by month-end",
+    width: 440,
+    height: 920,
+  }}
+  items={[
+    {
+      src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fprojection-alert.png?alt=media",
+      label: "Month-end projection",
+      alt: "An AI trend alert saying this card is projected to hit 95 percent utilization by month-end",
+      width: 370,
+      height: 142,
+    },
+    {
+      src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Ftransactions.png?alt=media",
+      label: "Auto-categorized transactions",
+      alt: "The transaction list, each entry automatically categorized",
+      width: 370,
+      height: 298,
+    },
+    {
+      src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fspending-categories.png?alt=media",
+      label: "Category running ahead",
+      alt: "Spending categories, noting that shopping is 38 percent above the usual pace",
+      width: 370,
+      height: 212,
+    },
+  ]}
+/>
+
+On the payment screen, a slider stops at four points, which are the minimum payment, the assistant's suggestion, the statement balance, and the full balance. Each stop changes the message beneath it, so the cost of a choice appears before the payment instead of on a later statement. The slider below plays through its stops on its own, and any stop can be selected.
+
+<PaymentSlider
+  balance={3587.7}
+  apr="22.99% APR"
+  stops={[
+    {
+      label: "Minimum",
+      title: "Minimum Payment",
+      amount: 104.61,
+      at: 0,
+      tone: "warn",
+      alerts: [
+        { tone: "warning", kind: "AI Warning", title: "You will pay [[$5,128.99]] in interest if you only pay the minimum.", sub: "Tap to see the full cost breakdown, and ask Zeto AI anything." },
+        { tone: "advice", kind: "AI Advice", title: "$400 payment could save you [[$4,742.34]] vs. the minimum approach.", sub: "Tap to compare payoff timelines." },
+      ],
+    },
+    {
+      label: "Suggestion",
+      title: "Suggested Payment",
+      amount: 400,
+      at: 0.36,
+      tone: "suggest",
+      alerts: [
+        { tone: "advice", kind: "AI Advice", title: "At $400 a month, the balance is clear in [[10 months]] with $386.65 in interest.", sub: "Tap to see the payoff timeline." },
+      ],
+    },
+    {
+      label: "Statement",
+      title: "Statement Balance",
+      amount: 1920.45,
+      at: 0.66,
+      tone: "pay",
+      alerts: [
+        { tone: "advice", kind: "AI Insight", title: "Paying the statement balance in full means [[no interest]] on those purchases.", sub: "This month's new spending stays on the card." },
+      ],
+    },
+    {
+      label: "Full",
+      title: "Full Balance",
+      amount: 3587.7,
+      at: 1,
+      tone: "pay",
+      alerts: [
+        { tone: "advice", kind: "AI Insight", title: "Clears the card today, with [[no interest]] and utilization at 0%.", sub: "Your forecast credit score could rise with it." },
+      ],
+    },
+  ]}
+/>
+
+**The minimum payment is the most supported path, on purpose.** I built it that way because the project came from someone carrying card debt without understanding what the minimum does. It would have been easier to discourage the minimum and move on. Explaining it is the harder and more useful thing.
+
+Tapping the warning opens Zeto AI on the mechanism behind it. It explains what a minimum payment is, and why paying only that amount keeps the account in good standing while the debt keeps growing. The explanation lists its sources, here Citi.com and Experian, so the reasoning can be checked rather than taken on trust, and the panel states that the assistant can make mistakes.
+
+The natural next question is the one the interview raised. What happens if I only pay the minimum? The answer works it through, with how many months the balance takes to clear and what it costs in interest, set against a fixed monthly payment. It ends in a button that moves the slider to that amount, so the decision is made without leaving the flow, and confirming the payment is still the person's step.
+
+<ZetoChat
+  explanation={{
+    title: "Minimum payments",
+    paragraphs: [
+      "A credit card minimum payment is the smallest dollar amount you must pay your card issuer by the billing due date to keep your account active and avoid late fees.",
+      "Paying only this amount meets the legal minimum, but over time it keeps most of the balance on the card, where interest keeps adding to it.",
+    ],
+    sources: ["Citi.com", "Experian"],
+  }}
+  question="What happens if I only pay $104.61?"
+  basedOn="Based on 2 source documents."
+  answer={[
+    "If you only pay the minimum, it will take you [[o:12 years 9 months]] (153 months) to clear the balance, with [[o:$5,128.99]] in interest.",
+    "Your $3,587.70 balance would cost [[o:$8,716.69]] in total.",
+    "If you pay a fixed $400 monthly instead, the balance is clear in [[g:10 months]].",
+    "Interest falls to $386.65: [[g:$4,742.34]] less, and close to 12 years sooner.",
+  ]}
+  action="Update payment to $400"
+/>
+
+After the payment clears, the confirmation states the interest saved, forecasts the effect on the credit score, and names what the streak needs next.
+
+<ScreenSet
+  screen={{
+    src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Freceived-screen.png?alt=media",
+    alt: "A payment confirmation stating the interest saved",
+    width: 440,
+    height: 920,
+  }}
+  items={[
+    {
+      src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fai-forecast.png?alt=media",
+      label: "Score forecast",
+      alt: "An AI forecast saying lower utilization could raise the credit score by about two points",
+      width: 370,
+      height: 136,
+    },
+    {
+      src: "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fprojects%2Fzeto-proactive-ai-for-credit-card-decisions%2Fstreak-continue.png?alt=media",
+      label: "What the streak needs next",
+      alt: "The five-month streak, with a note that another payment before August 31st continues it",
+      width: 370,
+      height: 177,
+    },
+  ]}
+/>
+
+## Learnings
+
+One interview shaped the design more than all of the synthesis around it. The community threads and the four career stages showed where to look. One participant who did not understand the minimum payment showed what to build.
+
+A system that monitors an account and raises problems unprompted is one step away from one that nags. The rule I designed to, that every intervention states a number and then stops, only holds if how often the assistant speaks is designed as well, and I did not get to that.
+
+**What is still untested.** This is a concept, and it was never put in front of the people it was researched with. The open question is whether a consequence priced in dollars changes behavior, or whether it becomes one more number to dismiss. Several things the design depends on were not designed or tested either. I did not work out what the assistant says when its forecast turns out wrong, how often an alert can fire before it becomes noise, or what consent connecting a card asks for. I also do not know whether the terms statement balance and full balance mean anything to someone who did not know what a minimum payment does. Only testing would settle them.

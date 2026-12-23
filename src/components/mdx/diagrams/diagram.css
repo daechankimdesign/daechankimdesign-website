@@ -1,0 +1,208 @@
+/* ============================================================================
+   MDX diagrams (StepFlow, PhaseFunnel, CompareBars): a CSS-driven build-up.
+
+   The figure carries data-shown="true" once it scrolls into view (useShown);
+   each part then transitions in after a delay set by its --i index, so a
+   diagram assembles step by step: boxes rise in, connectors draw, bars grow,
+   and the highlighted part takes the marker colour last. Pure CSS (no
+   per-frame JS), so the same markup animates anywhere the stylesheet loads.
+
+   Timing mirrors src/lib/motion.ts: EASE_OUT (expo) and DURATION (2s). The
+   beat between parts is short, because a diagram has many parts and each
+   should be underway before the next arrives.
+   ============================================================================ */
+.dg {
+  --dg-ease: cubic-bezier(0.16, 1, 0.3, 1); /* == EASE_OUT */
+  --dg-dur: 2s; /* == DURATION */
+  --dg-beat: 0.28s;
+}
+
+/* A box, label, or block: rises 12px and fades in. */
+.dg-part {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity var(--dg-dur) var(--dg-ease),
+    transform var(--dg-dur) var(--dg-ease);
+  transition-delay: calc(var(--i, 0) * var(--dg-beat));
+}
+.dg[data-shown="true"] .dg-part {
+  opacity: 1;
+  transform: none;
+}
+
+/* A connector: draws from its start along its length (horizontal from sm up,
+   vertical when the flow stacks on phones). */
+.dg-line {
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform calc(var(--dg-dur) * 0.6) var(--dg-ease);
+  transition-delay: calc(var(--i, 0) * var(--dg-beat));
+}
+@media (min-width: 40rem) {
+  .dg-line {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+}
+/* Compare columns: connectors run vertically at every width. */
+@media (min-width: 40rem) {
+  .dg-line.dg-line-v {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+}
+.dg[data-shown="true"] .dg-line {
+  transform: none;
+}
+
+/* A bar or band: revealed from its baseline with a clip, so a rounded data-end
+   keeps its shape while it grows (a scaleX would squash the corner). */
+.dg-grow {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--dg-dur) var(--dg-ease);
+  transition-delay: calc(var(--i, 0) * var(--dg-beat));
+}
+.dg[data-shown="true"] .dg-grow {
+  clip-path: inset(0 0 0 0);
+}
+
+/* The emphasised part: takes the highlighter colour (--hl, the same marker as
+   bold lead-ins) after the rest has landed. */
+.dg-mark {
+  transition: background-color calc(var(--dg-dur) * 0.5) var(--dg-ease);
+  transition-delay: calc(var(--i, 0) * var(--dg-beat));
+}
+.dg[data-shown="true"] .dg-mark {
+  background-color: var(--hl);
+}
+
+/* Linked hover (PhaseFunnel): every part of a phase carries data-step; hovering
+   one (a flow, a node, its label, or its hypothesis) dims the rest. The dim
+   sits on wrappers, not on the .dg-part elements, so it never fights the
+   reveal's opacity or its delays. */
+.dg-steps [data-step] {
+  transition: opacity 0.3s ease;
+}
+.dg-steps:has([data-step="1"]:hover) [data-step]:not([data-step="1"]),
+.dg-steps:has([data-step="2"]:hover) [data-step]:not([data-step="2"]),
+.dg-steps:has([data-step="3"]:hover) [data-step]:not([data-step="3"]),
+.dg-steps:has([data-step="4"]:hover) [data-step]:not([data-step="4"]),
+.dg-steps:has([data-step="5"]:hover) [data-step]:not([data-step="5"]),
+.dg-steps:has([data-step="6"]:hover) [data-step]:not([data-step="6"]) {
+  opacity: 0.2;
+}
+
+/* Red flag (StepFlow `flag`): the cloth rises from the foot of the pole to
+   the top as the step is marked, then waves twice and rests. */
+.dg-flag {
+  display: inline-flex;
+  color: var(--color-fg-muted);
+}
+.dg-flag-cloth {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: translateY(9px) scaleX(0.2);
+  opacity: 0;
+  transition:
+    transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.2s ease;
+  transition-delay: calc(var(--i, 0) * var(--dg-beat));
+}
+.dg[data-shown="true"] .dg-flag-cloth {
+  transform: none;
+  opacity: 1;
+  animation: dg-wave 0.5s ease-in-out 2;
+  animation-delay: calc(var(--i, 0) * var(--dg-beat) + 0.7s);
+}
+@keyframes dg-wave {
+  50% {
+    transform: skewY(-8deg) scaleX(0.9);
+  }
+}
+
+/* Reduced motion: no build-up; everything is shown as it is. */
+/* Sketch ink (sketch.tsx): an outline draws along its length, then its
+   hatching or solid fill fades in a beat later. */
+.dg-draw {
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset calc(var(--dg-dur) * 0.7) var(--dg-ease);
+  transition-delay: calc(var(--i, 0) * var(--dg-beat));
+}
+.dg-draw:not([stroke-dasharray]) {
+  stroke-dasharray: 1;
+}
+/* A dashed outline cannot also be dashed to draw in, so it fades instead. */
+.dg-draw[stroke-dasharray] {
+  stroke-dashoffset: 0;
+  opacity: 0;
+  transition: opacity var(--dg-dur) var(--dg-ease);
+  transition-delay: calc(var(--i, 0) * var(--dg-beat));
+}
+.dg[data-shown="true"] .dg-draw {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+.dg-fade {
+  opacity: 0;
+  transition: opacity var(--dg-dur) var(--dg-ease);
+  transition-delay: calc(var(--i, 0) * var(--dg-beat) + 0.35s);
+}
+.dg[data-shown="true"] .dg-fade {
+  opacity: 1;
+}
+/* A key area in a sketched hypothesis: a hand-drawn marker stroke under it. */
+.dg-key-sketch {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M1 7.2 C 20 5.6, 42 8.4, 60 6.6 S 88 5.8, 99 7' fill='none' stroke='%2322a34a' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 100% 0.5em;
+  background-position: 0 100%;
+  padding-bottom: 1px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dg-draw,
+  .dg-fade {
+    transition: none;
+  }
+  .dg .dg-draw {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  .dg .dg-draw:not([stroke-dasharray]) {
+    stroke-dasharray: none;
+  }
+  .dg .dg-fade {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dg-part,
+  .dg-line,
+  .dg-grow,
+  .dg-mark {
+    transition: none;
+  }
+  .dg .dg-part {
+    opacity: 1;
+    transform: none;
+  }
+  .dg .dg-line {
+    transform: none;
+  }
+  .dg .dg-grow {
+    clip-path: none;
+  }
+  .dg .dg-mark {
+    background-color: var(--hl);
+  }
+  .dg .dg-flag-cloth {
+    transition: none;
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+}

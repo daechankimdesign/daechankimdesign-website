@@ -11,9 +11,11 @@ import { EASE_OUT } from "@/lib/motion";
  * not real security). It wraps ONLY the article, so the demo frame and the title
  * above it stay open. After the reader dwells DWELL_MS or scrolls — whichever
  * first — the body fades into a PROGRESSIVE blur (sharp where they landed, fading
- * into blur below, via a masked backdrop-filter veil) and a password modal
- * appears. A correct password (checked as a SHA-256 hash) clears the gate and is
- * remembered for the tab session.
+ * into blur below, via a masked backdrop-filter veil) and a password block
+ * appears where the blur begins. The block follows the screen while the article
+ * is in view and stops at the article's edges, so it never covers anything else.
+ * A correct password (checked as a SHA-256 hash) clears the gate and is remembered
+ * for the tab session.
  *
  * Deterministic first render: server + first client render are always UNGATED, so
  * there is no hydration mismatch; the trigger arms on mount. If the session
@@ -23,9 +25,14 @@ import { EASE_OUT } from "@/lib/motion";
 const DWELL_MS = 3000; // gate after this long on the page…
 const BLUR_PX = 12; // …strength of the gate blur…
 const RAMP_PX = 140; // …and the sharp→blur fade distance at the top of the body.
-const MODAL_DELAY_MS = 2000; // the prompt trails the blur by this long, then slides up.
+const PROMPT_DELAY_MS = 2000; // the prompt trails the blur by this long, then slides up.
 
-const MASK = `linear-gradient(to bottom, transparent 0, #000 ${RAMP_PX}px)`;
+// The veil reaches past the article by --feather and fades out over that distance,
+// so blurred images dissolve into the margins instead of ending in a straight cut.
+const MASK = [
+  `linear-gradient(to bottom, transparent 0, #000 ${RAMP_PX}px, #000 calc(100% - var(--feather)), transparent 100%)`,
+  "linear-gradient(to right, transparent 0, #000 var(--feather), #000 calc(100% - var(--feather)), transparent 100%)",
+].join(", ");
 
 async function sha256Hex(text: string): Promise<string> {
   const buf = await crypto.subtle.digest(
@@ -53,7 +60,7 @@ export function ProtectedContent({
 
   const [unlocked, setUnlocked] = useState(false);
   const [gated, setGated] = useState(false);
-  const [showModal, setShowModal] = useState(false);
+  const [showPrompt, setShowPrompt] = useState(false);
   const [value, setValue] = useState("");
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0); // bump → replays the shake
@@ -83,22 +90,15 @@ export function ProtectedContent({
     };
   }, [storeKey]);
 
-  // The prompt trails the blur by MODAL_DELAY_MS, then slides up (see below).
+  // The prompt trails the blur by PROMPT_DELAY_MS, then slides up (see below).
   useEffect(() => {
     if (!(gated && !unlocked)) {
-      setShowModal(false);
+      setShowPrompt(false);
       return;
     }
-    const id = setTimeout(() => setShowModal(true), MODAL_DELAY_MS);
+    const id = setTimeout(() => setShowPrompt(true), PROMPT_DELAY_MS);
     return () => clearTimeout(id);
   }, [gated, unlocked]);
-
-  // Focus the field once the prompt has slid in.
-  useEffect(() => {
-    if (!showModal) return;
-    const id = setTimeout(() => inputRef.current?.focus(), 900);
-    return () => clearTimeout(id);
-  }, [showModal]);
 
   const active = gated && !unlocked;
 
@@ -114,18 +114,19 @@ export function ProtectedContent({
       sessionStorage.setItem(storeKey, "1");
       setUnlocked(true);
       setGated(false);
-      setShowModal(false);
+      setShowPrompt(false);
       setError(false);
     } else {
       setError(true);
       setValue("");
       setAttempt((a) => a + 1);
-      inputRef.current?.focus();
+      inputRef.current?.focus({ preventScroll: true });
     }
   };
 
   return (
-    <div className="relative">
+    // The min height keeps the block inside the wrapper when the article is short.
+    <div className={active ? "relative min-h-[28rem]" : "relative"}>
       {/* The article. Non-interactive + unselectable while gated (a small
           deterrent against clicking links or selecting the blurred text out). */}
       <div className={active ? "pointer-events-none select-none" : undefined}>
@@ -136,16 +137,20 @@ export function ProtectedContent({
           theme-aware `bg-canvas/70` fill, so the content is genuinely blocked, not
           just blurred (blur alone still reads the text edges through). The mask
           ramps both from transparent at the top (sharp where the reader landed)
-          into full frost going down. Scrolls with the content. */}
+          into full frost going down, and fades it out past the other three sides.
+          The feather fits the 20px page gutter on phones and the 80px gap above
+          the colophon. Scrolls with the content. */}
       {active ? (
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute inset-0 z-10 bg-canvas/70"
+          className="pointer-events-none absolute inset-x-[calc(var(--feather)*-1)] top-0 bottom-[calc(var(--feather)*-1)] z-10 bg-canvas/70 [--feather:20px] md:[--feather:40px]"
           style={{
             backdropFilter: `blur(${BLUR_PX}px)`,
             WebkitBackdropFilter: `blur(${BLUR_PX}px)`,
             maskImage: MASK,
             WebkitMaskImage: MASK,
+            maskComposite: "intersect",
+            WebkitMaskComposite: "source-in",
           }}
           initial={reduce ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -153,25 +158,23 @@ export function ProtectedContent({
         />
       ) : null}
 
-      {/* Modal + light scrim. Fixed and centered; the scrim is a faint tint only
-          (pointer-events-none) so the sharp header above stays crisp and the page
-          still scrolls behind the prompt. */}
-      {showModal ? (
-        <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center p-5">
+      {/* The password block. Its track spans the veiled part of the article, from
+          where the veil reaches full strength to the end. The block is sticky
+          inside it: it holds the middle of the screen (14rem is about its height)
+          and stops at either end of the track. It never takes focus by itself: it
+          is often below the fold when it appears, and a focused field there would
+          swallow the reader's scroll keys. */}
+      {showPrompt ? (
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-start justify-center"
+          style={{ top: RAMP_PX }}
+        >
+          {/* Trails the blur by PROMPT_DELAY_MS, then slides up + fades in. `x`
+              carries the wrong-password shake on its own timing. */}
           <motion.div
-            aria-hidden
-            className="absolute inset-0 bg-black/10"
-            initial={reduce ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8 }}
-          />
-          {/* Trails the blur by MODAL_DELAY_MS, then slides up from the bottom +
-              fades in. `x` carries the wrong-password shake on its own timing. */}
-          <motion.div
-            role="dialog"
-            aria-modal="true"
+            role="region"
             aria-labelledby="gate-title"
-            className="pointer-events-auto relative w-[min(400px,100%)] border border-hairline bg-canvas p-7 shadow-[0_30px_80px_-24px_rgba(0,0,0,0.35)]"
+            className="pointer-events-auto sticky top-[max(5rem,calc(50svh-7rem))] w-[min(400px,100%)] border border-hairline bg-canvas p-7 shadow-[0_30px_80px_-24px_rgba(0,0,0,0.35)]"
             initial={reduce ? false : { opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0, x: attempt ? [0, -6, 6, -5, 5, 0] : 0 }}
             transition={{ duration: 1.0, ease: EASE_OUT, x: { duration: 0.4 } }}
