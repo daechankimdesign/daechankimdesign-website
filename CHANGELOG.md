@@ -56,6 +56,27 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
+### 2026-12-23: Password block stays within the protected article (awaiting owner review)
+
+Not yet released. Issue #34, `ProtectedContent.tsx` only.
+
+- **Position:** the password block was `position: fixed` in the center of the
+  screen, so it covered the open demo and the footer area. It is now sticky
+  inside the article wrapper: it holds the middle of the screen while the article
+  is in view, and stops 140px below the article's top (`RAMP_PX`, where the blur
+  reaches full strength) and at its end. A first version that scrolled away with
+  the article was replaced at the owner's request. A `min-h-[28rem]` on the gated
+  wrapper contains the block when an article is short.
+- **Blur edges:** the veil now reaches past the article's sides and end (20px on
+  phones, 40px from `md`) and fades out over that distance, so blurred images no
+  longer end in a straight cut at the column edge.
+- **Removed:** the full-screen scrim, `role="dialog"` with `aria-modal` (now a
+  labelled region), and autofocus. The block is often below the fold when it
+  appears, and a focused field there would swallow the reader's scroll keys.
+- **Verified** in `next dev` with a 100px scroll sweep at 375, 768, 1024, and
+  1440px: 0px outside the article, and a constant screen position while the
+  article is in view.
+
 ### 2026-10-12: Reddit evidence on Zeto; unused face files removed (awaiting owner review)
 
 Not yet released (after `4d83b5f`).
