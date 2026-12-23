@@ -12,7 +12,6 @@
     "about": "About",
     "resume": "Resume",
     "contact": "Contact",
-    "settings": "Settings",
     "back": "Back",
     "stackedView": "Stacked view",
     "tileView": "Tile view",
@@ -22,15 +21,14 @@
     "themeLight": "Light theme",
     "themeDark": "Dark theme"
   },
-  "Settings": {
-    "title": "Settings",
-    "language": "Language",
+  "Language": {
+    "label": "Language",
     "translating": "Translating…",
     "rateLimited": "You've already requested a translation for this page.",
     "error": "Translation failed. Please try again."
   },
   "Content": {
-    "untranslated": "This page hasn't been translated to your language yet. Open Settings and choose your language to translate it.",
+    "untranslated": "This page is not translated yet, so its text is shown in English.",
     "updated": "Updated"
   },
   "Common": {

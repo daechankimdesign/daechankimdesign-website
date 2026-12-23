@@ -56,6 +56,35 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
+### 2026-12-23: Language control in the nav island (awaiting owner review)
+
+Not yet released. Issue #35.
+
+- **Control:** `LanguageToggle.tsx` sits beside the theme toggle. It shows EN, KO,
+  or ES at rest and all three on hover, keyboard focus, or a tap, and hides when
+  the island collapses to dots. Only one of the two controls is open at a time.
+  Their shared open and close behavior is in `useNavDisclosure.ts`, which also
+  gives the theme toggle a proper tap to open.
+- **Switching:** `useLanguageSwitch.ts` holds the logic moved out of
+  `SettingsModal`, including the on-demand translation request. Path, query, hash,
+  and scroll position are kept. The hash is restored after the switch, because the
+  `/en` redirect drops it and Next's route cache can double it or bring back an old
+  one. A locale change rebuilds the layout, so keyboard focus is put back on the
+  control.
+- **Board filter:** the Home board now writes `?f=` to the URL as `/project`
+  does. Before, a filter chosen on Home was not in the URL and could not survive a
+  switch. The `syncUrl` prop is gone.
+- **Phones:** below 768px the Work item shows only its section ("Experiment"),
+  inactive items become dots while a control is open, and item padding is 10px
+  instead of 12px. At 375px the island is at most 345px wide (Spanish, at rest).
+  Its accessible name keeps the full "Work /Experiment".
+- **Removed:** `SettingsModal.tsx`, the gear, `SHOW_SETTINGS`, and unused message
+  keys. The untranslated notice no longer mentions Settings, and Korean and Spanish
+  have the six missing `WorkTags` labels.
+- **Verified** in `next dev`: all six language pairs on each route type, mouse,
+  keyboard, simulated touch, dots, light, and dark. The translation request and its
+  messages were not exercised, since App Check is not configured locally.
+
 ### 2026-12-23: Password block stays within the protected article (awaiting owner review)
 
 Not yet released. Issue #34, `ProtectedContent.tsx` only.

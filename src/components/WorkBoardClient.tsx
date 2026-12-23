@@ -94,31 +94,27 @@ const DISC_ITEM: Variants = {
  * Experiment), or one discipline. Disciplines sit in a collapsible "Discipline"
  * accordion but belong to the same single-select group, so choosing one clears
  * any type and vice versa. Filtering is pure `.filter()` over the props array
- * (never mutates the cache()d board). On `/project`, the selection syncs to the
- * URL (`?f=…`) via the history API — shareable, and with no useSearchParams /
- * Suspense, so the home reuse (`syncUrl={false}`) stays fully static.
+ * (never mutates the cache()d board). The selection syncs to the URL (`?f=…`) via
+ * the history API — shareable, kept when the language changes, and with no
+ * useSearchParams / Suspense, so both pages stay fully static.
  */
 export function WorkBoardClient({
   items,
   heading,
   labels,
   showHeading = true,
-  syncUrl = false,
 }: {
   items: BoardItem[];
   heading: string;
   labels: WorkLabels;
   showHeading?: boolean;
-  /** Sync selection to the URL. Only the standalone /project board does. */
-  syncUrl?: boolean;
 }) {
   const reduce = useReducedMotion();
   const [active, setActive] = useState<Active>({ kind: "all" });
   const [discOpen, setDiscOpen] = useState(false);
-  // On the home reuse (no URL sync) we're "hydrated" immediately; the /project
-  // board flips it true after reading the initial URL so the writer below never
-  // clobbers a shared link on first paint.
-  const [hydrated, setHydrated] = useState(!syncUrl);
+  // True once the initial URL has been read, so the writer below never clobbers a
+  // shared link on first paint.
+  const [hydrated, setHydrated] = useState(false);
   // The fixed bottom-left pill shows only while the work grid is on screen, so it
   // never floats over the hero above the board or the footer below it.
   const contentRef = useRef<HTMLDivElement>(null);
@@ -132,7 +128,6 @@ export function WorkBoardClient({
 
   // Read the initial selection from the URL once (client-only; no useSearchParams).
   useEffect(() => {
-    if (!syncUrl) return;
     const f = new URLSearchParams(window.location.search).get("f");
     if (f === "projects" || f === "sandbox") {
       setActive({ kind: "type", value: f });
@@ -149,19 +144,20 @@ export function WorkBoardClient({
 
   // Write the selection to the URL (shareable). replaceState keeps history clean.
   useEffect(() => {
-    if (!syncUrl || !hydrated) return;
+    if (!hydrated) return;
     const f =
       active.kind === "type"
         ? active.value
         : active.kind === "disc"
           ? discSlug(active.value)
           : "";
-    window.history.replaceState(
-      null,
-      "",
-      f ? `?f=${f}` : window.location.pathname,
-    );
-  }, [active, hydrated, syncUrl]);
+    // Only `f` is ours: other params and the hash (e.g. /#work) stay.
+    const url = new URL(window.location.href);
+    if ((url.searchParams.get("f") ?? "") === f) return;
+    if (f) url.searchParams.set("f", f);
+    else url.searchParams.delete("f");
+    window.history.replaceState(null, "", url);
+  }, [active, hydrated]);
 
   const shown = items.filter((it) =>
     active.kind === "all"
@@ -369,7 +365,7 @@ export function WorkBoardClient({
                     // where it sits above the fold. On home (no URL sync) the
                     // board is below the hero, and an eager tile would compete
                     // with the hero's images for the first load.
-                    priority={i === 0 && syncUrl}
+                    priority={i === 0 && showHeading}
                   />
                 </RevealTile>
               </li>
