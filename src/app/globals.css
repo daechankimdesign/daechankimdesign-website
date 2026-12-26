@@ -79,6 +79,9 @@
    ============================================================================ */
 :root {
   color-scheme: light;
+  /* Behind a word as its translation arrives: the text colour inverted here, the
+     text colour itself in dark. */
+  --glow: #e1e1e1;
   --hl: rgba(253, 231, 105, 0.55);
 
   /* ── The dark palette's VALUES, written exactly once ──────────────────────
@@ -108,6 +111,7 @@
      already drops to 4.25. (#4ADE80 is softer than a pure neon green, so it
      affords more alpha than one would.) */
   --dark-hl: rgba(74, 222, 128, 0.26);
+  --dark-glow: rgba(232, 230, 227, 0.4);
 }
 
 /* Mapping only — no literals. Keep these two blocks structurally identical;
@@ -128,6 +132,7 @@
   --color-foreground: var(--dark-fg);
   --color-background: var(--dark-canvas);
   --hl: var(--dark-hl);
+  --glow: var(--dark-glow);
 }
 /* No-JS fallback: nothing stamps data-theme without scripting, so follow the
    device preference directly. Mirrors the block above. */
@@ -148,6 +153,7 @@
     --color-foreground: var(--dark-fg);
     --color-background: var(--dark-canvas);
     --hl: var(--dark-hl);
+    --glow: var(--dark-glow);
   }
 }
 
@@ -782,3 +788,42 @@ svg.rough-annotation path {
   margin-bottom: 0;
 }
 
+/* ============================================================================
+   Translation reveal (src/lib/translationReveal.ts). A block waits hidden behind
+   a copy of its English, then behind a copy whose words arrive one by one.
+   ============================================================================ */
+@media not print {
+  [data-translation="waiting"] {
+    display: none !important;
+  }
+}
+@media print {
+  [data-translation="english"],
+  [data-translation="arriving"] {
+    display: none !important;
+  }
+}
+/* The words were the entrance, so the block's own fade-up is not played again. */
+[data-translation="done"] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+.translation-word {
+  position: relative;
+  display: inline-block;
+  /* A link's underline does not reach into an inline-block by itself. */
+  text-decoration: inherit;
+}
+/* The glow is a second copy of the word, drawn once and then only faded, because
+   animating a shadow itself would repaint the text on every frame. */
+.translation-word::before {
+  content: attr(data-word) / "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: transparent;
+  text-shadow: 0 0 8px var(--glow);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}

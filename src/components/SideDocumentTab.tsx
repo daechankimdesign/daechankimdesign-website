@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { EASE_OUT, DURATION, DELAY } from "@/lib/motion";
 import { flashHighlight } from "@/lib/highlight";
+import { TRANSLATION_REVEAL_EVENT } from "@/lib/translationReveal";
 
 type Heading = { id: string; text: string; level: number };
 
@@ -119,7 +120,10 @@ export function SideDocumentTab({
 
     const handleUpdate = () => {
       const nodes = Array.from(
-        document.querySelectorAll<HTMLElement>("article :is(h1, h2, h3)"),
+        // Not the hidden translation of a heading still shown in English.
+        document.querySelectorAll<HTMLElement>(
+          'article :is(h1, h2, h3):not([data-translation="waiting"])',
+        ),
       ).filter((el) => el.id && Number(el.tagName.charAt(1)) <= maxLevel);
 
       setHeadings(
@@ -130,6 +134,7 @@ export function SideDocumentTab({
         })),
       );
 
+      observer?.disconnect();
       if (nodes.length === 0) return;
 
       observer = new IntersectionObserver(
@@ -147,8 +152,10 @@ export function SideDocumentTab({
     };
 
     const frameId = requestAnimationFrame(handleUpdate);
+    window.addEventListener(TRANSLATION_REVEAL_EVENT, handleUpdate);
 
     return () => {
+      window.removeEventListener(TRANSLATION_REVEAL_EVENT, handleUpdate);
       cancelAnimationFrame(frameId);
       if (observer) {
         observer.disconnect();

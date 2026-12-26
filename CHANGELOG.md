@@ -50,7 +50,61 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
-### 2026-12-26: Italics in Korean translations (awaiting owner review)
+### 2026-12-27: The island shows how a translation is made (awaiting owner review)
+
+- One short message names the model, Gemini 3.8 Flash, and stays the same throughout. Only a
+  failure or the daily limit replaces it. While a translation runs, the button's label
+  rolls from step to step (read, translate, style, check, save) with the percentage done,
+  checks stack up at its right end as steps finish, and its hairline fills. A finished
+  translation shows all five checks for a moment before the island closes.
+- Fixed: after a translation finished, the page kept asking for it again until the visitor
+  left. It now stops when the translated page arrives.
+- New step: after translating, a second Gemini request edits the text into the designer's
+  own style, following `src/content/writing-style/{ko,es}.md` (rules and samples). An edit
+  that breaks a number, link, or formatting is dropped, and if the request fails the plain
+  translation is stored. Pages translated before this keep their text. Request settings and
+  prompts are in `src/lib/gemini.ts`.
+- The numbers are real. Gemini's answer is now streamed, the action writes the count to the
+  page's lock in Firestore about once a second, and `/api/translation-progress` reports it.
+  Someone else waiting for the same page sees the same progress.
+- The model's id and name live in `src/lib/translationProgress.ts`. Change both together.
+
+### 2026-12-27: Translations stream in with the scroll (awaiting owner review)
+
+- A finished translation replaces the English section by section and word by word, as each
+  section scrolls into view. Sections further down stay in English until then. The English
+  fades out and the words fade in with a small rise and a brief, faint glow in the text colour,
+  by opacity and transform only.
+  `src/lib/translationReveal.ts` explains how; React's own nodes are never edited.
+- Only the visitor who asked for the translation sees this. Later visitors get the
+  translated page at once, and so does anyone with reduced motion.
+- Diagrams, self-playing demos, and small labels change all at once.
+- The side tab now follows the translated headings. Before, it kept the English ones, and
+  their links stopped working, until the page was reloaded.
+
+### 2026-12-26: Translation message in the language island (awaiting owner review)
+
+- The box at the top of untranslated pages is gone. The language island in the top bar
+  now grows left and down to show the message and its button, about a second after the
+  page arrives. The current language is on the left, the message and a full-width link
+  button on the right. It closes on scroll, a click elsewhere, or Escape. Picking the
+  current language switches between the message and the list of languages. A failure or a
+  limit opens the message again.
+- `TranslationNotice` publishes the page's state through `src/lib/translationNotice.ts`
+  and `LanguageToggle` draws it. On a phone the open island covers the logo.
+- The floating islands and the nav pill use a 1px border in place of `0.6px`, per the
+  design rules.
+
+### 2026-12-26: Translation demo page (awaiting owner review)
+
+- `/demo/translation` (also `/ko`, `/es`) replays the visitor's side of translation on a
+  copy of the trip calendar page. It uses saved text (`src/content/translation-demo.json`),
+  so there is no Gemini request, no Firestore, and no daily limit. Unlisted and `noindex`.
+- Four scenarios: not translated, English changed later, fails then works, limit reached.
+- It uses the same language island as the live pages, so it follows any restyle. The
+  segment test also checks the demo's texts.
+
+### 2026-12-26: Italics in Korean translations (released)
 
 - The Korean Emerald Necklace map page failed twice: a closing `_` does not end italics
   when a Korean particle follows it, so the check refused the text. Gemini is now told

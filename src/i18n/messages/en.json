@@ -26,12 +26,18 @@
     "label": "Language"
   },
   "Translation": {
-    "untranslated": "This page is not translated yet, so its text is shown in English.",
-    "outdated": "This page changed after it was translated, so some of its text is shown in English.",
+    "message": "{model} translates the English text.",
     "action": "Translate this page",
-    "busy": "Translating. This can take a minute.",
     "limited": "Translation is not available right now. Please try again tomorrow.",
-    "error": "Translation failed. Please try again."
+    "error": "Translation failed. Please try again.",
+    "steps": {
+      "read": "Reading the English",
+      "translate": "Translating {percent}%",
+      "style": "Styling {percent}%",
+      "check": "Checking the result",
+      "save": "Saving",
+      "done": "Translated"
+    }
   },
   "Story": {
     "summary": "Project Summary",

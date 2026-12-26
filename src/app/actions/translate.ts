@@ -4,8 +4,9 @@ import { randomUUID } from "node:crypto";
 import { updateTag } from "next/cache";
 import { evaluate } from "next-mdx-remote-client/rsc";
 import { adminDb, adminAuth, adminAppCheck } from "@/lib/firebase/admin";
-import { MDX_OPTIONS, readDiskSource, getSlugs, type ContentType } from "@/lib/mdx";
+import { MDX_OPTIONS, readDiskSource, type ContentType } from "@/lib/mdx";
 import { translateSegments } from "@/lib/gemini";
+import { isTranslatable } from "@/lib/translatable";
 import { applyTranslations, extractSegments } from "@/lib/translate-segments";
 import {
   DAY_MS,
@@ -20,16 +21,15 @@ import {
   type TranslationDoc,
 } from "@/lib/translations";
 import { workMdxComponents } from "@/components/mdx";
-import { routing, type Locale } from "@/i18n/routing";
+import type { TranslationStep } from "@/lib/translationProgress";
+import type { Locale } from "@/i18n/routing";
 
 export type TranslateResult = {
   status: "complete" | "pending" | "limited" | "error";
 };
 
-// `blog` has no content on disk yet.
-const TRANSLATABLE_TYPES: ContentType[] = ["projects", "sandbox", "pages"];
-// Defense-in-depth: slugs are filesystem/doc-id segments, never free text.
-const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** Firestore takes about one write a second to the same document. */
+const PROGRESS_MS = 1000;
 
 /**
  * Translates whatever a page is still missing in `locale` and stores it for
@@ -48,16 +48,7 @@ export async function translatePage(input: {
 
   // 1) Only real content in a supported language, which bounds the paid calls to
   //    the finite content × locale set.
-  if (
-    !routing.locales.includes(locale) ||
-    locale === routing.defaultLocale ||
-    !TRANSLATABLE_TYPES.includes(type) ||
-    typeof slug !== "string" ||
-    !SLUG_RE.test(slug) ||
-    !(await getSlugs(type)).includes(slug)
-  ) {
-    return { status: "error" };
-  }
+  if (!(await isTranslatable(type, slug, locale))) return { status: "error" };
 
   // 2) A real browser on this site (App Check) with an anonymous identity. Never
   //    trust a client-supplied uid.
@@ -118,13 +109,28 @@ export async function translatePage(input: {
   if (outcome === "complete") updateTag(translationTag(slug, locale));
   if (outcome !== "acquired") return { status: outcome };
 
+  // Progress sits on the lock, where everyone waiting for this page can read it
+  // (api/translation-progress). A write that fails costs nothing but the update.
+  let progressWrite: Promise<unknown> = Promise.resolve();
+  let last = { step: "read" as TranslationStep, at: 0 };
+  const report = (step: TranslationStep, done: number, total: number) => {
+    const now = Date.now();
+    if (step === last.step && now - last.at < PROGRESS_MS) return;
+    last = { step, at: now };
+    progressWrite = progressWrite
+      .then(() => tRef.update({ "lock.progress": { step, done, total } }))
+      .catch(() => {});
+  };
+
   // 4) Translate only what is missing, prove the page renders, then store.
   try {
     const doc = (await tRef.get()).data() as TranslationDoc | undefined;
     const all = entriesToMap(doc?.entries);
+    const missing = missingFrom(doc);
     for (const [text, translation] of await translateSegments(
-      missingFrom(doc),
+      missing,
       locale,
+      (step, done) => report(step, done, missing.length),
     )) {
       all.set(text, translation);
     }
@@ -136,6 +142,8 @@ export async function translatePage(input: {
     });
     if (error) throw error;
 
+    report("save", missing.length, missing.length);
+    await progressWrite;
     await db.runTransaction(async (tx) => {
       const current = (await tx.get(tRef)).data() as TranslationDoc | undefined;
       if (current?.lock?.id !== lock.id) throw new Error("Lost the page lock");
@@ -159,6 +167,7 @@ export async function translatePage(input: {
     console.error(`translatePage(${slug}, ${locale}) failed:`, err);
     // Release our own lock and count the failure. Earlier entries stay. If this
     // write fails too, the lock expires after LOCK_TTL_MS.
+    await progressWrite;
     await db
       .runTransaction(async (tx) => {
         const current = (await tx.get(tRef)).data() as TranslationDoc | undefined;

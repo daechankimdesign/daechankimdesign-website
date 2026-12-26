@@ -2,19 +2,26 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { TranslationReveal } from "@/components/TranslationReveal";
 import { translatePage } from "@/app/actions/translate";
 import { getAppCheckToken, isTranslationConfigured } from "@/lib/firebase/client";
 import { ensureAnonymousIdToken } from "@/lib/firebase/auth";
 import type { ContentType, TranslationState } from "@/lib/mdx";
+import {
+  usePublishTranslationNotice,
+  type NoticeStatus,
+} from "@/lib/translationNotice";
+import type { TranslationProgress } from "@/lib/translationProgress";
 
 const POLL_MS = 8000;
 const MAX_POLLS = 30;
+const PROGRESS_POLL_MS = 1500;
 
 /**
  * Tells a ko/es reader that some or all of a page is still in English, and lets
  * them translate it. The result is stored, so later visitors get it at once.
- * Renders nothing once the page is fully translated.
+ * The language island in the top bar shows the message, and the finished
+ * translation streams into the page.
  */
 export function TranslationNotice({
   type,
@@ -27,28 +34,52 @@ export function TranslationNotice({
   locale: string;
   state: TranslationState;
 }) {
-  const t = useTranslations("Translation");
   const router = useRouter();
-  const [status, setStatus] = useState<"idle" | "busy" | "limited" | "error">(
-    "idle",
-  );
-  const mounted = useRef(true);
+  const [status, setStatus] = useState<NoticeStatus>("idle");
+  const [progress, setProgress] = useState<TranslationProgress | null>(null);
+  const complete = state === "complete";
+  // Still on the page, and still without its translation.
+  const waiting = useRef(true);
   useEffect(() => {
-    mounted.current = true;
+    waiting.current = !complete;
     return () => {
-      mounted.current = false;
+      waiting.current = false;
     };
-  }, []);
+  }, [complete]);
 
-  if (state === "complete") return null;
+  useEffect(() => {
+    if (status !== "busy" || complete) return;
+    const query = new URLSearchParams({ type, slug, locale });
+    let timer: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    const poll = async () => {
+      try {
+        const res = await fetch(`/api/translation-progress?${query}`);
+        const { progress } = (await res.json()) as {
+          progress: TranslationProgress | null;
+        };
+        // Null before it starts and after it is stored; keep the last one then.
+        if (!stopped && progress) setProgress(progress);
+      } catch {
+        // The translation goes on without it.
+      }
+      if (!stopped) timer = setTimeout(poll, PROGRESS_POLL_MS);
+    };
+    timer = setTimeout(poll, PROGRESS_POLL_MS);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [status, complete, type, slug, locale]);
 
   const translate = async () => {
+    setProgress(null);
     setStatus("busy");
     try {
       // Repeats while another visitor's request is running, and until the
-      // refreshed page arrives and unmounts this notice: a second server can
+      // refreshed page arrives with the translation: a second server can
       // hold the English version for up to a minute.
-      for (let i = 0; i < MAX_POLLS && mounted.current; i++) {
+      for (let i = 0; i < MAX_POLLS && waiting.current; i++) {
         const [appCheckToken, idToken] = await Promise.all([
           getAppCheckToken(),
           ensureAnonymousIdToken(),
@@ -62,28 +93,22 @@ export function TranslationNotice({
         if (result.status === "complete") router.refresh();
         await new Promise((resolve) => setTimeout(resolve, POLL_MS));
       }
-      if (mounted.current) setStatus("error");
+      if (waiting.current) setStatus("error");
     } catch {
       setStatus("error");
     }
   };
 
-  return (
-    <div className="text-note mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-md border border-hairline bg-surface-subtle px-4 py-3 text-fg-muted">
-      <p role="status">
-        {status === "idle"
-          ? t(state === "partial" ? "outdated" : "untranslated")
-          : t(status)}
-      </p>
-      {isTranslationConfigured() && (status === "idle" || status === "error") ? (
-        <button
-          type="button"
-          onClick={translate}
-          className="text-fg underline underline-offset-4"
-        >
-          {t("action")}
-        </button>
-      ) : null}
-    </div>
+  usePublishTranslationNotice(
+    complete
+      ? null
+      : {
+          id: `${slug}:${locale}`,
+          state,
+          status,
+          progress,
+          onTranslate: isTranslationConfigured() ? translate : undefined,
+        },
   );
+  return <TranslationReveal translated={complete} />;
 }
