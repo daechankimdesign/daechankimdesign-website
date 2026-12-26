@@ -1,0 +1,260 @@
+/* ============================================================================
+   Resume sheet (ResumeModal): two papers, English and Korean, on one stage.
+
+   Peek: the site-language resume in front, the other tucked close behind, both
+   tilted at the bottom of the screen. Full: one paper fills the screen up to a
+   single edge line and the other waits level behind it. Each paper carries a
+   handwritten index sticker, which is the only label and the only switch.
+
+   ResumeModal sets the classes; every position and timing lives here. The whole
+   sheet is 100dvh tall and moves by transform, so nothing re-lays out while it
+   slides.
+   ============================================================================ */
+.rs-stage {
+  --rs-gx: 30px; /* how far the back paper sits to the left of the front one */
+  --rs-gy: 22px; /* ...and how far above it */
+  --rs-peek: 76vw; /* paper width in the peek; the page keeps it when opened */
+  --rs-page: 76vw;
+  --rs-strip: 46px; /* room for the stickers above the open paper */
+  --rs-s1: 28px; /* sticker positions: site language first, then the other */
+  --rs-s2: 124px;
+  --rs-move: 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+
+  --rs-paper: #fff;
+  --rs-line: #d9d9d9;
+  --rs-tab: #fbe77a;
+  --rs-tab-back: #e4e4e1;
+  --rs-pen: rgb(42 45 52 / 0.92);
+  --rs-pen-back: rgb(42 45 52 / 0.62);
+  --rs-sheen: 0.18;
+  --rs-shadow: 0 -8px 24px -12px rgb(0 0 0 / 0.35);
+
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  outline: none;
+}
+@media (max-width: 640px) {
+  .rs-stage {
+    --rs-gx: 12px;
+    --rs-peek: 92vw;
+    --rs-page: 100vw;
+    --rs-s1: 20px;
+    --rs-s2: 108px;
+  }
+}
+:root[data-theme="dark"] .rs-stage {
+  --rs-paper: #0d1117;
+  --rs-line: #3d444d;
+  --rs-tab: #35694c;
+  --rs-tab-back: #2d343d;
+  --rs-pen: #e8e6e3;
+  --rs-pen-back: #a5a29d;
+  --rs-sheen: 0.04;
+  --rs-shadow: 0 0 0 1px #30363d, 0 -8px 24px -12px rgb(0 0 0 / 0.35);
+}
+
+/* The site's own background fades in behind the strip once a paper is open. */
+.rs-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-canvas);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.rs-stage[data-phase="full"]::before { opacity: 1; }
+.rs-stage[data-phase="closing"] { pointer-events: none; }
+
+.rs-close {
+  position: absolute;
+  top: 10px;
+  right: 24px;
+  z-index: 10;
+  visibility: hidden;
+  opacity: 0;
+  color: var(--color-fg-muted);
+  transition: opacity 0.2s, color 0.2s;
+}
+.rs-close:hover { color: var(--color-fg); }
+.rs-stage[data-phase="full"] .rs-close { visibility: visible; opacity: 1; }
+@media (max-width: 640px) { .rs-close { right: 16px; } }
+
+/* ── The papers ─────────────────────────────────────────────────────────── */
+.rs-sheet {
+  --rs-w: var(--rs-peek);
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--rs-w);
+  height: 100dvh;
+  margin-left: calc(var(--rs-w) / -2);
+  background: var(--rs-paper);
+  box-shadow: var(--rs-shadow);
+  transform-origin: 50% 0;
+  /* Below the screen, clear of the tilt and the sticker. */
+  transform: translate(var(--rs-x), calc(100dvh + 90px)) rotate(var(--rs-r));
+  transition:
+    box-shadow 0.4s,
+    transform var(--rs-t, var(--rs-move)),
+    width var(--rs-move),
+    margin var(--rs-move);
+}
+.rs-front {
+  --rs-x: calc(var(--rs-gx) / 2);
+  --rs-r: -3deg;
+  --rs-y: calc(64dvh + 34px);
+  z-index: 3;
+}
+.rs-back {
+  --rs-x: calc(var(--rs-gx) / -2);
+  --rs-r: -1.4deg;
+  --rs-y: calc(64dvh + 34px - var(--rs-gy));
+  z-index: 2;
+}
+.rs-peek {
+  transform: translate(var(--rs-x), calc(var(--rs-y) - var(--rs-up, 0px))) rotate(var(--rs-r));
+}
+@media (hover: hover) {
+  .rs-peek:has(.rs-hit:hover) { --rs-t: 0.25s ease-out; --rs-up: 14px; }
+  /* The back paper lifts as far as its title reaches down the page, so the title
+     clears the front paper and its sticker. */
+  .rs-back.rs-peek:has(.rs-hit:hover) { --rs-up: 9.6vw; }
+  .rs-back.rs-peek[data-lang="ko"]:has(.rs-hit:hover) { --rs-up: 8.6vw; }
+}
+
+/* Full view. One line only: the open paper's top edge, so both stickers read as
+   index tabs standing on it. The paper behind draws no edge of its own. */
+.rs-full,
+.rs-under,
+.rs-rise {
+  --rs-w: 100vw;
+  height: calc(100dvh - var(--rs-strip));
+  transform: translateY(var(--rs-strip));
+}
+.rs-full { z-index: 4; box-shadow: 0 -1px 0 var(--rs-line); }
+.rs-under { z-index: 2; box-shadow: none; }
+
+/* Switching: the other paper's tab ducks behind the edge, then that paper slides
+   up from the bottom over the open one. */
+.rs-under.rs-duck {
+  --rs-t: 0.14s ease-in;
+  transform: translateY(calc(var(--rs-strip) + 40px));
+}
+.rs-rise {
+  --rs-t: 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 5;
+  box-shadow: 0 -1px 8px rgb(0 0 0 / 0.14);
+}
+.rs-rise.rs-place {
+  transform: translateY(calc(100dvh + 60px));
+  transition: none;
+}
+
+/* ── Index stickers ─────────────────────────────────────────────────────────
+   The colored end stands above the paper; a clear film end is stuck down over
+   the edge. --rs-in cancels the sheet's change in width (and the back paper's
+   offset), so a sticker holds its place on screen while a paper opens. */
+.rs-sticker {
+  position: absolute;
+  top: -27px;
+  left: calc(var(--rs-s1) + var(--rs-in, 0px));
+  z-index: 0;
+  height: 45px;
+  padding: 0 13px;
+  font: 400 21px/29px var(--font-hand), cursive;
+  color: var(--rs-pen);
+  white-space: nowrap;
+  transform: rotate(-1.2deg);
+  filter: drop-shadow(0 0.5px 0.5px rgb(0 0 0 / 0.07));
+  transition: left var(--rs-move), top 0.25s ease-out;
+}
+:lang(ko) > body .rs-sticker { font-size: 24px; }
+.rs-sticker::before,
+.rs-sticker::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: -1;
+}
+.rs-sticker::before {
+  top: 0;
+  height: 27px;
+  border-radius: 3px 3px 0 0;
+  background:
+    linear-gradient(rgb(255 255 255 / var(--rs-sheen)), transparent 45%),
+    var(--rs-c, var(--rs-tab));
+}
+.rs-sticker::after {
+  top: 27px;
+  bottom: 0;
+  border-radius: 0 0 2px 2px;
+  background:
+    linear-gradient(rgb(0 0 0 / 0.04), transparent 1px),
+    color-mix(in srgb, var(--rs-c, var(--rs-tab)) 38%, transparent);
+}
+.rs-back .rs-sticker {
+  --rs-c: var(--rs-tab-back);
+  color: var(--rs-pen-back);
+  transform: rotate(0.8deg);
+}
+.rs-sheet[data-second] .rs-sticker { left: calc(var(--rs-s2) + var(--rs-in, 0px)); }
+.rs-sheet[data-second].rs-back.rs-peek { --rs-in: var(--rs-gx); }
+.rs-full,
+.rs-under,
+.rs-rise { --rs-in: calc((100vw - var(--rs-peek)) / 2); }
+
+/* The whole paper is the button in the peek. In full view only the sticker of
+   the paper behind is still reachable, and it switches to that paper. */
+.rs-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  cursor: pointer;
+  touch-action: none;
+}
+.rs-full .rs-hit,
+.rs-rise .rs-hit { visibility: hidden; }
+.rs-full .rs-sticker,
+.rs-rise .rs-sticker { visibility: visible; pointer-events: none; }
+.rs-under .rs-hit:focus-visible { outline: none; }
+.rs-under .rs-hit:focus-visible .rs-sticker { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (hover: hover) {
+  .rs-under .rs-hit:hover .rs-sticker { top: -33px; }
+}
+
+/* ── The pages ──────────────────────────────────────────────────────────── */
+.rs-scroll {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  outline: none;
+}
+.rs-full .rs-scroll { overflow: hidden auto; }
+.rs-col {
+  width: var(--rs-page);
+  margin-left: calc(50% - var(--rs-page) / 2);
+  background: var(--rs-paper);
+}
+/* react-pdf writes the page's white background inline, hence !important. */
+.rs-page { background-color: var(--rs-paper) !important; }
+.rs-page + .rs-page { border-top: 1px solid var(--rs-line); }
+.rs-page .react-pdf__Page__canvas { width: 100% !important; height: auto !important; }
+
+/* Dark: invert flips lightness, hue-rotate puts hues back, and screen drops the
+   inverted white onto the paper color. The text and link layers are untouched. */
+.rs-portrait { position: absolute; display: none; }
+:root[data-theme="dark"] .rs-page .react-pdf__Page__canvas {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
+}
+:root[data-theme="dark"] .rs-portrait { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-stage::before,
+  .rs-sheet,
+  .rs-sticker { transition: none; }
+}

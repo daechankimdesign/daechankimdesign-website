@@ -61,6 +61,16 @@
     "cta": "Carta de amor al diseño",
     "open": "Abrir la carta de amor al diseño"
   },
+  "Resume": {
+    "label": "Currículum",
+    "close": "Cerrar",
+    "english": "Inglés",
+    "korean": "Coreano",
+    "openVersion": "Abrir el currículum, {version}",
+    "download": "Descargar",
+    "newTab": "Abrir en otra pestaña",
+    "error": "No se pudo mostrar el currículum."
+  },
   "Hero": {
     "line1": "Daechan Kim,",
     "line2": "experiencia probada en diseño de producto <mark>end-to-end</mark>",

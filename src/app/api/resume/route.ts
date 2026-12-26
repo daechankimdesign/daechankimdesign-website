@@ -1,7 +1,8 @@
-import { RESUME_URL } from "@/lib/links";
+import { RESUME_URLS, type ResumeLang } from "@/lib/links";
 
 /**
- * Same-origin proxy for the resume PDF.
+ * Same-origin proxy for the resume PDFs. `?lang=ko` serves the Korean one,
+ * anything else the English one.
  *
  * WHY THIS EXISTS: the viewer renders the PDF with pdf.js, which FETCHES the
  * bytes — unlike the <iframe> it replaced, which merely navigated a frame and so
@@ -9,7 +10,7 @@ import { RESUME_URL } from "@/lib/links";
  * preflight with `access-control-allow-origin: *` but sends NO such header on
  * the actual GET, so the browser blocks the read and pdf.js reports
  * "UnknownErrorException: Failed to fetch". Verified with:
- *   curl -sD - -H "Origin: http://localhost:3000" "<RESUME_URL>" | grep -i access-control
+ *   curl -sD - -H "Origin: http://localhost:3000" "<resume url>" | grep -i access-control
  * Fixing it at the source means setting a CORS config on the bucket, which needs
  * gsutil/gcloud — not available here (see docs/MEDIA-PIPELINE.md). Serving the
  * file from our own origin sidesteps CORS entirely and works identically in dev
@@ -28,7 +29,10 @@ import { RESUME_URL } from "@/lib/links";
 export const revalidate = 3600;
 
 export async function GET(request: Request) {
-  const upstream = await fetch(RESUME_URL, {
+  const params = new URL(request.url).searchParams;
+  const lang: ResumeLang = params.get("lang") === "ko" ? "ko" : "en";
+
+  const upstream = await fetch(RESUME_URLS[lang], {
     next: { revalidate },
   });
 
@@ -42,14 +46,14 @@ export async function GET(request: Request) {
   // ?download=1 forces a save instead of rendering. This is the ONLY reliable
   // way to offer a download: the `download` attribute on an <a> is ignored for
   // cross-origin URLs, so a link straight to Storage can never force one.
-  const download = new URL(request.url).searchParams.get("download") === "1";
+  const download = params.get("download") === "1";
 
   return new Response(upstream.body, {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": `${
         download ? "attachment" : "inline"
-      }; filename="daechan-kim-resume.pdf"`,
+      }; filename="daechan-kim-resume-${lang}.pdf"`,
       "Cache-Control": "public, max-age=3600, s-maxage=86400",
     },
   });

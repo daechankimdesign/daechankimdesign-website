@@ -61,6 +61,16 @@
     "cta": "Love letter to design",
     "open": "Open the love letter to design"
   },
+  "Resume": {
+    "label": "Resume",
+    "close": "Close",
+    "english": "English",
+    "korean": "Korean",
+    "openVersion": "Open the resume, {version}",
+    "download": "Download",
+    "newTab": "Open in new tab",
+    "error": "The resume could not be displayed."
+  },
   "Hero": {
     "line1": "Daechan Kim,",
     "line2": "a proven <mark>end-to-end</mark> product designer",

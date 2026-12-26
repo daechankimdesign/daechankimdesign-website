@@ -61,6 +61,16 @@
     "cta": "디자인에 보내는 러브레터",
     "open": "디자인에 보내는 러브레터 열기"
   },
+  "Resume": {
+    "label": "이력서",
+    "close": "닫기",
+    "english": "영문",
+    "korean": "국문",
+    "openVersion": "{version} 이력서 열기",
+    "download": "다운로드",
+    "newTab": "새 탭에서 열기",
+    "error": "이력서를 표시하지 못했습니다."
+  },
   "Hero": {
     "line1": "미션을 향해 빠르게 움직이는 팀을 위한",
     "line2": "검증된 <mark>end-to-end</mark> 프로덕트 디자이너,",

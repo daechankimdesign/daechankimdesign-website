@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type HeroStackItem } from "./HeroGallery";
 import { HeroWall, type WallPhoto } from "./hero/HeroWall";
 import { HeroIdCard } from "./hero/HeroIdCard";
@@ -11,7 +11,7 @@ import { LinkButton } from "./LinkButton";
 import { LoveLetterButton } from "./LoveLetter";
 import { EASE_OUT } from "@/lib/motion";
 import { HL_COLOR } from "@/lib/highlight";
-import { RESUME_URL } from "@/lib/links";
+import { RESUME_URLS, resumeLangFor } from "@/lib/links";
 import { useResume } from "./ResumeModal";
 
 // Reveal cadence: one header line every STEP ms, then the sub text and the CTA
@@ -98,6 +98,7 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
   const t = useTranslations("Hero");
   const tNav = useTranslations("Nav");
   const resume = useResume();
+  const resumeUrl = RESUME_URLS[resumeLangFor(useLocale())];
   const card = { ...CARD, cta: `${t("cardCta")}  →` };
   const containerRef = useRef<HTMLDivElement>(null);
   // Reveal steps: one per header line, then the sub text, then the buttons.
@@ -279,7 +280,7 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
           {/* Hover lifts the resume on the wall (layout-neutral wrapper). */}
           <span className="contents" onMouseEnter={() => setCtaHover("resume")} onMouseLeave={() => setCtaHover(null)}>
             <LinkButton
-              href={RESUME_URL}
+              href={resumeUrl}
               external
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
