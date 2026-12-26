@@ -190,8 +190,8 @@ export function ZetoChat({
         };
 
   return (
-    <div ref={ref} className="my-10 flex justify-center bg-surface-panel px-4 py-8 sm:py-10">
-      <motion.div key={motionKey(reduce)} {...entrance} className="flex h-[38rem] w-full max-w-[360px] flex-col overflow-hidden rounded-[28px] bg-white text-[#1e1e1e] shadow-[0_2px_6px_-2px_rgba(0,0,0,0.06),0_16px_36px_-12px_rgba(0,0,0,0.18)]">
+    <div ref={ref} className="pg-plain my-10 flex justify-center px-4 py-8 sm:py-10">
+      <motion.div key={motionKey(reduce)} {...entrance} className="pg-screen flex flex-col">
         {/* Sheet header */}
         <div className="flex items-center justify-between px-5 pt-5 pb-2">
           <p className="text-[16px] font-semibold" style={{ color: GREEN }}>
@@ -236,7 +236,7 @@ export function ZetoChat({
           <AnimatePresence>
             {show("sent") ? (
               <motion.div key="q" className="mt-5 flex justify-end" {...fade()}>
-                <p className="max-w-[78%] rounded-2xl rounded-br-md bg-[#eef1f4] px-4 py-3 text-[14px] leading-snug">{question}</p>
+                <p className="max-w-[78%] rounded-2xl rounded-br-md bg-[#e9ebec] px-4 py-3 text-[14px] leading-snug">{question}</p>
               </motion.div>
             ) : null}
           </AnimatePresence>
@@ -267,7 +267,7 @@ export function ZetoChat({
               120ms apart, 500ms long), so the figures are read before the button. */}
           {(reduce || cta) && action ? (
             <motion.div {...fade()}>
-              <div className="mt-5 flex h-10 items-center justify-center rounded-xl bg-[#26262e] text-[13px] font-semibold text-white">
+              <div className="mt-5 flex h-10 items-center justify-center rounded-xl bg-[#1e1e1e] text-[13px] font-semibold text-white">
                 {action}
               </div>
             </motion.div>

@@ -99,8 +99,8 @@ export default async function LocaleLayout({
             <div className="reveal-content relative z-10 flex flex-1 flex-col">
               <PageTransition>{children}</PageTransition>
             </div>
-            {/* Home lies on a cutting mat; every other page keeps the dark footer. */}
-            <FooterSwitch home={<MatFooter lastUpdated={lastUpdated(locale)} />}>
+            {/* Pages on paper lie on a cutting mat; the others keep the dark footer. */}
+            <FooterSwitch mat={<MatFooter lastUpdated={lastUpdated(locale)} />}>
               <Footer />
               <FooterReveal />
             </FooterSwitch>

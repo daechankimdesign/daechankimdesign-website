@@ -106,7 +106,7 @@ export function ProfileStack({
   const revealed = staticPile ? total : scrollCount;
 
   return (
-    <div className="relative">
+    <div className="pg-stack relative">
       {/* Base: the portrait — shown first, then the gallery deals in over it. */}
       <ProgressiveImage
         src={portrait}

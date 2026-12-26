@@ -2,7 +2,7 @@ import { clamp, Thing } from "./thing";
 
 /**
  * The cutting mat's controller: prints the grid to fit the window, sizes the
- * iPad and its text blocks from the same cell, plays the papers' arrival when the
+ * iPad and its text blocks from the same cell, plays the text strips' arrival when the
  * page uncovers the mat, and turns the text digital once it lies on the screen.
  * It writes only data attributes and inline styles, never className, so React
  * re-renders cannot clobber it (same rule as hero/wall.ts).
@@ -350,23 +350,18 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
     });
 
   /* ── The arrival ──────────────────────────────────────────────────────────────
-     The mat never moves. When it is uncovered its papers lie a little out of
-     place, then each glides to its spot, close behind the one before, and the text
-     turns digital. It plays once per uncovering. A paper that has been moved by
-     hand is left where it was put. */
+     The mat and everything beside the iPad never move. When the mat is uncovered
+     the text papers lie a little out of place, then each glides to its spot on the
+     iPad, close behind the one before, and turns digital. It plays once per
+     uncovering. A paper that has been moved by hand is left where it was put. */
   type Actor = { el: HTMLElement; x: number; y: number; r: number; ms: number; gap: number; a: Animation | null; waiting: boolean; asleep: boolean };
   // x, y (px at 1440 wide), turn (deg), how long it takes, wait before the next.
   const cast: Actor[] = (
     [
       [stripEls[0], -30, -14, -2.5, 560, 45],
-      [$(".pp-letter"), 70, -70, -14, 640, 45],
       [stripEls[1], 120, 6, 3.5, 600, 45],
-      [$(".pp-resume"), 130, -30, 16, 660, 45],
       [stripEls[2], -30, 14, 3, 560, 45],
-      [$(".pp-sticker"), 90, 110, 24, 720, 45],
-      [$(".pp-linkedin"), -60, 50, -22, 560, 45],
       [stripEls[3], 130, 22, -5, 620, 50],
-      [$(".pp-github"), 70, 40, 26, 560, 45],
       [index, -30, 56, 5, 640, 0],
     ] as const
   ).map(([el, x, y, r, ms, gap]) => ({ el, x, y, r, ms, gap, a: null, waiting: false, asleep: false }));
@@ -376,10 +371,8 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
     c.a = null;
     if (reduce) return;
     const t = things.get(c.el)!;
-    if (textEls.includes(c.el)) {
-      digital(c.el, false);
-      c.asleep = true;
-    }
+    digital(c.el, false);
+    c.asleep = true;
     c.waiting = !(t.x || t.y);
     if (!c.waiting) return;
     const k = clamp(mat.clientWidth / 1440, 0.5, 1);
