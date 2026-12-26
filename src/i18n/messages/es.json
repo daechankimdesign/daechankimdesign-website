@@ -1,5 +1,6 @@
 {
   "Nav": {
+    "site": "Sitio",
     "home": "Inicio",
     "work": "Trabajo",
     "moreWork": "Otros trabajos",
@@ -19,9 +20,7 @@
     "theme": "Tema",
     "themeDevice": "Tema del dispositivo",
     "themeLight": "Tema claro",
-    "themeDark": "Tema oscuro",
-    "githubProfile": "Perfil",
-    "githubRepo": "Este proyecto"
+    "themeDark": "Tema oscuro"
   },
   "Language": {
     "label": "Idioma",
@@ -117,6 +116,7 @@
     "line4": "desarrollar productos con IA.",
     "lede": "Con más de 3 años en una startup B2B2C y en proyectos para clientes globales, diseño, desarrollo y lanzo productos con las últimas herramientas de IA, y uso el diseño para acercar la tecnología a las personas.",
     "today": "Hoy",
-    "lastUpdated": "Última actualización: {date}"
+    "lastUpdated": "Última actualización: {date}",
+    "letterTag": "Carta de amor"
   }
 }

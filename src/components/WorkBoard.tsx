@@ -17,9 +17,12 @@ import type { BoardItem } from "@/lib/mdx";
 export async function WorkBoard({
   items,
   showHeading = true,
+  paper = false,
 }: {
   items: BoardItem[];
   showHeading?: boolean;
+  /** Home: tiles are prints and the filters a paper strip (paper/paper.css). */
+  paper?: boolean;
 }) {
   const nav = await getTranslations("Nav");
   const w = await getTranslations("WorkTags");
@@ -51,6 +54,7 @@ export async function WorkBoard({
       heading={nav("work")}
       labels={labels}
       showHeading={showHeading}
+      paper={paper}
     />
   );
 }

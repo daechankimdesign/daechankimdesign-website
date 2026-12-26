@@ -2,6 +2,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getWorkBoardItems } from "@/lib/mdx";
 import { HeroHeadline, type HeroMedia } from "@/components/HeroHeadline";
 import { WorkBoard } from "@/components/WorkBoard";
+import { PaperSurfaces } from "@/components/paper/PaperSurfaces";
+import "@/components/paper/paper.css";
 
 // Hero media. Every file lives on Firebase Storage (media/home/hero/, uploaded
 // first, see docs/MEDIA-PIPELINE.md) and is served through /api/hero-media,
@@ -75,7 +77,9 @@ export default async function Home({
   const boardItems = await getWorkBoardItems(locale);
 
   return (
-    <>
+    // The page is a sheet of paper; the home footer is the mat under it.
+    <div className="pp-sheet">
+      <PaperSurfaces />
       {/* Hero — header lines reveal step by step, then the sub text and CTAs,
           while the wall builds beside them and the ID card drops in (see
           HeroHeadline). `relative`: the card's canvas spans this section. */}
@@ -91,8 +95,8 @@ export default async function Home({
           `scroll-mt-20` (5rem) keeps the "View all" /#work anchor jump cleared past
           the fixed nav now that scroll-snap is off. */}
       <section id="work" className="container-page scroll-mt-20 pb-16">
-        <WorkBoard items={boardItems} showHeading={false} />
+        <WorkBoard items={boardItems} showHeading={false} paper />
       </section>
-    </>
+    </div>
   );
 }

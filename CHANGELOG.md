@@ -17,8 +17,10 @@ Tailwind v4, next-intl v4, framer-motion, next-mdx-remote-client, Firebase
 
 **Deploy model:** `main` = dev branch, `live` = App Hosting deploy branch
 (project `daechankimdesign-2026`, region `us-east4`). Releasing = `git push origin main:live`
-(auto-rollout, ~1–2 min). **Local prod builds fail** on this machine (8GB RAM /
-full disk) — verify via the cloud build, not `next build` locally. Live URL:
+(auto-rollout, ~1–2 min). Local prod builds work (rechecked
+2026-12-26), so run `npm run build` before a release. If it stops with "next/font/google
+queries have exactly one entry", run it again: it failed twice that day, then passed
+with no code change. Live URL:
 https://daechankimdesign-website--daechankimdesign-2026.us-east4.hosted.app
 
 **Phases (per `portfolio-master-prompt.md`):**
@@ -53,6 +55,42 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 ---
 
 ## Log
+
+### 2026-12-26: Home as paper on a green cutting mat (issue 36)
+
+The cut-out portrait is on Storage as
+`media/home/hero/portrait-sticker.webp` (uploaded 2026-12-26). If it ever fails to
+load, the footer shows the plain portrait instead.
+
+- **Scope.** The paper look is home only. Every other page, `/project` included, keeps
+  its look and the dark footer. The top bar, island, and filter changes below are
+  site-wide. `FooterSwitch` picks the footer by route.
+- **Page.** Paper grain and a dot grid (`.pp-sheet`). The hero itself is unchanged.
+- **Work tiles.** Prints with a thin white border, each at its own small angle,
+  lifting on hover. Below `lg` the filters are a strip of paper in the page color
+  instead of blended text. Both sit behind the `paper` prop on `WorkBoard`.
+- **Footer.** A cutting mat whose grid runs up under the page. The footer copy
+  lands on an iPad as paper strips and an index card, then turns into selected
+  text boxes on the same grid. They can be dragged and resized by the corners. The
+  letter, the resume, and the portrait (About) lie beside it. The iPad stands
+  upright below 1600px and lies on its side above.
+- **LinkedIn and GitHub.** Now stickers on the mat (`SocialStickers.tsx`), each with
+  a handwritten `/daechankimdesign` label, and gone
+  from the top bar on every page. `GithubNavMenu`, with its second link to this
+  site's repo, is removed.
+- **Work filters.** No longer sticky, on home and `/project`: they scroll away with the
+  page. On desktop the discipline list now sits right under the types and opens
+  downward, instead of being pinned to the bottom of the window.
+- **Language and theme.** Moved from the nav island to the top right corner, each in
+  its own island, on every page (replaces the 2026-12-23 placement). On home they show over the hero
+  too, where only the logo stays hidden. The island now holds just Work, About, and
+  Resume. The translation message moved with them, under the controls.
+- **Top bar.** On a phone it fades out once the mat scrolls up to it, so the logo no
+  longer covers the footer text (`data-mat-top`, set in `mat.ts`).
+- **Files.** All in `src/components/paper/`: `mat.ts` (layout, arrival, resizing),
+  `thing.ts` (picking up and dragging), `surface.ts` (textures, painted once when
+  idle, no image files), `paper.css` (every class prefixed `pp-`).
+- **Text.** New `Footer.letterTag` message in English, Korean, and Spanish.
 
 ### 2026-12-26: New resume in English and Korean, shown as two papers (awaiting owner review)
 

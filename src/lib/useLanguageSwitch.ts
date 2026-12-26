@@ -48,8 +48,7 @@ export type LanguageSwitch = {
  * position. On a project page whose language is not English it first requests the
  * on-demand translation, when that is configured (see src/app/actions/translate.ts).
  *
- * Called once, in UniversalNav, so a request in flight survives the pill moving
- * between its top and bottom positions.
+ * Called once, in GlobalNav, which stays mounted while a request is in flight.
  */
 export function useLanguageSwitch(): LanguageSwitch {
   const t = useTranslations("Language");

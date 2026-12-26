@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { useReducedMotion } from "framer-motion";
 import { Link } from "@/i18n/navigation";
 import { Bookmark, FlaskSolid } from "iconoir-react";
@@ -49,6 +49,7 @@ export function WorkTile({
   typeLabel,
   statusLabel,
   priority = false,
+  turn,
 }: {
   item: BoardItem;
   /** Localized "Case Study" / "Play" label for the eyebrow. */
@@ -57,6 +58,8 @@ export function WorkTile({
   statusLabel?: string;
   /** Eager-load this tile's image (use only for the first/LCP tile). */
   priority?: boolean;
+  /** Home: the media is a print lying on the page at this angle (paper.css). */
+  turn?: number;
 }) {
   const reduce = useReducedMotion();
   const markRef = useRef<HTMLSpanElement>(null);
@@ -119,7 +122,10 @@ export function WorkTile({
     >
       {/* Media — flat, borderless. A 2% black veil rests over it and lifts on
           hover (the whole tile is the hover group). */}
-      <div className="relative mb-4">
+      <div
+        className={turn === undefined ? "relative mb-4" : "pp-print"}
+        style={turn === undefined ? undefined : ({ "--r": turn } as CSSProperties)}
+      >
         {video ? (
           <video
             src={video}

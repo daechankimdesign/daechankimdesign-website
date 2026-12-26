@@ -1,5 +1,6 @@
 {
   "Nav": {
+    "site": "Site",
     "home": "Home",
     "work": "Work",
     "moreWork": "More work",
@@ -19,9 +20,7 @@
     "theme": "Theme",
     "themeDevice": "Device theme",
     "themeLight": "Light theme",
-    "themeDark": "Dark theme",
-    "githubProfile": "Profile",
-    "githubRepo": "This project"
+    "themeDark": "Dark theme"
   },
   "Language": {
     "label": "Language",
@@ -117,6 +116,7 @@
     "line4": "building AI-powered products.",
     "lede": "3+ years across a B2B2C startup and global client work, I design, build, and ship products with the latest AI tools, bridging technology and people through design.",
     "today": "Today",
-    "lastUpdated": "Last Updated {date}"
+    "lastUpdated": "Last Updated {date}",
+    "letterTag": "Love letter"
   }
 }

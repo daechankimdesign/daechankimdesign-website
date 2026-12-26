@@ -3,20 +3,12 @@ import { SequenceReveal, SequenceItem } from "./SequenceReveal";
 import { LinkButton } from "./LinkButton";
 import { LoveLetterButton, LoveLetterPortrait } from "./LoveLetter";
 import { LiveClock } from "./LiveClock";
+import { lastUpdated } from "@/lib/last-updated";
 
 export function Footer() {
   const t = useTranslations("Footer");
   const tNav = useTranslations("Nav");
   const locale = useLocale();
-  // "Last Updated" = the static build/deploy date, in Eastern time (these pages are
-  // statically rendered, so new Date() is the build moment). Redeploying after a
-  // code change refreshes it. Format: "July 12, 2026" in English.
-  const lastUpdated = new Intl.DateTimeFormat(locale, {
-    timeZone: "America/New_York",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date());
 
   return (
     <footer className="surface-invert hairline-t reveal-footer">
@@ -73,7 +65,7 @@ export function Footer() {
           build date (kept in Eastern — it marks when the site was deployed). */}
       <p className="container-page pb-4 text-center text-note text-fg-muted">
         <LiveClock />
-        {t("lastUpdated", { date: lastUpdated })}
+        {t("lastUpdated", { date: lastUpdated(locale) })}
       </p>
     </footer>
   );
