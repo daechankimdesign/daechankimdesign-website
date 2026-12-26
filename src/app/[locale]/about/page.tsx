@@ -1,8 +1,9 @@
 import { setRequestLocale } from "next-intl/server";
 import { getCompiledPage } from "@/lib/mdx";
-import { Reveal, RevealItem } from "@/components/Reveal";
 import { ProfileStack } from "@/components/ProfileStack";
 import { TranslationNotice } from "@/components/TranslationNotice";
+import { RevealBlock } from "@/components/mdx/RevealBlock";
+import { PaperPage } from "@/components/paper/PaperPage";
 import { SideDocumentTab } from "@/components/SideDocumentTab";
 
 export default async function AboutPage({
@@ -37,14 +38,14 @@ export default async function AboutPage({
     : [];
 
   return (
-    <main className="container-page pt-16 pb-24 lg:pt-40">
+    <PaperPage className="pg-about pt-16 pb-24 lg:pt-40">
       <TranslationNotice
         type="pages"
         slug="about"
         locale={locale}
         state={translation}
       />
-      <div className="flex flex-col gap-10 lg:flex-row lg:gap-12">
+      <div className="pg-row flex flex-col gap-10 lg:flex-row lg:gap-12">
         {/* Far left: scroll-spy side tab (desktop only) */}
         <aside className="hidden lg:block lg:order-first lg:w-48 lg:shrink-0">
           <div className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-2">
@@ -53,38 +54,27 @@ export default async function AboutPage({
         </aside>
 
         {/* Middle: profile image (sticky on desktop), between tab and content */}
-        <aside className="lg:w-56 lg:shrink-0">
+        <aside className="pg-portrait lg:w-56 lg:shrink-0">
           {portrait ? (
-            <div className="mr-auto w-40 lg:mx-0 lg:w-auto lg:max-w-none lg:sticky lg:top-24">
-              <ProfileStack
-                portrait={portrait}
-                alt={frontmatter.title}
-                images={stackImages}
-              />
+            <div className="pg-photo mr-auto w-40 lg:mx-0 lg:w-auto lg:max-w-none lg:sticky lg:top-24">
+              {/* Fades in with the card beside it (under it, on a phone). */}
+              <RevealBlock as="div">
+                <ProfileStack
+                  portrait={portrait}
+                  alt={frontmatter.title}
+                  images={stackImages}
+                />
+              </RevealBlock>
             </div>
           ) : null}
         </aside>
 
         {/* Right: page content */}
-        <div className="min-w-0 flex-1 content-column">
-          <header className="mb-8">
-            <Reveal>
-              <RevealItem as="h1" className="text-display">
-                {frontmatter.title}
-              </RevealItem>
-              {frontmatter.summary ? (
-                <RevealItem
-                  as="p"
-                  className="text-body mt-3 text-fg-muted measure-lede"
-                >
-                  {frontmatter.summary}
-                </RevealItem>
-              ) : null}
-            </Reveal>
-          </header>
+        <div className="pg-main min-w-0 flex-1 content-column">
+          {/* The name, role, bio and contact links open the document (BioCard). */}
           <article className="about-doc measure">{content}</article>
         </div>
       </div>
-    </main>
+    </PaperPage>
   );
 }

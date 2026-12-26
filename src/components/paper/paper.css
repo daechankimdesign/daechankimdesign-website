@@ -1,8 +1,8 @@
 /* ============================================================================
    Paper home: the home page as one sheet of paper lying on a green cutting mat.
-   Loaded by the home page and its footer only, every class is prefixed pp-, and
-   every color is a site token or one of the few named below, so no other page
-   changes. Light comes from the top left, so every shadow falls down and to the
+   Loaded by the home page, the footer, and the pages on the same paper (see
+   pages.css). Every class is prefixed pp-, and every color is a site token or one
+   of the few named below, so no other page changes. Light comes from the top left, so every shadow falls down and to the
    right. --pp-tooth and --pp-pebble are painted by surface.ts.
    ============================================================================ */
 .pp-sheet, .pp-mat {

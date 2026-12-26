@@ -87,7 +87,7 @@ export function ScreenSet({
 
   return (
     <figure ref={ref} className="my-8">
-      <div className="bg-surface-panel p-4 sm:p-10">
+      <div className="pg-plain p-4 sm:p-10">
         {screen ? (
           <div
             className="flex flex-row items-center justify-center gap-4 sm:gap-10"

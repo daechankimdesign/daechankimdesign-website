@@ -50,6 +50,22 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
+### 2026-12-27: Paper design on About and every project page (awaiting owner review)
+
+- About, the case studies and the play pages now sit on the home page's dot-grid
+  paper (`PaperPage.tsx`, `pages.css`) and end on the cutting mat. `FooterSwitch`
+  picks the footer by path. The work board and blog keep the dark footer.
+- A case study's summary (`Brief`) is a taped index card folded behind itself.
+  "Read more" unfolds it, and reduced motion opens it at once. Until the script
+  has measured it, CSS shows the closed height, so nothing jumps on load.
+- About opens with one 5 by 3 card, `BioCard`, with the name, role, bio and
+  contact links. It replaces the page header, the Contact section and
+  `ContactGrid`. The wording is unchanged, so saved translations still match.
+- Pictures and videos are prints, cut-outs lie on a sheet of paper, quotes are on
+  yellow paper, and the Zeto demos are in a phone. `mdx/index.tsx` sets the
+  material of each component. The styles apply only inside `.pg-sheet`.
+- Checked in Chromium only, not in Safari, Firefox or on a phone.
+
 ### 2026-12-26: Italics in Korean translations (awaiting owner review)
 
 - The Korean Emerald Necklace map page failed twice: a closing `_` does not end italics
