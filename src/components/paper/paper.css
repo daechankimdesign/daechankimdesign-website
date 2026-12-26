@@ -1,0 +1,224 @@
+/* ============================================================================
+   Paper home: the home page as one sheet of paper lying on a green cutting mat.
+   Loaded by the home page and its footer only, every class is prefixed pp-, and
+   every color is a site token or one of the few named below, so no other page
+   changes. Light comes from the top left, so every shadow falls down and to the
+   right. --pp-tooth and --pp-pebble are painted by surface.ts.
+   ============================================================================ */
+.pp-sheet, .pp-mat {
+  --sheet: #fdfdfb;            /* loose paper, the same as the hero wall's */
+  --sheet-ink: #1e1e1e;        /* ink on loose paper, the same in both themes */
+  --yellow: #fde769;
+  --blue: #4a97da;             /* the hero's tape */
+  --mat: #1a6a55;
+  --mat-lit: color-mix(in srgb, var(--mat), #fff 9%);
+  --mat-deep: color-mix(in srgb, var(--mat), #000 24%);
+  --mat-print: #f8fafc;
+  --mat-light: 1;
+  --hw-paper: var(--sheet);    /* the hero's envelope and resume, reused on the mat */
+  --sh: 15 23 42;
+  --sh-flat: 0 0 0 0.5px rgb(var(--sh) / 0.14), 0.5px 1px 1px rgb(var(--sh) / 0.2), 2px 4px 7px -2px rgb(var(--sh) / 0.2);
+  --sh-rest: 0 0 0 0.5px rgb(var(--sh) / 0.12), 1px 1px 1px rgb(var(--sh) / 0.12), 2px 4px 6px -1px rgb(var(--sh) / 0.13), 5px 11px 18px -6px rgb(var(--sh) / 0.24);
+  --sh-held: 0 0 0 0.5px rgb(var(--sh) / 0.09), 3px 8px 11px -2px rgb(var(--sh) / 0.14), 15px 34px 38px -13px rgb(var(--sh) / 0.36);
+  --ds-rest: drop-shadow(0.5px 1px 0.5px rgb(var(--sh) / 0.22)) drop-shadow(3px 6px 6px rgb(var(--sh) / 0.2));
+  --ds-held: drop-shadow(2px 5px 4px rgb(var(--sh) / 0.18)) drop-shadow(12px 26px 18px rgb(var(--sh) / 0.3));
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* The same desk with the light off. */
+:root[data-theme="dark"] :is(.pp-sheet, .pp-mat) {
+  --sheet: #e8e6e1;
+  --yellow: #dfcb5c;
+  --blue: #3f82bd;
+  --mat: #0e3a32;
+  --mat-lit: color-mix(in srgb, var(--mat), #fff 5%);
+  --mat-deep: color-mix(in srgb, var(--mat), #000 30%);
+  --mat-print: #e8e6e3;
+  --mat-light: 0;
+  --sh: 0 0 0;
+  --sh-flat: 0 0 0 0.5px rgb(0 0 0 / 0.4), 1px 1px 1px rgb(0 0 0 / 0.4), 1px 3px 6px -1px rgb(0 0 0 / 0.5);
+  --sh-rest: 0 0 0 0.5px rgb(0 0 0 / 0.3), 2px 4px 7px -1px rgb(0 0 0 / 0.45), 5px 12px 20px -6px rgb(0 0 0 / 0.6);
+  --sh-held: 0 0 0 0.5px rgb(0 0 0 / 0.3), 4px 9px 13px -2px rgb(0 0 0 / 0.45), 16px 36px 42px -12px rgb(0 0 0 / 0.75);
+  --ds-rest: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.4)) drop-shadow(3px 7px 7px rgb(0 0 0 / 0.45));
+  --ds-held: drop-shadow(3px 6px 5px rgb(0 0 0 / 0.4)) drop-shadow(13px 28px 20px rgb(0 0 0 / 0.6));
+}
+
+/* ── The page: one sheet of dot-grid paper with a straight edge at its foot ─ */
+.pp-sheet {
+  position: relative; isolation: isolate; flex: 1;
+  background: var(--pp-tooth, none) 0 0 / 320px;
+  box-shadow: 0 1px 0 var(--color-hairline-panel), 0 3px 4px rgb(15 23 42 / 0.26), 0 14px 26px rgb(15 23 42 / 0.24);
+}
+/* Dots stop short of the foot, as the margin of a printed pad does. */
+.pp-sheet::before {
+  content: ""; position: absolute; inset: 0 0 88px; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, var(--color-hairline-panel) 0.8px, transparent 1.25px) 50% 0 / 24px 24px;
+}
+
+/* ── Work tiles: prints lying on the sheet ─────────────────────────────────
+   The white border hangs outside the column, so the picture itself keeps the
+   full column width and still lines up with its caption. */
+.pp-print {
+  --b: 3px;
+  position: relative; margin: calc(var(--b) * -1) calc(var(--b) * -1) 20px; padding: var(--b);
+  background: var(--sheet) var(--pp-tooth, none); background-size: 320px; box-shadow: var(--sh-flat);
+  transform: rotate(calc(var(--r) * 1deg)); transition: transform 0.5s var(--out), box-shadow 0.5s var(--out);
+}
+.pp-print::after { content: ""; position: absolute; inset: var(--b); box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.12); pointer-events: none; }
+@media (hover: hover) {
+  a:hover > .pp-print { transform: translate(-2px, -6px) rotate(0deg) scale(1.012); box-shadow: var(--sh-held); }
+}
+a:active > .pp-print { transform: rotate(calc(var(--r) * 0.4deg)) scale(0.997); box-shadow: var(--sh-flat); transition-duration: 0.12s; }
+
+/* ── Filters: a strip of the page's own paper below lg ───────────────────── */
+@media (max-width: 1023.98px) {
+  .pp-filter.pp-filter {
+    flex-flow: row wrap; justify-content: space-between; margin-inline: -6px; padding: 9px 14px 10px; rotate: -0.4deg;
+    background: var(--color-canvas) var(--pp-tooth, none); background-size: 320px; box-shadow: var(--sh-rest);
+  }
+  :root[data-theme="dark"] .pp-filter { box-shadow: 0 0 0 1px var(--color-hairline-panel), 5px 12px 20px -6px rgb(0 0 0 / 0.6); }
+  .pp-filter .pp-types { padding: 0; }
+  .pp-filter .pp-disc { display: contents; }
+  .pp-filter .pp-disc-list { width: 100%; flex-flow: row wrap; gap: 8px 20px; margin: 10px 0 0; }
+}
+
+/* At lg the filters fade as they scroll up to the logo (mat.ts sets data-under). */
+.pp-filter .pp-types button, .pp-filter .pp-disc { transition: color 0.15s, opacity 0.2s; }
+@media (min-width: 1024px) { .pp-filter [data-under] { opacity: 0; } }
+
+/* ── The cutting mat ─────────────────────────────────────────────────────── */
+.pp-mat {
+  /* Small print inside (the clock's zone, the divider) reads in the mat's ink. */
+  --color-fg-subtle: var(--mat-print);
+  position: fixed; inset: auto 0 0; z-index: 0; overflow: hidden; color: var(--mat-print); background: var(--mat);
+}
+.pp-mat[data-tall] { position: relative; }
+.pp-mat-face { position: absolute; inset: 0; background: var(--pp-pebble, none), radial-gradient(120% 130% at 18% 0%, var(--mat-lit), var(--mat) 46%, var(--mat-deep) 108%); background-size: 256px, auto; }
+.pp-print-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pp-print-lines text { fill: currentColor; fill-opacity: 0.78; font: 500 10px/1 var(--font-sans), sans-serif; letter-spacing: 0; }
+/* Daylight through a window, from the same direction as every shadow. */
+.pp-mat-sun {
+  position: absolute; inset: -20%; opacity: var(--mat-light); pointer-events: none; transition: opacity 0.4s;
+  background: linear-gradient(118deg, transparent 21%, rgb(248 250 252 / 0.06) 25% 30%, transparent 35%, transparent 38%, rgb(248 250 252 / 0.08) 42% 49%, transparent 54%, transparent 58%, rgb(248 250 252 / 0.045) 62% 66%, transparent 71%, rgb(15 23 42 / 0.06) 80%);
+  mask: linear-gradient(#000 74%, rgb(0 0 0 / 0.3) 83%);
+}
+/* Anything that can be picked up (thing.ts). */
+.pp-thing {
+  --x: 0px; --y: 0px;
+  position: absolute; display: block; margin: 0; padding: 0; color: var(--sheet-ink); text-align: left;
+  transform: translate3d(var(--x), var(--y), 0) rotate(calc(var(--r, 0) * 1deg));
+  cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.pp-thing[data-drag], .pp-thing[data-drag] * { cursor: grabbing !important; }
+.pp-tilt { position: relative; display: block; }
+.pp-mat :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+.pp-loose:focus-visible { outline-color: var(--mat-print); }
+/* Everything here is sized by the mat's own cell, --u, set in mat.ts. */
+.pp-desk { --h: calc(var(--u, 62px) / 2); position: relative; }
+/* The iPad under the text. Its screen lies on the mat's grid lines and its canvas
+   carries the same grid, so a block keeps its place when it turns digital. */
+.pp-desk { --canvas: var(--color-canvas); --canvas-line: color-mix(in srgb, var(--color-hairline-panel) 60%, var(--color-canvas)); --canvas-half: color-mix(in srgb, var(--color-hairline-panel) 28%, var(--color-canvas)); --canvas-ink: var(--color-fg); --bz: 22px; }
+/* Only the frame is solid: until the canvas comes on, the screen shows the mat itself. */
+.pp-ipad { position: absolute; border: var(--bz) solid #08090a; border-radius: calc(var(--bz) + 12px); box-shadow: 1px 2px 2px rgb(15 23 42 / 0.45), 5px 9px 12px rgb(15 23 42 / 0.36), 14px 28px 40px -8px rgb(15 23 42 / 0.42); }
+.pp-ipad::before { content: ""; position: absolute; inset: calc(var(--bz) * -1); border-radius: calc(var(--bz) + 12px); box-shadow: inset 0 0 0 1.5px #a9adb0, inset 0 0 0 3px #3a3d3f; }
+.pp-ipad .pp-cam { position: absolute; left: 50%; top: calc(var(--bz) / -2 - 2px); width: 5px; height: 5px; border-radius: 50%; background: #1f2a3a; box-shadow: 0 0 0 1px #17191b; }
+.pp-screen { position: relative; width: 100%; height: 100%; border-radius: 12px; overflow: hidden; }
+.pp-screen::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 0.45s ease-in-out;
+  background: linear-gradient(90deg, var(--canvas-line) 1px, transparent 1px) var(--ox, var(--h)) 0 / var(--u) var(--u), linear-gradient(var(--canvas-line) 1px, transparent 1px) 0 var(--h) / var(--u) var(--u), linear-gradient(90deg, var(--canvas-half) 1px, transparent 1px) var(--ox, var(--h)) 0 / var(--h) var(--h), linear-gradient(var(--canvas-half) 1px, transparent 1px) 0 0 / var(--h) var(--h), var(--canvas); }
+.pp-desk[data-awake] .pp-screen::before { opacity: 1; }
+.pp-strips { display: flex; flex-direction: column; align-items: flex-start; font-size: clamp(18px, 16.6px + 0.375vw, 22px); }
+.pp-strips .pp-thing, .pp-desk .pp-inline { position: relative; }
+.pp-strip .pp-face, .pp-index .pp-face { position: relative; display: block; transition: color 0.26s; }
+.pp-desk .pp-thing[data-held] .pp-face { box-shadow: none; }
+.pp-strip .pp-face { padding-inline: calc(var(--u) / 4); line-height: 1.2; white-space: nowrap; }
+.pp-strip .pp-tx { position: relative; display: block; width: fit-content; }
+/* A box that has been resized: its text wraps to the width it is given. */
+.pp-strip[data-sized] .pp-face { white-space: normal; } .pp-strip[data-sized] .pp-tx { width: auto; }
+/* Too narrow for 16px text on one line: the long lines wrap. */
+.pp-strips:not([data-one]) .pp-strip:not([data-sized]) .pp-face { white-space: normal; }
+.pp-strips:not([data-one]) .pp-strip:not([data-sized]) .pp-tx { max-width: var(--room); text-wrap: balance; }
+/* A cut edge between strips that touch. */
+.pp-strip .pp-paper { box-shadow: var(--sh-flat), inset 0 1px 0 rgb(var(--sh) / 0.2); }
+.pp-strip[data-tone] { --tone: var(--yellow); }
+.pp-paper { position: absolute; inset: 0; background: var(--tone, var(--sheet)) var(--pp-tooth, none); background-size: 320px; box-shadow: var(--sh-flat); transition: opacity 0.26s ease-out, box-shadow 0.35s var(--out); }
+.pp-thing[data-held] > .pp-tilt .pp-paper { box-shadow: var(--sh-held); }
+
+.pp-index { margin-top: var(--h); }
+.pp-index .pp-face { font-size: var(--body, 16px); padding: var(--h) calc(var(--u) / 4); line-height: var(--h); color: var(--sheet-ink); }
+/* Index card: a red head rule (the one color outside the palette) and pale blue lines, on the mat's half-cell lines. */
+.pp-index .pp-paper { box-shadow: var(--sh-rest); }
+.pp-index .pp-paper::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#d98a80, #d98a80) 0 calc(var(--h) - 1px) / 100% 1px no-repeat, repeating-linear-gradient(transparent 0 calc(var(--h) - 1px), color-mix(in srgb, var(--blue) 36%, transparent) calc(var(--h) - 1px) var(--h)) 0 var(--h) / 100% 100% no-repeat; }
+.pp-index p { position: relative; margin: 0; }
+.pp-strips, .pp-index { word-break: keep-all; letter-spacing: -0.02em; }
+.pp-index p, .pp-index .pp-link { font-size: inherit; }
+.pp-index .pp-go { position: relative; display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: var(--h); }
+.pp-index .pp-link { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; font-weight: 500; text-decoration: none; line-height: var(--h); color: inherit; white-space: nowrap; }
+
+/* The same blocks once digital: no paper, a selection box on the grid lines. */
+.pp-sel { position: absolute; inset: 0; right: -1px; bottom: -1px; pointer-events: none; opacity: 0; border: 1px solid var(--blue); transition: opacity 0.12s; }
+.pp-sel i { position: absolute; width: 8px; height: 8px; background: #fff; border: 1px solid var(--blue); transform: scale(0); transition: transform 0.28s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.pp-sel i:nth-child(1) { left: -4.5px; top: -4.5px; } .pp-sel i:nth-child(2) { right: -4.5px; top: -4.5px; }
+.pp-sel i:nth-child(3) { left: -4.5px; bottom: -4.5px; } .pp-sel i:nth-child(4) { right: -4.5px; bottom: -4.5px; }
+.pp-sel i::after { content: ""; position: absolute; inset: -8px; }
+.pp-desk [data-digital] .pp-sel i { pointer-events: auto; touch-action: none; cursor: nwse-resize; }
+.pp-desk [data-digital] .pp-sel i:nth-child(2), .pp-desk [data-digital] .pp-sel i:nth-child(3) { cursor: nesw-resize; }
+@media (pointer: coarse) { .pp-sel i::after { inset: -14px; } }
+.pp-sel b { position: absolute; left: 50%; top: calc(100% + 8px); translate: -50% 0; padding: 3px 6px; border-radius: 3px; background: var(--canvas-ink); color: var(--canvas); font-size: 11px; font-weight: 500; line-height: 1.3; letter-spacing: 0; white-space: nowrap; opacity: 0; transition: opacity 0.12s; }
+.pp-desk [data-digital] .pp-face { color: var(--canvas-ink); }
+/* The text layer in focus (hovered, dragged, resized, or reached by keyboard) has a
+   blue line under every line of its text. The others keep only their outline. */
+.pp-strip .pp-tx, .pp-index p, .pp-index .pp-link span { text-decoration: underline 2px transparent; text-underline-offset: 0.2em; text-decoration-skip-ink: none; transition: text-decoration-color 0.12s; }
+.pp-desk [data-digital][data-held] .pp-tx, .pp-desk [data-digital][data-held] p, .pp-desk [data-digital][data-held] .pp-link span { text-decoration-color: var(--blue); }
+.pp-desk [data-digital][data-held] .pp-link:hover span { text-decoration-color: currentColor; }
+.pp-desk [data-digital] .pp-paper { opacity: 0; }
+.pp-desk [data-digital] .pp-sel { opacity: 1; }
+.pp-desk [data-digital] .pp-sel i { transform: none; }
+.pp-desk [data-digital][data-held] .pp-sel { border-width: 2px; }
+.pp-desk [data-digital][data-held] .pp-sel b { opacity: 1; }
+.pp-desk [data-digital] :focus-visible { outline-color: var(--canvas-ink); }
+.pp-index .pp-link svg { width: 1em; height: 1em; transition: transform 0.35s var(--out); }
+.pp-index .pp-link:hover svg { transform: translateX(3px); }
+.pp-index .pp-link span { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.35s var(--out); }
+.pp-index .pp-link:hover span { background-size: 100% 1px; }
+.pp-desk [data-digital] .pp-link span { background: none; }
+
+/* The papers beside the iPad: the envelope and the resume, with the portrait on top. */
+.pp-pile { position: absolute; }
+.pp-letter { left: 9%; top: 19%; width: 35%; } .pp-resume { left: 59%; top: 13%; width: 28%; } .pp-sticker { left: 22%; top: 39%; width: 55%; }
+.pp-pile[data-column] .pp-letter { left: 6%; top: 14%; width: 74%; } .pp-pile[data-column] .pp-resume { left: 36%; top: 34%; width: 56%; } .pp-pile[data-column] .pp-sticker { left: 0; top: 62%; width: 100%; }
+/* A torn-off slip of paper with the name of each, written by hand. */
+.pp-tag { font-family: var(--font-hand), cursive; letter-spacing: 0; position: absolute; z-index: 1; padding: 0.16em 0.6em 0.1em; font-size: clamp(20px, calc(var(--pile, 500px) * 0.05), 28px); line-height: 1.1; white-space: nowrap; color: var(--sheet-ink); background: var(--sheet) var(--pp-tooth, none); background-size: 320px; box-shadow: var(--sh-flat); }
+.pp-letter .pp-tag { left: -4%; bottom: calc(100% - 0.6em); rotate: 4deg; }
+.pp-resume .pp-tag { right: -9%; bottom: calc(100% - 0.5em); rotate: -4deg; }
+.pp-sticker .pp-tag { right: 3%; bottom: -0.35em; rotate: -8deg; }
+.pp-art { display: block; filter: var(--ds-rest); transition: filter 0.35s var(--out); }
+.pp-thing[data-held] .pp-art { filter: var(--ds-held); }
+.pp-loose .pp-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pp-sticker .pp-tilt { filter: var(--ds-rest); transition: filter 0.35s var(--out); }
+.pp-sticker[data-held] .pp-tilt { filter: var(--ds-held); }
+.pp-sticker img { display: block; width: 100%; height: auto; }
+:root[data-theme="dark"] .pp-sticker img { filter: brightness(0.9); }
+/* LinkedIn and GitHub: die-cut stickers in the free corners of the pile. */
+.pp-social { width: 15%; } .pp-linkedin { left: 3%; top: 60%; } .pp-github { left: 82%; top: 60%; }
+.pp-pile[data-column] .pp-social { width: 23%; } .pp-pile[data-column] .pp-linkedin { left: 4%; top: 36.5%; } .pp-pile[data-column] .pp-github { left: 1%; top: 50%; }
+.pp-cut { fill: #fff; }
+.pp-social .pp-tag { top: calc(100% - 0.35em); font-size: clamp(14px, min(var(--pile, 500px) * 0.049, 10px + var(--pile, 500px) * 0.021), 23px); }
+.pp-linkedin .pp-tag { left: -12%; rotate: 5deg; } .pp-github .pp-tag { right: -12%; rotate: -6deg; }
+.pp-pile[data-column] .pp-social .pp-tag { right: auto; left: -8%; font-size: 16px; }
+:root[data-theme="dark"] .pp-social svg { filter: brightness(0.9); }
+
+/* The top bar steps aside where the mat reaches it (mat.ts). */
+[data-top-bar] { transition: opacity 0.2s, visibility 0.2s; }
+:root[data-mat-top] [data-top-bar] { opacity: 0; visibility: hidden; }
+.pp-legend { position: absolute; right: 0; bottom: 10px; left: 0; text-align: center;  }
+
+@media (max-width: 767px) {
+  .pp-desk { --bz: 10px; }
+  .pp-index .pp-go { column-gap: 18px; }
+  .pp-print-lines text { font-size: 8px; }
+  .pp-legend { text-align: center; bottom: 5px; line-height: 1.3; font-size: 11px; }
+  .pp-legend [aria-hidden] { display: block; height: 0; overflow: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-mat *, .pp-mat *::before, .pp-print { transition-duration: 0.01ms !important; }
+}

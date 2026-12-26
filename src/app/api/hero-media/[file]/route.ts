@@ -36,6 +36,8 @@ const FILES: Record<string, string> = {
   // ID card photo: 1x / 2x.
   "impact-sq320.jpg": "image/jpeg",
   "impact-sq480.jpg": "image/jpeg",
+  // The footer portrait, cut out like a sticker.
+  "portrait-sticker.webp": "image/webp",
   // Lightbox (full size).
   "research.avif": "image/avif",
   "stack-5.jpg": "image/jpeg",

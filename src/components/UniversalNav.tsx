@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -12,10 +11,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, usePathname } from "@/i18n/navigation";
 import { RESUME_URLS, resumeLangFor } from "@/lib/links";
-import { LanguageToggle } from "./LanguageToggle";
-import { ThemeToggle } from "./ThemeToggle";
 import { useResume } from "./ResumeModal";
-import { useLanguageSwitch, type LanguageSwitch } from "@/lib/useLanguageSwitch";
 import {
   getNavHovered,
   navHoverEnter,
@@ -218,14 +214,11 @@ function NavItem({
 function NavPill({
   collapsed = false,
   phone = false,
-  language,
   scope = "top",
 }: {
   collapsed?: boolean;
-  // Phone widths: the Work label drops its "Work /" prefix, and while a control
-  // is open the inactive items become dots, so the open row fits the screen.
+  // Phone widths: the Work label drops its "Work /" prefix.
   phone?: boolean;
-  language: LanguageSwitch;
   // Scopes the shared highlight's layoutId to THIS pill. The top and bottom
   // pills are both mounted during the AnimatePresence dock swap; a single shared
   // id would make framer animate the highlight from one pill's position across
@@ -238,23 +231,6 @@ function NavPill({
   const resume = useResume();
   const resumeUrl = RESUME_URLS[resumeLangFor(useLocale())];
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
-  // The one open control, so opening either closes the other.
-  const [openControl, setOpenControl] = useState<"language" | "theme" | null>(
-    null,
-  );
-  const setLanguageOpen = useCallback(
-    (open: boolean) =>
-      setOpenControl((cur) =>
-        open ? "language" : cur === "language" ? null : cur,
-      ),
-    [],
-  );
-  const setThemeOpen = useCallback(
-    (open: boolean) =>
-      setOpenControl((cur) => (open ? "theme" : cur === "theme" ? null : cur)),
-    [],
-  );
-  const dots = collapsed || (phone && openControl !== null);
 
   // pathname from next-intl is locale-stripped (e.g. "/project/foo").
   const isActive = (href: string) =>
@@ -296,7 +272,7 @@ function NavPill({
     >
       {NAV.map((item) => {
         const active = isActive(item.href);
-        const asDot = dots && !active;
+        const asDot = collapsed && !active;
         const highlighted = item.href === highlightedHref;
         const { label, name } = labelFor(item);
         return (
@@ -322,7 +298,7 @@ function NavPill({
         href={resumeUrl}
         label={t("resume")}
         active={false}
-        asDot={dots}
+        asDot={collapsed}
         highlighted={resumeUrl === highlightedHref}
         scope={scope}
         external
@@ -333,32 +309,6 @@ function NavPill({
         }}
         onMouseEnter={() => setHoveredItem(resumeUrl)}
       />
-      {/* Language, then theme — after Resume. NOT NavItems, so they are never
-          dots; when the pill collapses to dots they HIDE entirely (width 0) and
-          return when the pill expands. Only one is open at a time. */}
-      <LanguageToggle
-        collapsed={collapsed}
-        open={openControl === "language"}
-        onOpenChange={setLanguageOpen}
-        hover={!phone}
-        language={language}
-      />
-      <ThemeToggle
-        collapsed={collapsed}
-        open={openControl === "theme"}
-        onOpenChange={setThemeOpen}
-        hover={!phone}
-      />
-      {/* Translation progress or failure, on the pill's page side. Always
-          mounted, so screen readers announce the text when it arrives. */}
-      <p
-        role="status"
-        className={`text-note absolute left-1/2 w-max max-w-[calc(100vw-2.5rem)] -translate-x-1/2 rounded-full bg-canvas px-3 py-1 text-fg-muted empty:hidden ${
-          scope === "bottom" ? "bottom-full mb-2" : "top-full mt-2"
-        }`}
-      >
-        {language.message}
-      </p>
     </nav>
   );
 }
@@ -374,12 +324,11 @@ function NavPill({
  */
 export function UniversalNav() {
   const [scrolled, setScrolled] = useState(false);
-  // On phones the top pill would overlap the logo/right group, so the nav lives
+  // On phones the top pill would crowd the logo and the controls, so the nav lives
   // at the bottom there (a tab-bar) regardless of scroll.
   const [isMobile, setIsMobile] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const language = useLanguageSwitch();
   // Set by hovering the top bar (GlobalNav) or this risen pill; while true the
   // pill is forced to the top (see the `docked` computation below).
   const topBarHovered = useSyncExternalStore(
@@ -476,8 +425,7 @@ export function UniversalNav() {
               animate={{ y: lifted ? -TEXT_LIFT : 0 }}
               transition={spring}
               onMouseEnter={() => scheduleHover(true, HOVER_ENTER_DELAY)}
-              // Keyboard focus expands the dots too; otherwise the hidden
-              // controls would take focus invisibly.
+              // Keyboard focus expands the dots too, so the focused item is named.
               onFocus={(e) => {
                 if (e.target.matches(":focus-visible")) scheduleHover(true, 0);
               }}
@@ -489,7 +437,6 @@ export function UniversalNav() {
               <NavPill
                 collapsed={showDots}
                 phone={isMobile}
-                language={language}
                 scope="bottom"
               />
             </motion.div>
@@ -510,7 +457,7 @@ export function UniversalNav() {
             firstMount.current ? { ...spring, delay: LOAD_DELAY } : spring
           }
         >
-          <NavPill language={language} scope="top" />
+          <NavPill scope="top" />
         </motion.div>
       )}
     </AnimatePresence>
