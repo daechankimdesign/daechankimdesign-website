@@ -359,11 +359,11 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
   // How far off its place (px at 1440 wide), turn (deg), how long it takes, wait before the next.
   const cast: Actor[] = (
     [
-      [stripEls[0], -120, -24, -6, 720, 170],
-      [stripEls[1], 150, 14, 5, 740, 170],
-      [stripEls[2], -84, 58, -4, 720, 170],
-      [stripEls[3], 128, 84, 7, 760, 190],
-      [index, -56, 128, -5, 820, 0],
+      [stripEls[0], -120, -24, -6, 460, 100],
+      [stripEls[1], 150, 14, 5, 480, 100],
+      [stripEls[2], -84, 50, -4, 460, 100],
+      [stripEls[3], 128, 62, 7, 500, 110],
+      [index, -26, 52, -3, 480, 0],
     ] as const
   ).map(([el, x, y, r, ms, gap]) => ({ el, x, y, r, ms, gap, a: null, waiting: false, asleep: false }));
   const reach = () => clamp(mat.clientWidth / 1440, 0.5, 1);
@@ -375,7 +375,7 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
     slide = null;
     if (reduce) return;
     slide = ipad.animate([{ translate: `${(56 * reach()).toFixed(1)}px 0px` }, { translate: "0px 0px" }], {
-      duration: 900, easing: "cubic-bezier(.22, .8, .3, 1)", fill: "backwards",
+      duration: 600, easing: "cubic-bezier(.22, .8, .3, 1)", fill: "backwards",
     });
     slide.pause();
     slideDue = true;
@@ -442,7 +442,7 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
     }
     // Together when the whole mat is in view; one by one where it scrolls past.
     const end = Math.max(0, ...started.map((s) => s[1]));
-    for (const [c, own] of started) digitalIn(c.el, tall ? own + 260 : end + 260 + textEls.indexOf(c.el) * 90);
+    for (const [c, own] of started) digitalIn(c.el, tall ? own + 140 : end + 140 + textEls.indexOf(c.el) * 55);
   }
   // Taking hold of a paper on its way keeps it where the hand caught it.
   for (const c of cast)

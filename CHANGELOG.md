@@ -50,6 +50,11 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
+### 2026-12-27: Quicker footer arrival (released)
+
+- On the footer the iPad settles, the papers land and the text turns digital about
+  a third faster, and the index card travels less than half as far (`mat.ts`).
+
 ### 2026-12-27: Footer papers start apart (released)
 
 - The text papers on the footer iPad now start scattered around their places, some
