@@ -64,6 +64,8 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 - Pictures and videos are prints, cut-outs lie on a sheet of paper, quotes are on
   yellow paper, and the Zeto demos are in a phone. `mdx/index.tsx` sets the
   material of each component. The styles apply only inside `.pg-sheet`.
+- On the footer mat only the text on the iPad moves as it comes into view. The
+  letter, resume, portrait and stickers stay in place, and can still be dragged.
 - Checked in Chromium only, not in Safari, Firefox or on a phone.
 
 ### 2026-12-26: Italics in Korean translations (awaiting owner review)
