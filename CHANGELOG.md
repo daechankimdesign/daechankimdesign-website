@@ -50,6 +50,12 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
+### 2026-12-27: Footer papers start apart (released)
+
+- The text papers on the footer iPad now start scattered around their places, some
+  to the left and some to the right, instead of all outside the left edge of the
+  window. They travel a shorter way and arrive one after the other (`mat.ts`).
+
 ### 2026-12-27: Softer background dots, and a hero that reacts to the cursor (released)
 
 - The dots on the paper pages (home, About, projects) are now mixed about a

@@ -351,33 +351,22 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
 
   /* ── The arrival ──────────────────────────────────────────────────────────────
      The mat and everything beside the iPad never move. As the mat is uncovered the
-     iPad shifts a little to the left into place. Then the text papers slide in from
-     just outside the left edge of the window, one close behind the other, each a
-     little askew until it lies on the iPad, and turn digital. It plays once per
+     iPad shifts a little to the left into place. The text papers lie scattered
+     around their places on it, each to its own side and a little askew. One after
+     the other they slide home and straighten, then turn digital. It plays once per
      uncovering. A paper that has been moved by hand is left where it was put. */
-  type Actor = { el: HTMLElement; y: number; r: number; ms: number; gap: number; a: Animation | null; waiting: boolean; asleep: boolean };
-  // How far off its line (px at 1440 wide), turn (deg), how long it takes, wait before the next.
+  type Actor = { el: HTMLElement; x: number; y: number; r: number; ms: number; gap: number; a: Animation | null; waiting: boolean; asleep: boolean };
+  // How far off its place (px at 1440 wide), turn (deg), how long it takes, wait before the next.
   const cast: Actor[] = (
     [
-      [stripEls[0], -22, -7, 820, 90],
-      [stripEls[1], 14, 5, 860, 90],
-      [stripEls[2], -12, -4, 820, 90],
-      [stripEls[3], 26, 8, 880, 100],
-      [index, 44, -6, 940, 0],
+      [stripEls[0], -120, -24, -6, 720, 170],
+      [stripEls[1], 150, 14, 5, 740, 170],
+      [stripEls[2], -84, 58, -4, 720, 170],
+      [stripEls[3], 128, 84, 7, 760, 190],
+      [index, -56, 128, -5, 820, 0],
     ] as const
-  ).map(([el, y, r, ms, gap]) => ({ el, y, r, ms, gap, a: null, waiting: false, asleep: false }));
+  ).map(([el, x, y, r, ms, gap]) => ({ el, x, y, r, ms, gap, a: null, waiting: false, asleep: false }));
   const reach = () => clamp(mat.clientWidth / 1440, 0.5, 1);
-
-  /** From just outside the window to its place, straightening as it slows down. */
-  function path({ el, y, r }: Actor): Keyframe[] {
-    let left = el.offsetLeft;
-    for (let p = el.offsetParent as HTMLElement | null; p && p !== mat; p = p.offsetParent as HTMLElement | null) left += p.offsetLeft;
-    const x = -(left + el.offsetWidth + 40);
-    return [
-      { translate: `${x}px ${(y * reach()).toFixed(1)}px`, rotate: `${r}deg` },
-      { translate: "0px 0px", rotate: "0deg" },
-    ];
-  }
 
   /** The iPad's own small shift; it starts first, so the papers land on it at rest. */
   let slide: Animation | null = null, slideDue = false;
@@ -392,11 +381,6 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
     slideDue = true;
   }
 
-  /** Papers still waiting start from outside the window at its new size too. */
-  function aim() {
-    for (const c of cast) if (c.a && c.waiting) (c.a.effect as KeyframeEffect).setKeyframes(path(c));
-  }
-
   function setOut(c: Actor) {
     c.a?.cancel();
     c.a = null;
@@ -406,7 +390,10 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
     c.asleep = true;
     c.waiting = !(t.x || t.y);
     if (!c.waiting) return;
-    c.a = c.el.animate(path(c), { duration: c.ms, easing: "cubic-bezier(.22, .8, .3, 1)", fill: "both" });
+    c.a = c.el.animate([
+      { translate: `${(c.x * reach()).toFixed(1)}px ${(c.y * reach()).toFixed(1)}px`, rotate: `${c.r}deg` },
+      { translate: "0px 0px", rotate: "0deg" },
+    ], { duration: c.ms, easing: "cubic-bezier(.22, .8, .3, 1)", fill: "both" });
     c.a.pause();
   }
   let covered = true;
@@ -505,9 +492,9 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
     const wide = window.innerWidth !== w;
     w = window.innerWidth;
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(wide ? () => (relay(), aim()) : room);
+    frame = requestAnimationFrame(wide ? relay : room);
     window.clearTimeout(late);
-    if (wide) late = window.setTimeout(() => (relay(), aim()), 120);
+    if (wide) late = window.setTimeout(relay, 120);
   }, { signal });
 
   relay();
@@ -517,7 +504,6 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
   // Text that changes size, as when its font or language arrives, is fitted again.
   const refit = new ResizeObserver(() => {
     relay();
-    aim();
     if (reduce) for (const el of textEls) digital(el, inScreen(el, things.get(el)!.x, things.get(el)!.y));
   });
   refit.observe($("p", index));
