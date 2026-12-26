@@ -1,0 +1,158 @@
+/* ============================================================================
+   The paper system on the About page and the project pages (PaperPage.tsx). The
+   colors, shadows and paper texture come from paper.css. Everything is scoped to
+   .pg-sheet or prefixed pg-, so no other page changes.
+
+   Alignment: the page's 24px dot grid starts on the container's left edge, and
+   the columns are counted in its cells, so column edges fall on dots:
+     project  outline 8 + gap 3, column 32 cells
+     about    outline 8 + gap 2, portrait 9 + gap 2, column up to 34 cells
+   Text and pictures share one left edge. Paper that carries text hangs one cell
+   outside the column, so the words on it stay on that edge.
+
+   Materials, one job each:
+     pg-card    folded index card     a case study's summary (mdx/Brief.tsx)
+     pg-bio     5 by 3 index card     the bio (mdx/BioCard.tsx)
+     pg-print   print, 3px border     pictures and videos
+     pg-loose   sheet of plain paper  cut-outs laid side by side
+     pg-said    yellow paper          someone else's words
+     pg-phone   phone                 what can be used
+     pg-ui      the plain page        screens, and what is cut from them
+   Drawn diagrams go straight on the dot grid. In the reading column everything
+   lies square; only loose things are turned.
+   ============================================================================ */
+.pg-sheet { --cell: 24px; --hang: 16px; --canvas-line: color-mix(in srgb, var(--color-hairline-panel) 60%, var(--color-canvas)); overflow-x: clip; background-color: var(--color-canvas); }
+@media (min-width: 640px) { .pg-sheet { --hang: var(--cell); } }
+
+/* ── The dot grid, from the container's left edge ────────────────────────── */
+.pg-sheet::before { content: none; }
+.pg-sheet > .pg { position: relative; }
+.pg-sheet > .pg::before {
+  --gutter: 20px;
+  content: ""; position: absolute; z-index: -1; pointer-events: none; inset: 0 -960px 88px calc(var(--gutter) - var(--cell) * 40.5);
+  background: radial-gradient(circle, var(--dot) 0.8px, transparent 1.25px) 0 0 / var(--cell) var(--cell);
+}
+@media (min-width: 768px) { .pg-sheet > .pg::before { --gutter: 60px; } }
+@media (min-width: 1024px) {
+  .pg-sheet .pg-portrait { width: calc(var(--cell) * 9); }
+  .pg-sheet .pg-about article { max-width: calc(var(--cell) * 27); }
+}
+
+/* Only where the column still gets its full 32 cells: pictures never lose width. */
+@media (min-width: 1152px) { .pg-sheet .pg-case .pg-row { column-gap: calc(var(--cell) * 3); } }
+
+/* ── Ink on loose paper, the same in both themes ─────────────────────────── */
+.pg-card, .pg-said :is(figure, blockquote:not(figure *)), .pg-loose figure > div:first-child {
+  --color-fg: var(--sheet-ink); --color-fg-muted: #5c5c5c; --color-fg-subtle: #6f6f6f;
+  --color-hairline: rgb(15 23 42 / 0.16); --color-hairline-panel: rgb(15 23 42 / 0.16);
+  color: var(--sheet-ink);
+}
+.pg-sheet .pg-said :is(figure, blockquote:not(figure *)) { margin-inline: calc(var(--hang) * -1); padding-inline: var(--hang); }
+
+/* ── Index card: every line of text sits on a rule ───────────────────────── */
+.pg-paper {
+  --rule: color-mix(in srgb, var(--blue) 36%, transparent);
+  background:
+    linear-gradient(#d98a80, #d98a80) 0 calc(var(--cell) - 1px) / 100% 1px no-repeat,
+    repeating-linear-gradient(transparent 0 calc(var(--cell) - 1px), var(--rule) calc(var(--cell) - 1px) var(--cell)) 0 var(--cell) / 100% 100% no-repeat,
+    var(--pp-tooth, none) 0 0 / 320px, var(--sheet);
+}
+.pg-card { width: min(calc(var(--cell) * 25), 100% + var(--hang) * 2); margin-inline: calc(var(--hang) * -1); }
+.pg-inner { padding: var(--cell) var(--hang); }
+.pg-front .pg-paper { padding: var(--cell) var(--hang); }
+.pg-card :is(p, dt, dd, button) { line-height: var(--cell); margin: 0; }
+.pg-card dl { margin: 0; padding-block: var(--cell); row-gap: var(--cell); }
+.pg-card button { display: flex; align-items: center; gap: 6px; height: var(--cell); margin-top: var(--cell); cursor: pointer; }
+.pg-card button svg { transition: rotate 0.3s var(--out); } .pg-card[data-open="true"] button svg { rotate: 180deg; }
+.pg-card button:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* Closed, the whole card opens it. */
+.pg-card[data-open="false"] .pg-face button::after { content: ""; position: absolute; inset: 0; }
+
+/* Until Brief.tsx has measured it, the card is simply short: no jump on load. */
+.pg-card:not([data-ready]) dl { display: none; }
+.pg-card:not([data-ready]) .pg-inner { padding-bottom: 12px; }
+
+/* ── The fold: the lower part turned behind the card ───────────────────── */
+.pg-shadow { position: absolute; inset: 0 0 auto; box-shadow: var(--sh-rest); }
+.pg-face { position: relative; overflow: hidden; box-shadow: 0 1px 5px rgb(var(--sh) / calc(0.34 * var(--bent, 1))); }
+.pg-flaps { position: absolute; left: 0; right: 0; perspective: 1500px; perspective-origin: 50% 0; }
+.pg-flap { position: absolute; left: 0; right: 0; transform-origin: 50% 0; transform-style: preserve-3d; }
+.pg-front, .pg-back { position: absolute; inset: 0; backface-visibility: hidden; }
+.pg-front { overflow: hidden; } .pg-front .pg-paper { position: absolute; left: 0; right: 0; box-sizing: border-box; }
+.pg-back { transform: rotateX(180deg); background: var(--pp-tooth, none) 0 0 / 320px, color-mix(in srgb, var(--sheet-ink) 14%, var(--sheet)); }
+.pg-front::after { content: ""; position: absolute; inset: 0; background: rgb(15 23 42 / var(--shade, 0)); }
+/* The paper rounding away at the crease, while it is bent. */
+.pg-face::after { content: ""; position: absolute; inset: auto 0 0; height: 10px; background: linear-gradient(transparent, rgb(var(--sh) / 0.2)); opacity: var(--bent, 1); pointer-events: none; }
+
+/* ── Tape: it holds the index cards, half on the card and half on the page ── */
+.pg-card, .pg-bio { position: relative; }
+.pg-tape { position: absolute; z-index: 3; top: -15px; left: 50%; width: calc(var(--cell) * 4); transform: translateX(-50%) rotate(-2deg); pointer-events: none; --hw-tape: var(--blue); }
+.pg-tape svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* ── Prints: the border is drawn outside the column, so the picture keeps it ─ */
+.pg-print figure > :first-child, .pg-prints figure > :first-child > * { box-shadow: 0 0 0 3px var(--sheet), 0 0 0 3.5px rgb(var(--sh) / 0.14), 1px 4px 2px rgb(var(--sh) / 0.18), 3px 7px 9px 1px rgb(var(--sh) / 0.2); }
+.pg-sheet :is(.pg-print, .pg-prints, .pg-loose) figcaption { margin-top: 14px; }
+
+/* ── Cut-outs on a sheet of plain paper ──────────────────────────────────── */
+/* What is tinted on the sheet (the trust tiers) is mixed with paper, not the dark page. */
+.pg-loose figure > div:first-child { --color-canvas: var(--sheet); }
+.pg-sheet .pg-loose figure > div:first-child { background: var(--sheet) var(--pp-tooth, none); background-size: 320px; box-shadow: var(--sh-flat); }
+
+/* ── Someone else's words, on yellow paper ───────────────────────────────── */
+.pg-sheet .pg-said :is(figure, blockquote:not(figure *)) { width: fit-content; max-width: calc(100% + var(--hang) * 2); border: 0; padding-block: var(--cell); background: var(--yellow) var(--pp-tooth, none); background-size: 320px; box-shadow: var(--sh-rest); }
+.pg-said :is(figure, blockquote) { --color-fg-muted: #4a4a4a !important; }
+.pg-said blockquote { color: var(--sheet-ink); }
+.pg-said p { margin-block: 0; } .pg-said p + p { margin-top: 16px; }
+
+/* ── The bio: a 5 by 3 index card; upright, 4 by 6, on a phone ───────────── */
+.pg-bio {
+  --head: calc(var(--cell) * 3); --rule: color-mix(in srgb, var(--blue) 36%, transparent);
+  --color-fg: var(--sheet-ink); --color-fg-muted: #5c5c5c; color: var(--sheet-ink);
+  width: min(calc(var(--cell) * 25), 100% + var(--hang) * 2); aspect-ratio: 5 / 3; margin: 0 calc(var(--hang) * -1) calc(var(--cell) * 2); padding: var(--cell) var(--hang); box-shadow: var(--sh-rest);
+  background:
+    linear-gradient(#d98a80, #d98a80) 0 calc(var(--head) - 1px) / 100% 1px no-repeat,
+    repeating-linear-gradient(transparent 0 calc(var(--cell) - 1px), var(--rule) calc(var(--cell) - 1px) var(--cell)) 0 var(--head) / 100% 100% no-repeat,
+    var(--pp-tooth, none) 0 0 / 320px, var(--sheet);
+}
+.pg-bio h1 { line-height: calc(var(--cell) * 2); }
+.pg-bio p { line-height: var(--cell); margin: 0; max-width: none; } .pg-bio p + p { margin-top: var(--cell); }
+.pg-bio .pg-links { display: grid; grid-template-columns: calc(var(--cell) * 4) 1fr; margin: var(--cell) 0 0; }
+.pg-bio :is(dt, dd) { line-height: var(--cell); margin: 0; } .pg-bio dt { color: var(--color-fg-muted); }
+@media (min-width: 1024px) and (max-width: 1179.98px) { .pg-sheet .pg-portrait { width: calc(var(--cell) * 5); } }
+@media (max-width: 639.98px) {
+  /* The portrait lies on the top of the card. */
+  .pg-sheet .pg-portrait { position: relative; z-index: 2; }
+  .pg-sheet .pg-about .pg-row { margin-top: 64px; }
+  .pg-sheet .pg-about .pg-main { margin-top: -176px; }
+  .pg-sheet .pg-photo { width: calc(var(--cell) * 4.5); }
+  .pg-bio { --head: calc(var(--cell) * 9); aspect-ratio: 2 / 3; padding-top: calc(var(--cell) * 7); }
+  .pg-bio .pg-links { grid-template-columns: calc(var(--cell) * 3) 1fr; }
+}
+@media (max-width: 359.98px) { .pg-bio .pg-links { font-size: 14px; } }
+
+/* ── UI ──────────────────────────────────────────────────────────────────── */
+.pg-sheet { --ui: color-mix(in srgb, var(--sheet-ink) 6%, var(--sheet)); --screen: #f8fafc; --screen-ink: #1e1e1e; }
+.pg-sheet .pg-print.pg-ui figure > div:first-child { background: var(--ui) var(--pp-tooth, none) !important; background-size: 320px !important; }
+/* Screens and what is cut from them lie on the page itself: its color, no dots, no edge. */
+.pg-sheet .pg-plain { background: var(--color-canvas) var(--pp-tooth, none); background-size: 320px; box-shadow: none; }
+
+/* ── A phone round whatever can be used, the same one the screens show: a
+   black bezel in a titanium rim, drawn outside the screen so it keeps its size ─ */
+.pg-screen {
+  position: relative; box-sizing: border-box; width: 100%; max-width: 360px; aspect-ratio: 360 / 772; overflow: hidden; border-radius: 46px; padding: 54px 0 22px;
+  background: var(--screen); color: var(--screen-ink);
+  box-shadow: 0 0 0 7px #08090a, 0 0 0 8px #55585c, 0 0 0 10.5px #a9adb0, 0 0 0 11.5px #6d7175, 3px 8px 8px 10px rgb(var(--sh) / 0.16), 10px 24px 34px 6px rgb(var(--sh) / 0.26);
+}
+/* Below 375px the screen keeps its 303px layout and is drawn smaller. */
+@media (max-width: 374.98px) { .pg-screen { width: 303px; max-width: none; flex: none; zoom: 0.88; } }
+@media (max-width: 339.98px) { .pg-screen { zoom: 0.815; } }
+.pg-screen::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 54px; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 360 54%22%3E%3Ctext x=%2258%22 y=%2233%22 font-family=%22-apple-system,Helvetica,Arial,sans-serif%22 font-size=%2215%22 font-weight=%22600%22 text-anchor=%22middle%22 fill=%22%231e1e1e%22%3E9:41%3C/text%3E%3Crect x=%22128%22 y=%2211%22 width=%22104%22 height=%2230%22 rx=%2215%22 fill=%22%2308090a%22/%3E%3Cg fill=%22%231e1e1e%22%3E%3Crect x=%22272%22 y=%2228%22 width=%223%22 height=%224%22 rx=%221%22/%3E%3Crect x=%22276.6%22 y=%2226%22 width=%223%22 height=%226%22 rx=%221%22/%3E%3Crect x=%22281.2%22 y=%2223.5%22 width=%223%22 height=%228.5%22 rx=%221%22/%3E%3Crect x=%22285.8%22 y=%2221%22 width=%223%22 height=%2211%22 rx=%221%22/%3E%3Cpath d=%22M301 32l2.3-2.7a3.5 3.5 0 0 0-4.6 0z%22/%3E%3Crect x=%22315%22 y=%2222.5%22 width=%2217%22 height=%228%22 rx=%222%22/%3E%3Crect x=%22334.8%22 y=%2225%22 width=%221.5%22 height=%223.5%22 rx=%22.7%22/%3E%3C/g%3E%3Cpath d=%22M296.5 26.9a6.7 6.7 0 0 1 9 0M294.2 24.2a10.2 10.2 0 0 1 13.6 0%22 fill=%22none%22 stroke=%22%231e1e1e%22 stroke-width=%221.7%22/%3E%3Crect x=%22313%22 y=%2220.5%22 width=%2221%22 height=%2212%22 rx=%223.6%22 fill=%22none%22 stroke=%22%231e1e1e%22 stroke-opacity=%22.4%22/%3E%3C/svg%3E") 50% 0 / min(100%, 360px) auto no-repeat; pointer-events: none; }
+.pg-screen::after { content: ""; position: absolute; left: 50%; bottom: 8px; width: 36%; height: 5px; border-radius: 3px; background: var(--screen-ink); transform: translateX(-50%); }
+
+/* ── Boards drawn on white take the color of the paper they are printed on ── */
+.pg-board figure > div:first-child { position: relative; isolation: isolate; }
+.pg-board figure > div:first-child::after { content: ""; position: absolute; inset: 0; background: var(--sheet); mix-blend-mode: multiply; pointer-events: none; }
+
+/* ── The portrait and the photos dealt over it: prints ───────────────── */
+.pg-stack > div { box-shadow: 0 0 0 3px var(--sheet), 0 0 0 3.5px rgb(var(--sh) / 0.14), 2px 7px 9px 1px rgb(var(--sh) / 0.22); }
+@media (max-width: 1023.98px) { .pg-photo { position: relative; } }

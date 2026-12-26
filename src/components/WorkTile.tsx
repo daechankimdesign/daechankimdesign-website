@@ -58,7 +58,7 @@ export function WorkTile({
   statusLabel?: string;
   /** Eager-load this tile's image (use only for the first/LCP tile). */
   priority?: boolean;
-  /** Home: the media is a print lying on the page at this angle (paper.css). */
+  /** On paper: the media is a print lying on the page at this angle (paper.css). */
   turn?: number;
 }) {
   const reduce = useReducedMotion();

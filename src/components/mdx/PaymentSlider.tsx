@@ -159,8 +159,8 @@ export function PaymentSlider({
   const place = (at: number) => `calc(0.85rem + (100% - 1.7rem) * ${at})`;
 
   return (
-    <div ref={ref} className="my-10 flex justify-center bg-surface-panel px-4 py-8 sm:py-10">
-      <motion.div key={motionKey(reduce)} {...entrance} className="w-full max-w-[360px] overflow-hidden rounded-[28px] bg-[#f5f7f9] text-[#1e1e1e] shadow-[0_2px_6px_-2px_rgba(0,0,0,0.06),0_16px_36px_-12px_rgba(0,0,0,0.18)]">
+    <div ref={ref} className="pg-plain my-10 flex justify-center px-4 py-8 sm:py-10">
+      <motion.div key={motionKey(reduce)} {...entrance} className="pg-screen">
         {/* Nav */}
         <div className="relative flex items-center justify-center px-5 pt-5 pb-3">
           <p className="text-[14px] font-semibold">Make Payment</p>
@@ -177,7 +177,7 @@ export function PaymentSlider({
               snaps to the nearest stop on release. */}
           <div
             ref={track}
-            className="relative mt-4 h-9 cursor-pointer touch-none rounded-[8px] bg-[#d9dadd]"
+            className="relative mt-4 h-9 cursor-pointer touch-none rounded-[8px] bg-[#d7d9db]"
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
               setDrag(fraction(e));
@@ -249,7 +249,7 @@ export function PaymentSlider({
                   animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.1 + k * 0.14 } }}
                   style={{ transformOrigin: "50% 0%" }}
                 >
-                  <div className="mb-3 rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                  <div className="mb-3 rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(15,23,42,0.05),0_1px_2px_rgba(15,23,42,0.05)]">
                     <div className="flex items-center justify-between">
                       <p className="text-[11px] font-semibold" style={{ color: ALERT[a.tone] }}>
                         <Zt0 color={ALERT[a.tone]} /> {a.kind}

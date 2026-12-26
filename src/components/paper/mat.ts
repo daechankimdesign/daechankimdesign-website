@@ -2,7 +2,7 @@ import { clamp, Thing } from "./thing";
 
 /**
  * The cutting mat's controller: prints the grid to fit the window, sizes the
- * iPad and its text blocks from the same cell, plays the papers' arrival when the
+ * iPad and its text blocks from the same cell, plays the text strips' arrival when the
  * page uncovers the mat, and turns the text digital once it lies on the screen.
  * It writes only data attributes and inline styles, never className, so React
  * re-renders cannot clobber it (same rule as hero/wall.ts).
@@ -350,43 +350,50 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
     });
 
   /* ── The arrival ──────────────────────────────────────────────────────────────
-     The mat never moves. When it is uncovered its papers lie a little out of
-     place, then each glides to its spot, close behind the one before, and the text
-     turns digital. It plays once per uncovering. A paper that has been moved by
-     hand is left where it was put. */
+     The mat and everything beside the iPad never move. As the mat is uncovered the
+     iPad shifts a little to the left into place. The text papers lie scattered
+     around their places on it, each to its own side and a little askew. One after
+     the other they slide home and straighten, then turn digital. It plays once per
+     uncovering. A paper that has been moved by hand is left where it was put. */
   type Actor = { el: HTMLElement; x: number; y: number; r: number; ms: number; gap: number; a: Animation | null; waiting: boolean; asleep: boolean };
-  // x, y (px at 1440 wide), turn (deg), how long it takes, wait before the next.
+  // How far off its place (px at 1440 wide), turn (deg), how long it takes, wait before the next.
   const cast: Actor[] = (
     [
-      [stripEls[0], -30, -14, -2.5, 560, 45],
-      [$(".pp-letter"), 70, -70, -14, 640, 45],
-      [stripEls[1], 120, 6, 3.5, 600, 45],
-      [$(".pp-resume"), 130, -30, 16, 660, 45],
-      [stripEls[2], -30, 14, 3, 560, 45],
-      [$(".pp-sticker"), 90, 110, 24, 720, 45],
-      [$(".pp-linkedin"), -60, 50, -22, 560, 45],
-      [stripEls[3], 130, 22, -5, 620, 50],
-      [$(".pp-github"), 70, 40, 26, 560, 45],
-      [index, -30, 56, 5, 640, 0],
+      [stripEls[0], -120, -24, -6, 460, 100],
+      [stripEls[1], 150, 14, 5, 480, 100],
+      [stripEls[2], -84, 50, -4, 460, 100],
+      [stripEls[3], 128, 62, 7, 500, 110],
+      [index, -26, 52, -3, 480, 0],
     ] as const
   ).map(([el, x, y, r, ms, gap]) => ({ el, x, y, r, ms, gap, a: null, waiting: false, asleep: false }));
+  const reach = () => clamp(mat.clientWidth / 1440, 0.5, 1);
+
+  /** The iPad's own small shift; it starts first, so the papers land on it at rest. */
+  let slide: Animation | null = null, slideDue = false;
+  function setPadOut() {
+    slide?.cancel();
+    slide = null;
+    if (reduce) return;
+    slide = ipad.animate([{ translate: `${(56 * reach()).toFixed(1)}px 0px` }, { translate: "0px 0px" }], {
+      duration: 600, easing: "cubic-bezier(.22, .8, .3, 1)", fill: "backwards",
+    });
+    slide.pause();
+    slideDue = true;
+  }
 
   function setOut(c: Actor) {
     c.a?.cancel();
     c.a = null;
     if (reduce) return;
     const t = things.get(c.el)!;
-    if (textEls.includes(c.el)) {
-      digital(c.el, false);
-      c.asleep = true;
-    }
+    digital(c.el, false);
+    c.asleep = true;
     c.waiting = !(t.x || t.y);
     if (!c.waiting) return;
-    const k = clamp(mat.clientWidth / 1440, 0.5, 1);
-    c.a = c.el.animate(
-      [{ translate: `${(c.x * k).toFixed(1)}px ${(c.y * k).toFixed(1)}px`, rotate: `${c.r}deg` }, { translate: "0px 0px", rotate: "0deg" }],
-      { duration: c.ms, easing: "cubic-bezier(.3, .9, .3, 1)", fill: "both" },
-    );
+    c.a = c.el.animate([
+      { translate: `${(c.x * reach()).toFixed(1)}px ${(c.y * reach()).toFixed(1)}px`, rotate: `${c.r}deg` },
+      { translate: "0px 0px", rotate: "0deg" },
+    ], { duration: c.ms, easing: "cubic-bezier(.22, .8, .3, 1)", fill: "both" });
     c.a.pause();
   }
   let covered = true;
@@ -398,10 +405,15 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
       if (covered) return;
       covered = true;
       delete desk.dataset.awake;
+      setPadOut();
       cast.forEach(setOut);
       return;
     }
     covered = false;
+    if (slideDue && (tall ? ipad.getBoundingClientRect().top < window.innerHeight * 0.75 : shown > height * 0.3)) {
+      slideDue = false;
+      slide?.play();
+    }
     const started: [Actor, number][] = [];
     for (const c of cast) {
       if (!(c.a && c.waiting) && !c.asleep) continue;
@@ -430,7 +442,7 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
     }
     // Together when the whole mat is in view; one by one where it scrolls past.
     const end = Math.max(0, ...started.map((s) => s[1]));
-    for (const [c, own] of started) digitalIn(c.el, tall ? own + 260 : end + 260 + textEls.indexOf(c.el) * 90);
+    for (const [c, own] of started) digitalIn(c.el, tall ? own + 140 : end + 140 + textEls.indexOf(c.el) * 55);
   }
   // Taking hold of a paper on its way keeps it where the hand caught it.
   for (const c of cast)
@@ -486,6 +498,7 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
   }, { signal });
 
   relay();
+  setPadOut();
   cast.forEach(setOut);
   if (reduce) for (const el of textEls) digital(el, true);
   // Text that changes size, as when its font or language arrives, is fitted again.
@@ -507,6 +520,7 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
       delete el.dataset.digital;
     }
     for (const c of cast) c.a?.cancel();
+    slide?.cancel();
     turning?.cancel();
     for (const t of things.values()) t.destroy();
     delete desk.dataset.awake;

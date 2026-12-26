@@ -50,7 +50,7 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
-### 2026-12-27: The island shows how a translation is made (awaiting owner review)
+### 2026-12-27: The island shows how a translation is made (released)
 
 - One short message names the model, Gemini 3.8 Flash, and stays the same throughout. Only a
   failure or the daily limit replaces it. While a translation runs, the button's label
@@ -69,7 +69,7 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
   Someone else waiting for the same page sees the same progress.
 - The model's id and name live in `src/lib/translationProgress.ts`. Change both together.
 
-### 2026-12-27: Translations stream in with the scroll (awaiting owner review)
+### 2026-12-27: Translations stream in with the scroll (released)
 
 - A finished translation replaces the English section by section and word by word, as each
   section scrolls into view. Sections further down stay in English until then. The English
@@ -82,7 +82,7 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 - The side tab now follows the translated headings. Before, it kept the English ones, and
   their links stopped working, until the page was reloaded.
 
-### 2026-12-26: Translation message in the language island (awaiting owner review)
+### 2026-12-26: Translation message in the language island (released)
 
 - The box at the top of untranslated pages is gone. The language island in the top bar
   now grows left and down to show the message and its button, about a second after the
@@ -95,7 +95,7 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 - The floating islands and the nav pill use a 1px border in place of `0.6px`, per the
   design rules.
 
-### 2026-12-26: Translation demo page (awaiting owner review)
+### 2026-12-26: Translation demo page (released)
 
 - `/demo/translation` (also `/ko`, `/es`) replays the visitor's side of translation on a
   copy of the trip calendar page. It uses saved text (`src/content/translation-demo.json`),
@@ -103,6 +103,53 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 - Four scenarios: not translated, English changed later, fails then works, limit reached.
 - It uses the same language island as the live pages, so it follows any restyle. The
   segment test also checks the demo's texts.
+
+### 2026-12-27: Quicker footer arrival (released)
+
+- On the footer the iPad settles, the papers land and the text turns digital about
+  a third faster, and the index card travels less than half as far (`mat.ts`).
+
+### 2026-12-27: Footer papers start apart (released)
+
+- The text papers on the footer iPad now start scattered around their places, some
+  to the left and some to the right, instead of all outside the left edge of the
+  window. They travel a shorter way and arrive one after the other (`mat.ts`).
+
+### 2026-12-27: Softer background dots, and a hero that reacts to the cursor (released)
+
+- The dots on the paper pages (home, About, projects) are now mixed about a
+  third of the way from their old gray to the page color, in both themes. One value, `--dot` in
+  `paper.css`, sets them everywhere.
+- In the home hero the dots grow, darken a little and part slightly around the cursor
+  (`HeroDots.tsx`, `dotLens.ts`). They sit on the same grid and use `--dot` and
+  `--color-fg-subtle`. Off for touch and reduced motion, which keep the CSS dots.
+
+### 2026-12-27: Paper slides onto the footer iPad (released)
+
+- As the footer is uncovered the iPad shifts a little to the left into place, then
+  the text papers slide in from outside the left edge of the window, slightly
+  askew, and straighten on the iPad (`mat.ts`). The letter, resume, portrait and
+  stickers stay still. Reduced motion shows everything in place.
+- The Spanish "Email" label on the About card is now "Correo", since "Correo
+  electrónico" wrapped (`translation-corrections.json`).
+
+### 2026-12-27: Paper design on About and every project page (released)
+
+- About, the case studies and the play pages now sit on the home page's dot-grid
+  paper (`PaperPage.tsx`, `pages.css`) and end on the cutting mat. `FooterSwitch`
+  picks the footer by path. The work board and blog keep the dark footer.
+- A case study's summary (`Brief`) is a taped index card folded behind itself.
+  "Read more" unfolds it, and reduced motion opens it at once. Until the script
+  has measured it, CSS shows the closed height, so nothing jumps on load.
+- About opens with one 5 by 3 card, `BioCard`, with the name, role, bio and
+  contact links. It replaces the page header, the Contact section and
+  `ContactGrid`. The wording is unchanged, so saved translations still match.
+- Pictures and videos are prints, cut-outs lie on a sheet of paper, quotes are on
+  yellow paper, and the Zeto demos are in a phone. `mdx/index.tsx` sets the
+  material of each component. The styles apply only inside `.pg-sheet`.
+- On the footer mat only the text on the iPad moves as it comes into view. The
+  letter, resume, portrait and stickers stay in place, and can still be dragged.
+- Checked in Chromium only, not in Safari, Firefox or on a phone.
 
 ### 2026-12-26: Italics in Korean translations (released)
 

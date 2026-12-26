@@ -5,6 +5,7 @@ import { getCompiled, getSlugs, getWorkMeta } from "@/lib/mdx";
 import { routing } from "@/i18n/routing";
 import { Reveal, RevealItem } from "@/components/Reveal";
 import { SandboxEmbed } from "@/components/SandboxEmbed";
+import { PaperPage } from "@/components/paper/PaperPage";
 import { SideDocumentTab } from "@/components/SideDocumentTab";
 import { TranslationNotice } from "@/components/TranslationNotice";
 import { MoreWork } from "@/components/MoreWork";
@@ -50,7 +51,7 @@ export default async function PlayDetailPage({
   const protectedHash = frontmatter.protected ? getProtectedHash(slug) : null;
 
   return (
-    <main className="container-page pt-32 pb-16">
+    <PaperPage className="pg-case pt-32 pb-16">
       <TranslationNotice
         type="sandbox"
         slug={slug}
@@ -87,7 +88,7 @@ export default async function PlayDetailPage({
         />
       ) : null}
 
-      <div className="flex flex-col lg:flex-row gap-12 lg:gap-16">
+      <div className="pg-row flex flex-col lg:flex-row gap-12 lg:gap-16">
         {/* Left Side: Sticky Side Document Tab */}
         <aside className="hidden lg:block lg:w-48 lg:shrink-0">
           <div className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto pr-2">
@@ -157,6 +158,6 @@ export default async function PlayDetailPage({
           />
         </div>
       </div>
-    </main>
+    </PaperPage>
   );
 }

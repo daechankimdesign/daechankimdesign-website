@@ -15,6 +15,9 @@ import { WorkTile } from "./WorkTile";
 // so the row always closes. Going to 4+ re-opens the packing problem below.
 const MAX = 3;
 
+/** How far each tile's print is turned on the page, in degrees. */
+const TURNS = [0.3, 0.8, -0.9];
+
 /**
  * "More work" — the board grid, minus the piece being read, at the bottom of a
  * case-study / play detail page.
@@ -111,6 +114,7 @@ export async function MoreWork({
                   item={item}
                   typeLabel={labelFor(item.type)}
                   statusLabel={statusLabelFor(item)}
+                  turn={TURNS[i]}
                 />
               </RevealTile>
             </li>
