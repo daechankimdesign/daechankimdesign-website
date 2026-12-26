@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { adminDb } from "@/lib/firebase/admin";
 import type { ContentType } from "@/lib/mdx";
+import corrections from "@/content/translation-corrections.json";
 
 /**
  * Firestore document at `translations/{slug}_{locale}`: one entry per English
@@ -32,7 +33,7 @@ export const DAY_MS = 24 * 60 * 60 * 1000;
 /** Longer than a request can run, so a lock this old belongs to a dead one. */
 export const LOCK_TTL_MS = 6 * 60 * 1000;
 export const MAX_PAGE_FAILURES = 3;
-export const MAX_VISITOR_REQUESTS = 10;
+export const MAX_VISITOR_REQUESTS = 25;
 
 export const TRANSLATIONS = "translations";
 export const RATE_LIMITS = "rateLimits";
@@ -46,6 +47,22 @@ export const translationTag = (slug: string, locale: string) =>
 
 export const entriesToMap = (entries: TranslationDoc["entries"] = []) =>
   new Map(entries.map((e) => [e.source, e.translation]));
+
+/**
+ * Stored entries with the owner's hand-written corrections on top. A correction
+ * is keyed by its English text, so it applies on every page that has that text
+ * and stops applying once the English is edited.
+ */
+export const withCorrections = (
+  entries: TranslationDoc["entries"],
+  locale: string,
+) =>
+  new Map([
+    ...entriesToMap(entries),
+    ...Object.entries(
+      (corrections as Record<string, Record<string, string>>)[locale] ?? {},
+    ),
+  ]);
 
 /**
  * Page-render read path: the stored entries, or null when there are none.

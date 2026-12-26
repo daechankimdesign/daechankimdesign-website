@@ -26,16 +26,14 @@ https://daechankimdesign-website--daechankimdesign-2026.us-east4.hosted.app
 **Phases (per `portfolio-master-prompt.md`):**
 - ✅ Phase 0–4 — foundations, design system, i18n routing, MDX pipeline, motion.
 - ✅ Home page, shared Footer, placeholder content (2 projects + 5 sandbox stubs).
-- 🟡 Phase 5 — visitor-triggered translation (projects, experiments, About) is
-  **built but not released**: saving to Firestore can only be tested on the
-  deployed site. Firestore, Anonymous sign-in, and the Gemini secret are ready.
+- ✅ Phase 5 — visitor-triggered translation (projects, experiments, About), live
+  since 2026-12-26. About and the four case studies are saved in Korean and Spanish.
 - ⬜ Phase 6 — offline bulk pre-translation script (`scripts/translate-mdx.mjs`).
   Not started; reuses the Phase 5 pipeline.
 
 **Next steps:**
-1. **Switch on translation:**
-   - `firebase deploy --only firestore`, release, then translate each page in ko and
-     es once and read the result.
+1. **Finish translation:** translate the seven experiments in ko and es (a visitor is
+   limited to 25 a day), and read the Spanish pages.
 2. **Phase 6** — write `scripts/translate-mdx.mjs` (reuse `src/lib/gemini.ts` +
    `src/lib/translations.ts`; skip slugs already `complete` in Firestore; use `sourceHash`).
 3. **Polish backlog** (non-blocking):
@@ -52,7 +50,17 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
-### 2026-12-26: Visitor-triggered translation, ready to switch on (awaiting owner review)
+### 2026-12-26: Hand-written translation corrections (awaiting owner review)
+
+- `src/content/translation-corrections.json` overrides saved translations. Each entry
+  is the exact English text and the wording to show instead, and applies on every page
+  with that text. If the English is edited, `scripts/test-translation-segments.mts`
+  fails until the correction is updated or removed.
+- First Korean fixes: the Zeto name paragraph, one Zeto learning, and one wording for
+  "AI decision" on all four case studies.
+- A visitor can now start 25 translations a day (was 10).
+
+### 2026-12-26: Visitor-triggered translation, live (released)
 
 - A ko/es page with untranslated text shows a notice with a "Translate this page"
   button (`TranslationNotice`), which replaces the message under the language
@@ -70,7 +78,7 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
   any that are missing.
 - A translation is refused if a number, link, or emphasis changes. A dead request's
   lock expires after 6 minutes. A page stops after 3 failures a day, a visitor after
-  10 requests a day. `rateLimits.expiresAt` is now a timestamp, which the expiry
+  10 requests a day (25 since the corrections update). `rateLimits.expiresAt` is now a timestamp, which the expiry
   policy needs.
 - Model is `gemini-3.8-flash`; `gemini-2.5-flash` is deprecated.
 - Fixed labels in Brief, PhaseFunnel, ZoomSequence, and the demo frame moved to the
@@ -81,8 +89,8 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
   added quotation marks, not meaning, so read each page after it is translated.
 - App Check uses reCAPTCHA Enterprise (now called Fraud Defense). The site key must be
   created in `daechankimdesign-2026` and match in App Check and `apphosting.yaml`.
-- A real click passes App Check and anonymous sign-in on the server. Not tested: saving
-  to Firestore, which needs credentials only the deployed site has.
+- Tested on the live site: the button translates, saves to Firestore, and a new visitor
+  gets the saved page. A local dev server stops at Firestore (no credentials).
 
 ### 2026-12-26: Reduced motion no longer breaks hydration (released)
 

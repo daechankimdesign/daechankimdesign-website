@@ -8,6 +8,7 @@ import {
   applyTranslations,
   checkTranslation,
   extractSegments,
+  type Segment,
 } from "../src/lib/translate-segments.ts";
 
 const ROOT = new URL("../src/content/en/", import.meta.url);
@@ -16,10 +17,12 @@ const files = readdirSync(ROOT, { recursive: true, encoding: "utf8" }).filter(
 );
 assert.ok(files.length > 0);
 
+const english = new Map<string, Segment>();
 for (const file of files) {
   const source = readFileSync(new URL(file, ROOT), "utf8");
   const segments = extractSegments(source);
   assert.ok(segments.length > 0, `${file}: no text found`);
+  for (const s of segments) english.set(s.text, s);
 
   // Nothing translated: the file comes back byte for byte.
   const none = applyTranslations(source, new Map());
@@ -68,3 +71,16 @@ for (const [text, out] of bad) {
 }
 assert.equal(checkTranslation(md("Pay **$400** now."), "지금 **$400**를 냅니다."), null);
 console.log(`  ok - ${bad.length} broken translations rejected`);
+
+// Every hand-written correction still matches an English text and is safe to use.
+const corrections: Record<string, Record<string, string>> = JSON.parse(
+  readFileSync(new URL("../translation-corrections.json", ROOT), "utf8"),
+);
+for (const [locale, texts] of Object.entries(corrections)) {
+  for (const [text, translation] of Object.entries(texts)) {
+    const segment = english.get(text);
+    assert.ok(segment, `${locale} correction matches no English text: ${text.slice(0, 80)}`);
+    assert.equal(checkTranslation(segment, translation), null, `${locale}: ${translation}`);
+  }
+  console.log(`  ok - ${Object.keys(texts).length} ${locale} corrections`);
+}
