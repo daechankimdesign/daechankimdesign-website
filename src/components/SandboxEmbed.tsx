@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 type DeviceKey = "desktop" | "tablet" | "mobile";
@@ -58,6 +59,7 @@ export function SandboxEmbed({
   // cache index.html, so without this the iframe would reload the browser's
   // STALE copy of a just-redeployed demo. A unique query param bypasses that
   // HTTP cache (and any exact-URL service-worker precache) → always the latest.
+  const t = useTranslations("Story");
   const [launchCb, setLaunchCb] = useState(0);
   const anchored = useRef(false);
 
@@ -143,7 +145,7 @@ export function SandboxEmbed({
                 setLaunchCb(Date.now());
                 setLive(true);
               }}
-              aria-label={`Launch ${title}`}
+              aria-label={`${t("launchDemo")}: ${title}`}
               className="group absolute inset-0 block overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-fg"
             >
               {shot ? (
@@ -162,11 +164,11 @@ export function SandboxEmbed({
                 <span className="inline-flex items-center gap-2 rounded-full bg-fg/90 px-5 py-2.5 text-canvas shadow-sm backdrop-blur-sm transition-transform duration-200 group-hover:scale-[1.03]">
                   <PlayTriangle />
                   <span className="text-body font-medium">
-                    Launch interactive demo
+                    {t("launchDemo")}
                   </span>
                 </span>
                 <span className="text-note rounded-full bg-canvas/80 px-2.5 py-1 text-fg-muted backdrop-blur-sm">
-                  Click to run it live
+                  {t("launchHint")}
                 </span>
               </span>
             </button>

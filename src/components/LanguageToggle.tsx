@@ -66,7 +66,6 @@ export function LanguageToggle({
               title={localeNames[l]}
               aria-label={localeNames[l]}
               aria-current={isActive ? "true" : undefined}
-              aria-busy={language.busy === l || undefined}
               onClick={(e) => {
                 const byKeyboard = e.currentTarget.matches(":focus-visible");
                 press(() => {

@@ -5,6 +5,7 @@ import { getCompiled, getSlugs, getWorkMeta } from "@/lib/mdx";
 import { routing } from "@/i18n/routing";
 import { Reveal, RevealItem } from "@/components/Reveal";
 import { SideDocumentTab } from "@/components/SideDocumentTab";
+import { TranslationNotice } from "@/components/TranslationNotice";
 import { MoreWork } from "@/components/MoreWork";
 import { Colophon } from "@/components/Colophon";
 
@@ -26,8 +27,7 @@ export default async function CaseStudyDetailPage({
 
   const result = await getCompiled("projects", slug, locale);
   if (!result) notFound();
-  const { content, frontmatter, error, translated } = result;
-  const showUntranslated = locale !== routing.defaultLocale && !translated;
+  const { content, frontmatter, error, translation } = result;
 
   if (error) {
     return (
@@ -39,23 +39,18 @@ export default async function CaseStudyDetailPage({
     );
   }
 
-  // Only the non-English, untranslated case renders the notice — fetch its copy
-  // lazily so English requests don't await translations they never use.
-  const untranslatedNotice = showUntranslated
-    ? (await getTranslations("Content"))("untranslated")
-    : null;
-
   const typeLabel = (await getTranslations("Nav"))("caseStudy");
   const wt = await getTranslations("WorkTags");
   const meta = await getWorkMeta("projects", slug);
 
   return (
     <main className="container-page pt-32 pb-16">
-      {untranslatedNotice ? (
-        <p className="text-note mb-6 rounded-md border border-hairline bg-surface-subtle px-4 py-3 text-fg-muted">
-          {untranslatedNotice}
-        </p>
-      ) : null}
+      <TranslationNotice
+        type="projects"
+        slug={slug}
+        locale={locale}
+        state={translation}
+      />
 
       <div className="flex flex-col lg:flex-row gap-12 lg:gap-16">
         {/* Left Side: Sticky Side Document Tab */}

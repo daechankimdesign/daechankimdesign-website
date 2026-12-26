@@ -155,7 +155,7 @@ export function GlobalNav() {
       <div data-top-bar className="pointer-events-none fixed inset-x-0 top-3 z-40">
         <motion.div
           key={motionKey(reduce)}
-          className="container-page flex flex-col items-end gap-2"
+          className="container-page flex justify-end"
           initial={{ y: -64 }}
           animate={{ y: 0 }}
           transition={entrance}
@@ -168,11 +168,6 @@ export function GlobalNav() {
               <ThemeToggle open={openControl === "theme"} onOpenChange={setThemeOpen} />
             </div>
           </div>
-          {/* Translation progress or failure. Always mounted, so screen readers
-              announce the text when it arrives. */}
-          <p role="status" className="text-note max-w-full rounded-full border-[0.6px] border-hairline-faint bg-canvas px-3 py-1 text-fg-muted drop-shadow-xl empty:hidden">
-            {language.message}
-          </p>
         </motion.div>
       </div>
     </>

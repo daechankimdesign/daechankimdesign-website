@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- layers are placed in board pixels inside a scaled world; next/image `fill` cannot, and the optimizer is off on deploy */
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -21,7 +22,6 @@ type IntroImage = { src: string; alt: string; width: number; height: number };
 const MOVE = 950;
 // The intro image: how long it holds, and its label in the step pill.
 const INTRO_HOLD = 2000;
-const INTRO_LABEL = "Interviews";
 
 /**
  * One board of research, read as a camera move: each step frames part of the
@@ -54,13 +54,14 @@ export function ZoomSequence({
   caption?: string;
   background?: string;
 }) {
+  const t = useTranslations("Story");
   const reduce = useReducedMotion();
   const fig = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   // The intro holds on the first step's frame, so going on from it is a fade,
   // not a camera move. Every layer then comes in one step later.
   const hasIntro = Boolean(intro) && given.length > 0;
-  const steps: Step[] = hasIntro ? [{ label: INTRO_LABEL, frame: given[0].frame, hold: INTRO_HOLD }, ...given] : given;
+  const steps: Step[] = hasIntro ? [{ label: t("interviews"), frame: given[0].frame, hold: INTRO_HOLD }, ...given] : given;
   const offset = hasIntro ? 1 : 0;
   const last = Math.max(0, steps.length - 1);
   const [step, setStep] = useState(0);
@@ -203,7 +204,7 @@ export function ZoomSequence({
               className="text-[10px] leading-tight font-medium whitespace-nowrap text-[#6f6f6f] transition-opacity duration-[250ms]"
               style={{ opacity: hover && !reduce ? 1 : 0 }}
             >
-              {held ? "Click to play" : "Click to pause"}
+              {t(held ? "play" : "pause")}
             </p>
             <div className="flex w-full gap-1" aria-hidden>
               {steps.map((s, n) => (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type CSSProperties } from "react";
+import { useTranslations } from "next-intl";
 import { LABEL } from "./diagrams/styles";
 
 type Line = { label: string; text: string };
@@ -22,6 +23,7 @@ const PEEKED = 2;
  * keyed off it; only the height is set here, measured at the click.
  */
 export function Brief({ summary, items = [] }: { summary: string; items?: Line[] }) {
+  const t = useTranslations("Story");
   const [open, setOpen] = useState(false);
   const [full, setFull] = useState<number | null>(null);
   const [settled, setSettled] = useState(false);
@@ -50,7 +52,7 @@ export function Brief({ summary, items = [] }: { summary: string; items?: Line[]
       data-open={open ? "true" : "false"}
       data-brief=""
     >
-      <p className={LABEL}>Project Summary</p>
+      <p className={LABEL}>{t("summary")}</p>
       <p className="text-body mt-2 text-fg">{summary}</p>
       {items.length ? (
         <>
@@ -92,7 +94,7 @@ export function Brief({ summary, items = [] }: { summary: string; items?: Line[]
             className="group/btn text-note mt-3 inline-flex items-center gap-1.5 font-medium text-fg"
           >
             <span className="underline decoration-hairline-panel underline-offset-4 group-hover/btn:decoration-fg">
-              {open ? "Show less" : "Read more"}
+              {t(open ? "showLess" : "readMore")}
             </span>
             <svg
               aria-hidden
