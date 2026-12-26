@@ -50,6 +50,15 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
+### 2026-12-27: Softer background dots, and a hero that reacts to the cursor (released)
+
+- The dots on the paper pages (home, About, projects) are now mixed about a
+  third of the way from their old gray to the page color, in both themes. One value, `--dot` in
+  `paper.css`, sets them everywhere.
+- In the home hero the dots grow, darken a little and part slightly around the cursor
+  (`HeroDots.tsx`, `dotLens.ts`). They sit on the same grid and use `--dot` and
+  `--color-fg-subtle`. Off for touch and reduced motion, which keep the CSS dots.
+
 ### 2026-12-27: Paper slides onto the footer iPad (released)
 
 - As the footer is uncovered the iPad shifts a little to the left into place, then
