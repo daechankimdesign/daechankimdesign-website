@@ -7,7 +7,7 @@ import rehypeSlug from "rehype-slug";
 import rehypeUnwrapImages from "rehype-unwrap-images";
 import { mdxComponents, workMdxComponents } from "@/components/mdx";
 import { applyTranslations } from "@/lib/translate-segments";
-import { entriesToMap, getCachedTranslation } from "@/lib/translations";
+import { getCachedTranslation, withCorrections } from "@/lib/translations";
 import { routing } from "@/i18n/routing";
 import {
   type WorkStatus,
@@ -141,7 +141,7 @@ export const readSource = cache(async (
 
   const { mdx, applied, missing } = applyTranslations(
     source,
-    entriesToMap(entries),
+    withCorrections(entries, locale),
   );
   return {
     mdx,
