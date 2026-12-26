@@ -5,17 +5,19 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useLocale, useTranslations } from "next-intl";
+import { useReducedMotion } from "framer-motion";
 import { Xmark, ArrowUpRight, Download } from "iconoir-react";
 import posthog from "posthog-js";
-import { RESUME_URL } from "@/lib/links";
+import { RESUME_URLS, resumeLangFor, type ResumeLang } from "@/lib/links";
+import "./resume-sheet.css";
 
 // pdf.js is the bulk of this feature's weight, so the renderer is a separate
 // chunk fetched on FIRST OPEN, never on first paint. ssr:false because pdf.js
@@ -25,142 +27,149 @@ const ResumeDocument = dynamic(() => import("./ResumeDocument"), {
 });
 
 /* ============================================================================
-   Resume viewer — the live PDF presented as the SAME bottom sheet as the love
-   letter (LoveLetter.tsx): it slides up clipped at the screen bottom, rests as
-   a tilted peek, and grows to full screen on a scroll or a click. No dim
-   overlay; Escape / click-outside / Xmark close; the page behind is locked.
+   Resume viewer: the English and Korean PDFs as two sheets of paper that slide
+   up from the bottom together. The one in the site's language is in front; the
+   other is a hint behind it, named by its index sticker.
 
-   The sheet mechanics below are deliberately a mirror of LoveLetterModal — same
-   constants, same gesture thresholds — so the two modals feel identical. If one
-   changes, change both. (They are duplicated rather than shared because the
-   letter's sheet is entangled with its highlight-timing contexts; extracting a
-   common <BottomSheet> is a worthwhile follow-up, not a change to make blind.)
+   Peek → full on a click (either paper) or a downward scroll (the front one).
+   In full view the other paper's sticker switches to it. Scrolling back to the
+   top returns to the peek; Escape, a click outside, the X, or a long pull down
+   close it. The page behind is locked and there is no dim overlay.
 
-   The document itself: a single US Letter page (verified — /Count 1, MediaBox
-   [0 0 612 792]). It is laid into the sheet's own scroll column at the column's
-   width with the paper's exact aspect, so it reads as a sheet of paper on the
-   sheet, exactly like the letter's text column — no viewer chrome, no
-   letterboxed void.
+   This component decides WHICH state each paper is in; resume-sheet.css holds
+   every position, timing and color. The scroll thresholds match the love letter
+   (LoveLetter.tsx), whose sheet this grew out of.
    ============================================================================ */
 
 type ResumeAPI = { open: (source: string) => void; close: () => void };
 const ResumeContext = createContext<ResumeAPI | null>(null);
 export const useResume = () => useContext(ResumeContext);
 
-const emptySubscribe = () => () => {};
-function useIsMounted() {
-  return useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false,
-  );
-}
+const LANGS: ResumeLang[] = ["en", "ko"];
+const NAME = { en: "english", ko: "korean" } as const;
+const other = (l: ResumeLang): ResumeLang => (l === "en" ? "ko" : "en");
 
-// ---- sheet geometry (identical to LoveLetterModal) -------------------------
-const PARTIAL_VW = 80; // peek width on desktop
-const MOBILE_VW = 100; // ...and full-width on mobile
-const PARTIAL_VH = 36; // peek height
 const GROW_AT_PX = 40; // scroll accumulated in the peek before it opens full
 const CLOSE_AT_PX = 320; // over-scroll "pull down" past the top to close
-const PEEK_DROP_PX = 44; // peek rests this far below the edge so the 3° tilt tucks in
+const PEEK_SWIPE_CLOSE_PX = 90; // a downward swipe that puts the peek away
+const DUCK_MS = 140; // matches .rs-duck
+const EXIT_MS = 420; // matches --rs-move, plus a frame
 
-function ResumeModal({ onClose }: { onClose: () => void }) {
+// enter: below the screen, before the first slide up.
+type Phase = "enter" | "peek" | "full";
+// duck: the other tab slips behind the edge. place: that paper is moved below the
+// screen, unanimated. rise: it slides up over the open one.
+type Switch = "duck" | "place" | "rise" | null;
+
+function ResumeModal({ closing, onClose }: { closing: boolean; onClose: () => void }) {
+  const t = useTranslations("Resume");
+  const first = resumeLangFor(useLocale());
   const reduce = useReducedMotion();
-  // Tracked in STATE, not a ref: the gesture/scroll effects below must re-run
-  // once the element exists (a child effect runs before the parent ref attaches).
-  const [scrollerEl, setScrollerEl] = useState<HTMLDivElement | null>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const [full, setFull] = useState(false);
-  const [peekVw, setPeekVw] = useState(() =>
-    typeof window !== "undefined" &&
-    window.matchMedia("(max-width: 640px)").matches
-      ? MOBILE_VW
-      : PARTIAL_VW,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 640px)");
-    const apply = () => setPeekVw(mq.matches ? MOBILE_VW : PARTIAL_VW);
-    apply();
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
+
+  const [phase, setPhase] = useState<Phase>("enter");
+  const [current, setCurrent] = useState<ResumeLang>(first);
+  const [step, setStep] = useState<Switch>(null);
+  // Later pages render from the first full view on; the peek only shows page 1.
+  const [allPages, setAllPages] = useState(false);
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const sheets = useRef<Partial<Record<ResumeLang, HTMLElement | null>>>({});
+  const scrollers = useRef<Partial<Record<ResumeLang, HTMLDivElement | null>>>({});
+  const lastTop = useRef<Record<ResumeLang, number>>({ en: 0, ko: 0 });
+  // Until this time the gesture that opened the paper is absorbed, so a flick
+  // never also scrolls the document.
+  const pinnedUntil = useRef(0);
+
+  const grow = useCallback((lang: ResumeLang) => {
+    setCurrent(lang);
+    setPhase("full");
+    setAllPages(true);
+    pinnedUntil.current = performance.now() + 250;
   }, []);
 
-  // Latest `full` in a ref so the gesture listeners can read it WITHOUT `full`
-  // in their deps — otherwise a grow mid-gesture tears the listeners down and
-  // re-inits their drag anchors, firing a spurious close.
-  const fullRef = useRef(full);
-  useEffect(() => {
-    fullRef.current = full;
-  }, [full]);
+  const pick = (lang: ResumeLang) => {
+    if (phase === "peek") {
+      grow(lang);
+    } else if (phase === "full" && !step && lang !== current) {
+      setCurrent(lang);
+      setStep("duck");
+    }
+  };
 
-  // Full always opens at the top of the document.
-  useEffect(() => {
-    if (full && scrollerEl) scrollerEl.scrollTo({ top: 0 });
-  }, [full, scrollerEl]);
+  const settle = useCallback(() => {
+    // The covered paper goes back to its top, ready to be shown again.
+    scrollers.current[other(current)]?.scrollTo({ top: 0 });
+    setStep(null);
+  }, [current]);
 
-  // Collapse back to the peek when scrolled all the way back to the top. The
-  // prevTop guard means it only fires after actually scrolling down first, so a
-  // fresh grow (which opens at scrollTop 0) never self-collapses.
+  // First slide up: commit the starting position, then animate from it.
   useEffect(() => {
-    const el = scrollerEl;
-    if (!el) return;
-    let prevTop = 0;
-    const onScroll = () => {
-      const top = el.scrollTop;
-      if (
-        top <= 0 &&
-        prevTop > 0 &&
-        el.scrollHeight - el.clientHeight > GROW_AT_PX
-      )
-        setFull(false);
-      prevTop = top;
-    };
-    el.addEventListener("scroll", onScroll, { passive: true });
-    return () => el.removeEventListener("scroll", onScroll);
-  }, [scrollerEl]);
+    const stage = stageRef.current;
+    stage?.focus({ preventScroll: true });
+    void stage?.offsetHeight;
+    const raf = requestAnimationFrame(() => setPhase("peek"));
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
-  // Gestures, same as the letter: in the peek a downward scroll accumulates to
-  // GROW_AT_PX and opens full (the rest of that gesture is absorbed so a flick
-  // never scrolls the document); an upward pull past CLOSE_AT_PX at the top
-  // dismisses. Wheel is non-passive so the peek's scroll can be prevented.
+  // Walk a switch through its steps.
   useEffect(() => {
-    const el = scrollerEl;
-    if (!el) return;
-    let grow = 0;
+    if (!step) return;
+    if (step === "duck") {
+      const id = setTimeout(() => setStep("place"), reduce ? 0 : DUCK_MS);
+      return () => clearTimeout(id);
+    }
+    if (step === "place") {
+      scrollers.current[current]?.scrollTo({ top: 0 });
+      void sheets.current[current]?.offsetHeight;
+      const raf = requestAnimationFrame(() => setStep("rise"));
+      return () => cancelAnimationFrame(raf);
+    }
+    // transitionend settles it; the timer covers reduced motion (no transition).
+    const id = setTimeout(settle, reduce ? 0 : 1500);
+    return () => clearTimeout(id);
+  }, [step, current, reduce, settle]);
+
+  // The open paper takes focus, so arrow keys and Page Down scroll it.
+  const reading = phase === "full" && !step && !closing;
+  useEffect(() => {
+    if (reading) scrollers.current[current]?.focus({ preventScroll: true });
+  }, [reading, current]);
+
+  // Back to the peek when scrolled all the way up. lastTop means it only fires
+  // after actually scrolling down, so a paper that opens at 0 stays open.
+  const onScroll = (lang: ResumeLang) => {
+    const top = scrollers.current[lang]?.scrollTop ?? 0;
+    if (reading && lang === current && top <= 0 && lastTop.current[lang] > 0) setPhase("peek");
+    lastTop.current[lang] = top;
+  };
+
+  // Wheel and touch. Wheel is non-passive so the peek's scroll can be prevented.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || closing || phase === "enter") return;
+    const full = phase === "full";
+    const atTop = () => (scrollers.current[current]?.scrollTop ?? 0) <= 0;
+    let grown = 0;
     let pull = 0;
     let startY = 0;
-    let pinned = false;
-    let pinTimer = 0;
-    const atTop = () => el.scrollTop <= 0;
-    const armPin = () => {
-      pinned = true;
-      clearTimeout(pinTimer);
-      pinTimer = window.setTimeout(() => {
-        pinned = false;
-      }, 200);
-    };
+
     const onWheel = (e: WheelEvent) => {
-      if (!fullRef.current) {
+      if (!full) {
         e.preventDefault();
         if (e.deltaY > 0) {
           pull = 0;
-          grow += e.deltaY;
-          if (grow > GROW_AT_PX) {
-            grow = 0;
-            setFull(true);
-            armPin();
-          }
+          grown += e.deltaY;
+          if (grown > GROW_AT_PX) grow(current);
         } else {
-          grow = 0;
-          pull += -e.deltaY;
+          grown = 0;
+          pull -= e.deltaY;
           if (pull > CLOSE_AT_PX) onClose();
         }
-      } else if (pinned) {
+      } else if (performance.now() < pinnedUntil.current) {
         e.preventDefault();
-        el.scrollTo({ top: 0 });
-        armPin();
+        pinnedUntil.current = performance.now() + 200;
       } else if (atTop() && e.deltaY < 0) {
-        pull += -e.deltaY;
+        pull -= e.deltaY;
         if (pull > CLOSE_AT_PX) onClose();
       } else {
         pull = 0;
@@ -171,159 +180,133 @@ function ResumeModal({ onClose }: { onClose: () => void }) {
     };
     const onTouchMove = (e: TouchEvent) => {
       const y = e.touches[0]?.clientY ?? 0;
-      if (!fullRef.current) {
-        const dy = y - startY;
-        if (-dy > GROW_AT_PX) {
-          setFull(true);
-          armPin();
-        } else if (dy > CLOSE_AT_PX) onClose();
-      } else if (pinned) {
-        el.scrollTo({ top: 0 });
-        armPin();
-      } else if (!atTop()) {
+      if (!full) {
+        if (startY - y > GROW_AT_PX) grow(current);
+        else if (y - startY > PEEK_SWIPE_CLOSE_PX) onClose();
+      } else if (!atTop() || startY === 0) {
+        // Scrolling, or still the swipe that opened the paper.
         startY = y;
       } else if (y - startY > CLOSE_AT_PX) {
         onClose();
       }
     };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    el.addEventListener("touchstart", onTouchStart, { passive: true });
-    el.addEventListener("touchmove", onTouchMove, { passive: true });
+    stage.addEventListener("wheel", onWheel, { passive: false });
+    stage.addEventListener("touchstart", onTouchStart, { passive: true });
+    stage.addEventListener("touchmove", onTouchMove, { passive: true });
     return () => {
-      el.removeEventListener("wheel", onWheel);
-      el.removeEventListener("touchstart", onTouchStart);
-      el.removeEventListener("touchmove", onTouchMove);
-      clearTimeout(pinTimer);
+      stage.removeEventListener("wheel", onWheel);
+      stage.removeEventListener("touchstart", onTouchStart);
+      stage.removeEventListener("touchmove", onTouchMove);
     };
-  }, [scrollerEl, onClose]);
+  }, [phase, current, closing, grow, onClose]);
 
-  // Escape closes; focus the panel. (Page scroll is locked by the provider.)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
-    panelRef.current?.focus();
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  const classFor = (lang: ResumeLang) => {
+    const mine = lang === current;
+    // While ducking, the open paper still looks open; the change shows with the rise.
+    const front = step === "duck" ? !mine : mine;
+    const role = front ? "rs-front" : "rs-back";
+    if (closing || phase === "enter") return role;
+    if (phase === "peek") return `${role} rs-peek`;
+    if (step === "duck") return mine ? `${role} rs-under rs-duck` : `${role} rs-full`;
+    if (step) return mine ? `${role} rs-rise ${step === "place" ? "rs-place" : ""}` : `${role} rs-full`;
+    return mine ? `${role} rs-full` : `${role} rs-under`;
+  };
+
   return (
-    <motion.div
-      className="fixed inset-0 z-50 flex items-end justify-center"
+    <div
+      ref={stageRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
-      aria-label="Resume"
+      aria-label={t("label")}
+      data-phase={closing ? "closing" : phase}
+      className="rs-stage"
     >
       {/* Transparent click-to-close area — no dim overlay, same as the letter. */}
       <button
         type="button"
-        aria-label="Close"
+        tabIndex={-1}
+        aria-label={t("close")}
         className="absolute inset-0 cursor-default bg-transparent"
         onClick={onClose}
       />
 
-      <motion.div
-        ref={panelRef}
-        tabIndex={-1}
-        className="relative overflow-hidden bg-canvas shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.35)] outline-none"
-        initial={{
-          y: "100%",
-          rotate: 3,
-          width: `${peekVw}vw`,
-          height: `${PARTIAL_VH}dvh`,
-        }}
-        animate={{
-          y: full ? 0 : PEEK_DROP_PX,
-          rotate: full ? 0 : 3,
-          width: full ? "100vw" : `${peekVw}vw`,
-          height: full ? "100dvh" : `${PARTIAL_VH}dvh`,
-        }}
-        exit={{ y: "100%", rotate: 3 }}
-        transition={
-          reduce ? { duration: 0 } : { duration: 0.4, ease: [0.22, 1, 0.36, 1] }
-        }
-      >
-        {/* Sticky close, top-right */}
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close resume"
-          className="absolute right-5 top-5 z-10 text-fg-muted transition-colors hover:text-fg"
+      {LANGS.map((lang) => (
+        <section
+          key={lang}
+          ref={(el) => {
+            sheets.current[lang] = el;
+          }}
+          aria-label={t(NAME[lang])}
+          data-lang={lang}
+          data-second={lang !== first || undefined}
+          className={`rs-sheet ${classFor(lang)}`}
+          onTransitionEnd={(e) => {
+            if (step === "rise" && lang === current && e.target === e.currentTarget && e.propertyName === "transform")
+              settle();
+          }}
         >
-          <Xmark width={26} height={26} />
-        </button>
-
-        {/* Scroll region. Fixed at the peek (overflow-clip, so it is NOT a scroll
-            container) and always shows the top of the page; scrollable once full.
-            In the peek a click/tap expands it, so small screens don't have to
-            scroll to open it. */}
-        <div
-          ref={setScrollerEl}
-          onClick={full ? undefined : () => setFull(true)}
-          className={`h-full overscroll-contain ${
-            full ? "overflow-y-auto" : "cursor-pointer overflow-clip"
-          }`}
-        >
-          {/* Same column geometry as the letter's prose: holds the peek width and
-              centers when the sheet grows, so the page never resizes mid-open.
-              UNPADDED, unlike the letter's text column — the resume is a sheet of
-              paper, so it runs flush to the sheet's edges rather than sitting in
-              a margin. */}
           <div
-            style={{ width: `${peekVw}vw` }}
-            className="mx-auto max-w-full"
+            ref={(el) => {
+              scrollers.current[lang] = el;
+            }}
+            tabIndex={-1}
+            inert={!(reading && lang === current)}
+            onScroll={() => onScroll(lang)}
+            className="rs-scroll"
           >
-            {/* The page itself — a canvas + text + link layers rendered straight
-                into this column by react-pdf (see ResumeDocument). Being real
-                DOM, wheel and touch bubble to the scroller below, so the
-                peek-to-grow gesture and the sheet's scroll work exactly as the
-                letter's do, while the text stays selectable and the resume's
-                links stay clickable. */}
-            <ResumeDocument />
+            <div className="rs-col">
+              <ResumeDocument lang={lang} allPages={allPages} />
 
-            {/* Same action row as the letter's Reply / Forward. It carries its
-                OWN padding because the column above is flush (see the note there).
-                Download hits the proxy with ?download=1, which sets
-                Content-Disposition: attachment — a `download` attribute alone is
-                ignored cross-origin, so the Storage URL could never force a save. */}
-            <div className="mt-14 flex flex-wrap items-center gap-8 px-8 pb-24 sm:px-16">
-              {/* eslint-disable-next-line @next/next/no-html-link-for-pages --
-                  this is a file download from a route handler, not a page: a
-                  next/link would try to client-side route to a PDF. */}
-              <a
-                href="/api/resume?download=1"
-                className="link-button hairline-b"
-                onClick={() =>
-                  posthog.capture("resume_downloaded", { from: "modal" })
-                }
-              >
-                <span>Download</span>
-                <Download aria-hidden />
-              </a>
-              <a
-                href={RESUME_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-button hairline-b"
-                onClick={() => posthog.capture("resume_opened_new_tab")}
-              >
-                <span>Open in new tab</span>
-                <ArrowUpRight aria-hidden />
-              </a>
+              {/* Download hits the proxy with download=1, which sets
+                  Content-Disposition: attachment — a `download` attribute alone is
+                  ignored cross-origin, so the Storage URL could never force a save. */}
+              <div className="mt-14 flex flex-wrap items-center gap-8 px-8 pb-24 sm:px-16">
+                <a
+                  href={`/api/resume?lang=${lang}&download=1`}
+                  className="link-button hairline-b"
+                  onClick={() => posthog.capture("resume_downloaded", { from: "modal", lang })}
+                >
+                  <span>{t("download")}</span>
+                  <Download aria-hidden />
+                </a>
+                <a
+                  href={RESUME_URLS[lang]}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-button hairline-b"
+                  onClick={() => posthog.capture("resume_opened_new_tab", { lang })}
+                >
+                  <span>{t("newTab")}</span>
+                  <ArrowUpRight aria-hidden />
+                </a>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Bottom fade — hints there's more below the peek; gone once full. */}
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[var(--color-canvas)] to-transparent"
-          initial={{ opacity: 1 }}
-          animate={{ opacity: full ? 0 : 1 }}
-          transition={{ duration: reduce ? 0 : 0.3 }}
-        />
-      </motion.div>
-    </motion.div>
+          <button
+            type="button"
+            className="rs-hit"
+            aria-label={t("openVersion", { version: t(NAME[lang]) })}
+            onClick={() => pick(lang)}
+          >
+            <span className="rs-sticker">{t(NAME[lang])}</span>
+          </button>
+        </section>
+      ))}
+
+      <button type="button" onClick={onClose} aria-label={t("close")} className="rs-close">
+        <Xmark width={26} height={26} />
+      </button>
+    </div>
   );
 }
 
@@ -332,17 +315,18 @@ function ResumeModal({ onClose }: { onClose: () => void }) {
  * (the locale layout), so any trigger can call `useResume()?.open(source)`.
  */
 export function ResumeProvider({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  // Bumped on every open so a fast close-then-reopen (during the sheet's exit)
-  // gets a fresh instance rather than reusing the old one — same as the letter.
-  const [openId, setOpenId] = useState(0);
-  const mounted = useIsMounted();
+  // The id changes on every open, so a fast close-then-reopen (during the slide
+  // out) gets a fresh instance rather than reusing the old one.
+  const [sheet, setSheet] = useState<{ id: number; closing: boolean } | null>(null);
+  const isOpen = sheet !== null && !sheet.closing;
+  const isClosing = sheet?.closing ?? false;
+  const returnFocus = useRef<HTMLElement | null>(null);
 
   // Lock the PAGE while the sheet is up. This site scrolls on <html> (see
   // globals.css), so locking body overflow alone does not hold — lock
   // documentElement and pad the scrollbar gutter to avoid a layout shift.
   useEffect(() => {
-    if (!open) return;
+    if (!isOpen) return;
     const doc = document.documentElement;
     const gutter = window.innerWidth - doc.clientWidth;
     const prevOverflow = doc.style.overflow;
@@ -353,30 +337,31 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
       doc.style.overflow = prevOverflow;
       doc.style.paddingRight = prevPad;
     };
-  }, [open]);
+  }, [isOpen]);
 
-  const close = useCallback(() => setOpen(false), []);
-  const value: ResumeAPI = {
-    open: (source: string) => {
-      posthog.capture("resume_opened", { source });
-      setOpenId((n) => n + 1);
-      setOpen(true);
-    },
-    close,
-  };
+  // Keep the papers mounted while they slide out.
+  useEffect(() => {
+    if (!isClosing) return;
+    returnFocus.current?.focus({ preventScroll: true });
+    const id = setTimeout(() => setSheet(null), EXIT_MS);
+    return () => clearTimeout(id);
+  }, [isClosing]);
+
+  const close = useCallback(() => setSheet((s) => (s ? { ...s, closing: true } : s)), []);
+  const open = useCallback((source: string) => {
+    posthog.capture("resume_opened", { source });
+    returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setSheet((s) => ({ id: (s?.id ?? 0) + 1, closing: false }));
+  }, []);
+  const value = useMemo<ResumeAPI>(() => ({ open, close }), [open, close]);
 
   return (
     <ResumeContext.Provider value={value}>
       {children}
-      {mounted &&
-        createPortal(
-          <AnimatePresence>
-            {open ? (
-              <ResumeModal key={`resume-${openId}`} onClose={close} />
-            ) : null}
-          </AnimatePresence>,
-          document.body,
-        )}
+      {/* Only ever set by a click, so document exists here. */}
+      {sheet
+        ? createPortal(<ResumeModal key={sheet.id} closing={sheet.closing} onClose={close} />, document.body)
+        : null}
     </ResumeContext.Provider>
   );
 }

@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import posthog from "posthog-js";
 import { Github } from "iconoir-react";
+import { useTranslations } from "next-intl";
 
 // Client-mounted flag (lint-clean, no setState-in-effect): false during SSR, true
 // once hydrated. The portal target (document.body) and the always-mounted
@@ -15,12 +16,12 @@ const getMountedServer = () => false;
 
 // Profile + this repo, listed in the dropdown under the GitHub icon.
 const GH_LINKS = [
-  { label: "Profile", href: "https://github.com/daechankimdesign" },
+  { label: "githubProfile", href: "https://github.com/daechankimdesign" },
   {
-    label: "This project",
+    label: "githubRepo",
     href: "https://github.com/daechankimdesign/daechankimdesign-website",
   },
-];
+] as const;
 
 /**
  * Top-nav GitHub icon with a dropdown of GitHub links. Opens on hover AND on
@@ -32,6 +33,7 @@ const GH_LINKS = [
  * mouse-out (after a short grace period so the icon→panel gap doesn't dismiss it).
  */
 export function GithubNavMenu() {
+  const t = useTranslations("Nav");
   const mounted = useSyncExternalStore(
     subscribeNoop,
     getMountedClient,
@@ -151,7 +153,7 @@ export function GithubNavMenu() {
                     }
                     className="block px-3 py-2.5 text-nav text-fg no-underline transition-colors hover:bg-fg hover:text-canvas"
                   >
-                    {l.label}
+                    {t(l.label)}
                   </a>
                 ))}
               </motion.div>

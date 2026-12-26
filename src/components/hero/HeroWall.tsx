@@ -3,6 +3,7 @@
 import "./hero-wall.css";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { HeroGallery, type HeroStackItem } from "../HeroGallery";
 import { useLoveLetter } from "../LoveLetter";
 import { useResume } from "../ResumeModal";
@@ -45,6 +46,8 @@ export function HeroWall({
   onWallElement?: (el: HTMLDivElement | null) => void;
 }) {
   const reduce = !!useReducedMotion();
+  const t = useTranslations("Hero");
+  const tLetter = useTranslations("Letter");
   const loveLetter = useLoveLetter();
   const resumeModal = useResume();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -109,7 +112,7 @@ export function HeroWall({
             data-item
             data-kind="photo"
             className="hw-item hw-polaroid"
-            aria-label={`Open photo: ${p.headline.replace(/[“”]/g, "")}`}
+            aria-label={t("openPhoto", { title: p.headline.replace(/[“”]/g, "") })}
             onClick={() => setOpenIndex(i)}
             // Warm the lightbox's full image on intent, so it is usually ready by the click.
             onPointerEnter={() => {
@@ -151,7 +154,7 @@ export function HeroWall({
           data-item
           data-kind="letter"
           className="hw-item hw-envelope"
-          aria-label="Open the love letter to design"
+          aria-label={tLetter("open")}
           onClick={() => loveLetter?.open()}
         >
           <span className="hw-tilt">
@@ -170,7 +173,7 @@ export function HeroWall({
           data-item
           data-kind="resume"
           className="hw-item hw-resume"
-          aria-label="Open the resume"
+          aria-label={t("openResume")}
           onClick={() => resumeModal?.open("wall")}
         >
           <span className="hw-tilt">

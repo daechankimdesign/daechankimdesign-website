@@ -8,10 +8,10 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, usePathname } from "@/i18n/navigation";
-import { RESUME_URL } from "@/lib/links";
+import { RESUME_URLS, resumeLangFor } from "@/lib/links";
 import { LanguageToggle } from "./LanguageToggle";
 import { ThemeToggle } from "./ThemeToggle";
 import { useResume } from "./ResumeModal";
@@ -236,6 +236,7 @@ function NavPill({
   const t = useTranslations("Nav");
   const pathname = usePathname();
   const resume = useResume();
+  const resumeUrl = RESUME_URLS[resumeLangFor(useLocale())];
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   // The one open control, so opening either closes the other.
   const [openControl, setOpenControl] = useState<"language" | "theme" | null>(
@@ -318,11 +319,11 @@ function NavPill({
           a no-JS visit all still reach the file); a plain click is intercepted
           and opens the viewer modal instead. */}
       <NavItem
-        href={RESUME_URL}
+        href={resumeUrl}
         label={t("resume")}
         active={false}
         asDot={dots}
-        highlighted={RESUME_URL === highlightedHref}
+        highlighted={resumeUrl === highlightedHref}
         scope={scope}
         external
         onClick={(e) => {
@@ -330,7 +331,7 @@ function NavPill({
           e.preventDefault();
           resume?.open("nav");
         }}
-        onMouseEnter={() => setHoveredItem(RESUME_URL)}
+        onMouseEnter={() => setHoveredItem(resumeUrl)}
       />
       {/* Language, then theme — after Resume. NOT NavItems, so they are never
           dots; when the pill collapses to dots they HIDE entirely (width 0) and

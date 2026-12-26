@@ -11,6 +11,7 @@ import {
 } from "react";
 import posthog from "posthog-js";
 import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import {
   AnimatePresence,
@@ -526,6 +527,7 @@ const REST = { y: "0vh", rotate: 0 }; // hidden below the bottom edge
 const LANDED = { y: "0vh", rotate: PEEK_TILT }; // dropped after a commit (slight lean)
 
 function EnvelopeStage() {
+  const t = useTranslations("Letter");
   const ll = useLoveLetter();
   const reduce = useReducedMotion();
   const peeked = ll?.previewShown ?? false;
@@ -586,7 +588,7 @@ function EnvelopeStage() {
           keeps it up (grace period) and clicking it opens — same as the trigger. */}
       <motion.button
         type="button"
-        aria-label="Open the love letter to design"
+        aria-label={t("open")}
         onClick={() => ll?.open()}
         onMouseEnter={() => ll?.showPreview()}
         onMouseLeave={() => ll?.hidePreviewSoon()}
@@ -798,6 +800,7 @@ export function LoveLetterButton({
    *  envelope on its wall instead. Without it (footer), the envelope rises. */
   onHoverChange?: (hovered: boolean) => void;
 }) {
+  const t = useTranslations("Letter");
   const ll = useLoveLetter();
   const Arrow = arrow === "right" ? ArrowRight : ArrowUpRight;
   return (
@@ -808,7 +811,7 @@ export function LoveLetterButton({
       onMouseLeave={() => (onHoverChange ? onHoverChange(false) : ll?.hidePreviewSoon())}
       className={`link-button hairline-b ${className}`}
     >
-      <span>Love letter to design</span>
+      <span>{t("cta")}</span>
       <Arrow aria-hidden />
     </button>
   );

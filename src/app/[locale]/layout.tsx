@@ -6,6 +6,7 @@ import { setRequestLocale } from "next-intl/server";
 import { nanumPen, notoSans } from "../fonts";
 import { routing } from "@/i18n/routing";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { InlineScript } from "@/components/InlineScript";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { GlobalNav } from "@/components/GlobalNav";
 import { UniversalNav } from "@/components/UniversalNav";
@@ -72,7 +73,7 @@ export default async function LocaleLayout({
             stored/device theme and stamps <html data-theme> BEFORE first paint,
             so arriving in dark never flashes white. suppressHydrationWarning on
             <html> covers the attribute this adds pre-hydration. */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <InlineScript html={THEME_INIT_SCRIPT} />
       </head>
       <body className="flex min-h-full flex-col font-sans" suppressHydrationWarning>
         <ThemeProvider>

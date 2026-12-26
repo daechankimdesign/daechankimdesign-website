@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { useLocale, useTranslations } from "next-intl";
 import { type HeroStackItem } from "./HeroGallery";
 import { HeroWall, type WallPhoto } from "./hero/HeroWall";
 import { HeroIdCard } from "./hero/HeroIdCard";
@@ -10,7 +11,7 @@ import { LinkButton } from "./LinkButton";
 import { LoveLetterButton } from "./LoveLetter";
 import { EASE_OUT } from "@/lib/motion";
 import { HL_COLOR } from "@/lib/highlight";
-import { RESUME_URL } from "@/lib/links";
+import { RESUME_URLS, resumeLangFor } from "@/lib/links";
 import { useResume } from "./ResumeModal";
 
 // Reveal cadence: one header line every STEP ms, then the sub text and the CTA
@@ -28,24 +29,18 @@ export type HeroMedia = {
   portrait: HeroStackItem & { sq320: string; sq480: string };
 };
 
-// The ID card's printed text and the wall's handwriting.
-// TODO(i18n): move to messages with the rest of the hero copy.
+// The ID card's printed name and title: the same in every language, as on the
+// resume. Its call to action is translated.
 const CARD = {
   name: "Daechan Kim",
   role: "Product Designer",
-  cta: "Get to know me  →",
   strap: "DAECHAN KIM   •   PRODUCT DESIGNER   •   ",
 };
-const WALL_NOTES = { letter: "Love letter\nto design", resume: "Resume" };
 
-// The headline, revealed one line at a time (step by step). Line index 1 is
-// rendered specially below (it carries the "end-to-end" circle + "product
-// designer" highlight); the string here is kept for the reveal step count.
-const HEADLINE = [
-  "Daechan Kim,",
-  "a proven end-to-end product designer",
-  "for fast-moving, mission-driven teams.",
-];
+// The headline's message keys, revealed one line at a time (step by step). The
+// <mark> tag inside a message carries the "end-to-end" highlight, so each
+// language can put it on whichever line its word order needs.
+const HEADLINE = ["line1", "line2", "line3"] as const;
 
 // Hand-drawn ellipse (viewBox 0 0 340 175): a single open loop with a tail at the
 // top-right, echoing a marker scribble. pathLength=1 lets dashoffset draw it in.
@@ -100,7 +95,11 @@ function MarkCircle({
  */
 export function HeroHeadline({ media }: { media: HeroMedia }) {
   const reduce = useReducedMotion();
+  const t = useTranslations("Hero");
+  const tNav = useTranslations("Nav");
   const resume = useResume();
+  const resumeUrl = RESUME_URLS[resumeLangFor(useLocale())];
+  const card = { ...CARD, cta: `${t("cardCta")}  →` };
   const containerRef = useRef<HTMLDivElement>(null);
   // Reveal steps: one per header line, then the sub text, then the buttons.
   const total = HEADLINE.length + 2;
@@ -197,6 +196,21 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
   }, [ledeShown, reduce]);
 
   const hlDuration = reduce ? 0 : 550;
+  // A highlighted phrase that draws once the mark sequence passes `after`.
+  const marked = (after: number) =>
+    function Marked(chunks: ReactNode) {
+      return (
+        <Highlighter
+          action="highlight"
+          color={HL_COLOR}
+          active={markStep > after}
+          animationDuration={hlDuration}
+          padding={HL_PAD}
+        >
+          {chunks}
+        </Highlighter>
+      );
+    };
 
   return (
     <div
@@ -204,37 +218,21 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
       className="flex w-full flex-col gap-6 lg:flex-row lg:items-start lg:gap-16"
     >
       <div className="flex flex-1 flex-col items-start min-w-0">
-        <h1 className="text-display relative hl-behind">
-          {/* Header — lines step in one at a time at counts 1..N. Line 1 carries
-              the "end-to-end" circle and the "product designer" highlight.
+        <h1 className="text-display relative hl-behind break-keep">
+          {/* Header — lines step in one at a time at counts 1..N. One line
+              carries the "end-to-end" highlight.
               Opacity-only (no y-transform): the highlighter (rough-notation)
               measures and anchors its SVG to the line, so a transform on the line
               would throw the mark off-position. */}
-          {HEADLINE.map((line, i) => (
+          {HEADLINE.map((key, i) => (
             <motion.span
-              key={i}
+              key={key}
               className="block"
               initial={false}
               animate={{ opacity: i < count ? 1 : 0 }}
               transition={{ duration: 0.38, ease: EASE_OUT }}
             >
-              {i === 1 ? (
-                <>
-                  a proven{" "}
-                  <Highlighter
-                    action="highlight"
-                    color={HL_COLOR}
-                    active={markStep > 0}
-                    animationDuration={hlDuration}
-                    padding={HL_PAD}
-                  >
-                    end-to-end
-                  </Highlighter>{" "}
-                  product designer
-                </>
-              ) : (
-                line
-              )}
+              {t.rich(key, { mark: marked(0) })}
             </motion.span>
           ))}
         </h1>
@@ -244,40 +242,22 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
             the highlighter (rough-notation) measures each phrase's box and anchors
             its SVG here, so the phrases must never move under it. */}
         <motion.div
-          className="relative mt-8 hl-behind max-w-[40rem]"
+          className="relative mt-8 hl-behind break-keep max-w-[40rem]"
           initial={false}
           animate={{ opacity: ledeShown ? 1 : 0 }}
           transition={{ duration: 0.55, ease: EASE_OUT }}
         >
           <p className="text-sub-display text-fg-muted dark:text-fg">
-            I&apos;m a designer, researcher, and builder with{" "}
-            <MarkCircle active={markStep > 1}>3+</MarkCircle> years experience
-            across a{" "}
-            <Highlighter
-              action="highlight"
-              color={HL_COLOR}
-              active={markStep > 2}
-              animationDuration={hlDuration}
-              padding={HL_PAD}
-            >
-              B2B2C startup
-            </Highlighter>{" "}
-            and{" "}
-            <Highlighter
-              action="highlight"
-              color={HL_COLOR}
-              active={markStep > 3}
-              animationDuration={hlDuration}
-              padding={HL_PAD}
-            >
-              global client work
-            </Highlighter>
-            .
+            {t.rich("intro", {
+              circle: (chunks) => (
+                <MarkCircle active={markStep > 1}>{chunks}</MarkCircle>
+              ),
+              mark1: marked(2),
+              mark2: marked(3),
+            })}
           </p>
           <p className="text-sub-display mt-4 text-fg-muted dark:text-fg">
-            I&apos;d love to talk about opportunities where I can grow and
-            contribute to connecting humanity with AI to improve our daily
-            experiences.
+            {t("goal")}
           </p>
         </motion.div>
 
@@ -300,7 +280,7 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
           {/* Hover lifts the resume on the wall (layout-neutral wrapper). */}
           <span className="contents" onMouseEnter={() => setCtaHover("resume")} onMouseLeave={() => setCtaHover(null)}>
             <LinkButton
-              href={RESUME_URL}
+              href={resumeUrl}
               external
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -308,7 +288,7 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
                 resume?.open("hero");
               }}
             >
-              Resume
+              {tNav("resume")}
             </LinkButton>
           </span>
         </motion.div>
@@ -320,8 +300,8 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
         photos={media.photos}
         portrait={media.portrait}
         step={count}
-        notes={WALL_NOTES}
-        card={CARD}
+        notes={{ letter: t("letterNote"), resume: tNav("resume") }}
+        card={card}
         hovered={ctaHover}
         onWallElement={setWall}
       />
@@ -333,7 +313,7 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
         wall={wall}
         dropped={ledeShown}
         photo={{ sq320: media.portrait.sq320, sq480: media.portrait.sq480 }}
-        labels={CARD}
+        labels={card}
       />
     </div>
   );

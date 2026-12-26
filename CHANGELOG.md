@@ -44,8 +44,6 @@ https://daechankimdesign-website--daechankimdesign-2026.us-east4.hosted.app
    - Pre-existing ESLint errors in `src/app/[locale]/styleguide/page.tsx`
      (`no-html-link-for-pages`) and `src/components/SideDocumentTab.tsx`
      (`set-state-in-effect`).
-   - Hero copy + rotating phrases are hardcoded English (`TODO(i18n)` in `page.tsx`);
-     move to message bundles when finalized.
    - The transparent sticky header overlaps scrolling content; a `backdrop-blur`
      would improve legibility without adding a solid background.
 
@@ -55,6 +53,49 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 ---
 
 ## Log
+
+### 2026-12-26: New resume in English and Korean, shown as two papers (awaiting owner review)
+
+Not yet released. Both PDFs are on Firebase Storage (`media/about/resume-en.pdf`
+and `media/about/resume-ko.pdf`, uploaded 2026-12-26, both return 200). The old
+`media/about/resume.pdf` must stay until this is live.
+
+- **Two resumes.** English (1 page, US Letter) and Korean (3 pages, A4). The
+  Korean file leaves out pages 4 and 5 of the original (the career description).
+  `RESUME_URLS` in `src/lib/links.ts` replaces `RESUME_URL`, and `/api/resume`
+  takes `?lang=en|ko`. Nav and hero links point at the page language's file;
+  Spanish uses English.
+- **Peek.** Both papers slide up together. The page language is in front, the
+  other sits 30px left and 22px higher behind it. Each has a handwritten index
+  sticker, labeled in the page language. Hovering the back paper lifts it far
+  enough to read its title. A click on either opens that one.
+- **Full view.** One edge line at the top with both stickers standing on it. The
+  gray sticker switches: that resume slides up from the bottom over the open one.
+  Scrolling back to the top returns to the peek, as before.
+- **Files.** `ResumeModal.tsx` decides the state of each paper;
+  `resume-sheet.css` holds all positions, timings, and colors. The sheet no longer
+  mirrors the love letter's code, only its scroll thresholds.
+- **Dark mode.** Pages are still inverted, but the portrait on the Korean resume
+  is copied out and laid back on top so it stays a normal photo.
+- **Text and analytics.** Labels, Download, and Open in new tab are translated
+  (`Resume` messages). `resume_downloaded` and `resume_opened_new_tab` now carry
+  `lang`.
+
+### 2026-12-26: Hero, header, and footer in Korean and Spanish (awaiting owner review)
+
+- **Text.** The home hero (headline, intro, buttons, wall notes, photo captions,
+  lightbox), the header's GitHub menu, and the footer were hard-coded English.
+  They now come from `src/i18n/messages/` (`Hero`, `Letter`, `Gallery`, `Footer`,
+  and two `Nav` keys). The English text is unchanged. Footer dates follow the
+  page's language. Highlights are tags inside the messages, so each language
+  places them where its word order needs.
+- **Kept in English:** the love letter itself, and the name and title printed on
+  the ID card and the resume.
+- **Korean line breaks.** `break-keep` on the hero and footer text, so words are
+  not split across lines.
+- **Console error on language switch.** React warned about the theme script each
+  time a switch rebuilt the layout. `InlineScript` renders it as inert text in
+  the browser (Next's documented fix). The server HTML still runs it before paint.
 
 ### 2026-12-23: Language control in the nav island (awaiting owner review)
 

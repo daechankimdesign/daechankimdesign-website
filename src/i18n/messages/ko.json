@@ -19,7 +19,9 @@
     "theme": "테마",
     "themeDevice": "기기 테마",
     "themeLight": "라이트 테마",
-    "themeDark": "다크 테마"
+    "themeDark": "다크 테마",
+    "githubProfile": "프로필",
+    "githubRepo": "이 프로젝트"
   },
   "Language": {
     "label": "언어",
@@ -54,5 +56,67 @@
     "placeholder": "비밀번호",
     "unlock": "잠금 해제",
     "error": "비밀번호가 올바르지 않습니다."
+  },
+  "Letter": {
+    "cta": "디자인에 보내는 러브레터",
+    "open": "디자인에 보내는 러브레터 열기"
+  },
+  "Resume": {
+    "label": "이력서",
+    "close": "닫기",
+    "english": "영문",
+    "korean": "국문",
+    "openVersion": "{version} 이력서 열기",
+    "download": "다운로드",
+    "newTab": "새 탭에서 열기",
+    "error": "이력서를 표시하지 못했습니다."
+  },
+  "Hero": {
+    "line1": "미션을 향해 빠르게 움직이는 팀을 위한",
+    "line2": "검증된 <mark>end-to-end</mark> 프로덕트 디자이너,",
+    "line3": "김대찬입니다.",
+    "intro": "<circle>3년</circle> 넘게 <mark1>B2B2C 스타트업</mark1>과 <mark2>글로벌 클라이언트 프로젝트</mark2>에서 일해 온 디자이너이자 리서처, 빌더입니다.",
+    "goal": "사람과 AI를 연결해 일상의 경험을 더 낫게 만드는 일에 기여하며 성장할 수 있는 기회가 있다면 이야기 나누고 싶습니다.",
+    "cardCta": "더 알아보기",
+    "letterNote": "디자인에 보내는\n러브레터",
+    "openPhoto": "사진 열기: {title}",
+    "openResume": "이력서 열기",
+    "photos": {
+      "research": {
+        "label": "사용자 인터뷰",
+        "headline": "“경제적으로 안정되고 한곳에 정착하면 꼭 더 좋은 가구를 살 거예요.”",
+        "caption": "리서치는 이해관계자 인터뷰에서 시작합니다. 사람들이 하는 말이 문제의 전부인 경우는 드물어서, 그 말 아래에 있는 이유를 듣습니다."
+      },
+      "presenting": {
+        "label": "하이파이 발표",
+        "headline": "Josh Owen LLC 대표 Josh Owen과 함께.",
+        "caption": "Josh Owen과 일하며 사람들이 어떻게 행동하고 무엇을 필요로 하는지 관찰하는 법을 배웠습니다. 사물을 디자인하며 익힌 그 관찰을 인터페이스 디자인에도 적용합니다."
+      },
+      "critique": {
+        "label": "아이디어 스케치",
+        "headline": "Other Tomorrows 스튜디오 크리틱.",
+        "caption": "화면과 인쇄한 보드, 포스트잇 스케치를 오가며 일하는 과정을 가장 좋아합니다."
+      },
+      "portrait": {
+        "headline": "안녕하세요, 반갑습니다.",
+        "caption": "2026년 여름, 로드아일랜드주 프로비던스의 한 주차장. 사진: Tim, Other Tomorrows."
+      }
+    }
+  },
+  "Gallery": {
+    "label": "이미지 갤러리",
+    "closeGallery": "갤러리 닫기",
+    "close": "닫기",
+    "previous": "이전 이미지",
+    "next": "다음 이미지"
+  },
+  "Footer": {
+    "line1": "사용자 리서치와",
+    "line2": "UI 디자인 전문성을 바탕으로",
+    "line3": "임팩트 있는 프로덕트를 만드는",
+    "line4": "디자이너 김대찬입니다.",
+    "lede": "B2B2C 스타트업과 글로벌 클라이언트 프로젝트에서 3년 넘게 일했습니다. 최신 AI 도구로 프로덕트를 디자인하고 개발해 출시하며, 디자인으로 기술과 사람을 연결합니다.",
+    "today": "오늘",
+    "lastUpdated": "최종 업데이트 {date}"
   }
 }
