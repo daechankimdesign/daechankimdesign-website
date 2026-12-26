@@ -49,10 +49,17 @@
   box-shadow: 0 1px 0 var(--color-hairline-panel), 0 3px 4px rgb(15 23 42 / 0.26), 0 14px 26px rgb(15 23 42 / 0.24);
 }
 /* Dots stop short of the foot, as the margin of a printed pad does. */
+/* The dots stay close to the page color, so the grid stays quiet behind the text. */
+.pp-sheet { --dot: color-mix(in srgb, var(--color-hairline-panel) 65%, var(--color-canvas)); }
 .pp-sheet::before {
   content: ""; position: absolute; inset: 0 0 88px; z-index: -1; pointer-events: none;
-  background: radial-gradient(circle, var(--color-hairline-panel) 0.8px, transparent 1.25px) 50% 0 / 24px 24px;
+  background: radial-gradient(circle, var(--dot) 0.8px, transparent 1.25px) 50% 0 / 24px 24px;
 }
+/* On home the hero's dots are drawn by dotLens.ts, in the same places, so they can
+   part around the cursor. The CSS ones carry on below. `color` is a dot at rest,
+   `outline-color` a dot under the cursor. */
+.pp-dots { position: absolute; top: 0; left: 0; z-index: -1; width: 0; height: 0; pointer-events: none; color: var(--dot); outline-color: var(--color-fg-subtle); }
+.pp-sheet[data-lens]::before { top: var(--lens-h); }
 
 /* ── Work tiles: prints lying on the sheet ─────────────────────────────────
    The white border hangs outside the column, so the picture itself keeps the

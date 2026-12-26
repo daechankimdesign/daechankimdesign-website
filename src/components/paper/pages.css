@@ -30,7 +30,7 @@
 .pg-sheet > .pg::before {
   --gutter: 20px;
   content: ""; position: absolute; z-index: -1; pointer-events: none; inset: 0 -960px 88px calc(var(--gutter) - var(--cell) * 40.5);
-  background: radial-gradient(circle, var(--color-hairline-panel) 0.8px, transparent 1.25px) 0 0 / var(--cell) var(--cell);
+  background: radial-gradient(circle, var(--dot) 0.8px, transparent 1.25px) 0 0 / var(--cell) var(--cell);
 }
 @media (min-width: 768px) { .pg-sheet > .pg::before { --gutter: 60px; } }
 @media (min-width: 1024px) {

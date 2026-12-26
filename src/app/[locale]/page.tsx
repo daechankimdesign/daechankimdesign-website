@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getWorkBoardItems } from "@/lib/mdx";
 import { HeroHeadline, type HeroMedia } from "@/components/HeroHeadline";
 import { WorkBoard } from "@/components/WorkBoard";
+import { HeroDots } from "@/components/paper/HeroDots";
 import { PaperSurfaces } from "@/components/paper/PaperSurfaces";
 import "@/components/paper/paper.css";
 
@@ -80,6 +81,7 @@ export default async function Home({
     // The page is a sheet of paper; the home footer is the mat under it.
     <div className="pp-sheet">
       <PaperSurfaces />
+      <HeroDots until="hero-sentinel" />
       {/* Hero — header lines reveal step by step, then the sub text and CTAs,
           while the wall builds beside them and the ID card drops in (see
           HeroHeadline). `relative`: the card's canvas spans this section. */}
