@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useInView, useReducedMotion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
+import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
 import { ProgressiveImage } from "../ProgressiveImage";
 import { EASE_OUT, DURATION } from "@/lib/motion";
 
@@ -70,7 +71,7 @@ export function ScreenSet({
 
   const card = (item: Shot, i: number) => (
     <motion.div
-      key={item.src}
+      key={`${item.src}-${motionKey(reduce)}`}
       className="w-full"
       style={{ maxWidth: item.width }}
       {...enter(screen ? i + 1 : i, screen ? "side" : "up")}
@@ -92,6 +93,7 @@ export function ScreenSet({
             className="flex flex-row items-center justify-center gap-4 sm:gap-10"
           >
             <motion.div
+              key={motionKey(reduce)}
               className="shrink-0 drop-shadow-[0_18px_28px_rgba(0,0,0,0.18)]"
               // Side by side at every width. The phone keeps most of the row on phones
               // (55%); the components take what is left, capped at 170px.

@@ -2,7 +2,7 @@
 
 import "./paper.css";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useTranslations } from "next-intl";
 import { ArrowRight } from "iconoir-react";
 import { Link } from "@/i18n/navigation";
@@ -47,7 +47,7 @@ export function MatFooter({ lastUpdated }: { lastUpdated: string }) {
   const tHero = useTranslations("Hero");
   const letter = useLoveLetter();
   const resume = useResume();
-  const reduce = !!useReducedMotion();
+  const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
   const sticker = useRef<HTMLImageElement>(null);
   // The plain portrait stands in if the sticker cannot be loaded.

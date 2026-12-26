@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
+import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
 import posthog from "posthog-js";
 import { WorkTile } from "./WorkTile";
 import { FilterSheet } from "./FilterSheet";
@@ -217,6 +218,7 @@ export function WorkBoardClient({
           grid, and at lg a column beside its top. */}
       <aside className="lg:order-first lg:w-48 lg:shrink-0">
         <motion.div
+          key={motionKey(reduce)}
           role="group"
           aria-label="Filter work"
           className={`flex flex-col ${paper ? "pp-filter" : ""}`}

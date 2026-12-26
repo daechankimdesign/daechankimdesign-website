@@ -56,6 +56,23 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
+### 2026-12-26: Reduced motion no longer breaks hydration (released)
+
+With "reduce motion" turned on in the system settings, every page logged a React
+hydration error and was rendered a second time in the browser.
+
+- **Cause:** framer-motion's `useReducedMotion()` reads the setting on the first
+  client render. The server cannot know it, so markup that depends on it differed.
+- **Fix:** all components now use `src/lib/useReducedMotion.ts`, which is false on the
+  server and while hydrating, then switches right after. **Do not import framer's hook.**
+- A motion element that is on the page at load and stays mounted needs
+  `key={motionKey(reduce)}`. Without it, it can stay at opacity 0 or finish its entrance
+  (filters, top bar, Zeto chat, payment slider, screen set, zoom image).
+- Under reduced motion, the hero text and `SequenceReveal` items now appear with no
+  fade or rise. Nothing changes when motion is allowed.
+- **Not covered:** the nav island (`UniversalNav.tsx`) has never followed the setting and
+  still slides in.
+
 ### 2026-12-26: Home as paper on a green cutting mat (issue 36)
 
 The cut-out portrait is on Storage as

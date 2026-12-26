@@ -1,7 +1,8 @@
 "use client";
 
 import { memo, useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useLocale, useTranslations } from "next-intl";
 
 // The VISITOR'S local date + time — auto-detected: no `timeZone` is set, so Intl

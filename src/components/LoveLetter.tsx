@@ -13,11 +13,8 @@ import posthog from "posthog-js";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-} from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Xmark, ArrowRight, ArrowUpRight } from "iconoir-react";
 import { EASE_OUT } from "@/lib/motion";
 import { Highlighter } from "./Highlighter";

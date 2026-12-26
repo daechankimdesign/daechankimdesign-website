@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useRouter } from "@/i18n/navigation";
 import type { CardLabels, LanyardAPI } from "./lanyard";
 
@@ -29,7 +29,7 @@ export function HeroIdCard({
   photo: { sq320: string; sq480: string };
   labels: CardLabels;
 }) {
-  const reduce = !!useReducedMotion();
+  const reduce = useReducedMotion();
   const router = useRouter();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const api = useRef<LanyardAPI | null>(null);

@@ -2,7 +2,7 @@
 
 import "./hero-wall.css";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useTranslations } from "next-intl";
 import { HeroGallery, type HeroStackItem } from "../HeroGallery";
 import { useLoveLetter } from "../LoveLetter";
@@ -45,7 +45,7 @@ export function HeroWall({
   hovered?: "letter" | "resume" | null;
   onWallElement?: (el: HTMLDivElement | null) => void;
 }) {
-  const reduce = !!useReducedMotion();
+  const reduce = useReducedMotion();
   const t = useTranslations("Hero");
   const tLetter = useTranslations("Letter");
   const loveLetter = useLoveLetter();

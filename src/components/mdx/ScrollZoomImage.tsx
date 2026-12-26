@@ -1,7 +1,8 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
 import { ProgressiveImage } from "../ProgressiveImage";
 
 /**
@@ -64,7 +65,7 @@ export function ScrollZoomImage({
         className={`overflow-hidden ${background ? (flushBottom ? "px-5 pt-5 sm:px-10 sm:pt-10" : "p-5 sm:p-10") : ""}`}
         style={background ? { background } : undefined}
       >
-        <motion.div style={reduce ? undefined : { scale: s, transformOrigin: focus }}>
+        <motion.div key={motionKey(reduce)} style={reduce ? undefined : { scale: s, transformOrigin: focus }}>
           <ProgressiveImage src={src} alt={alt} width={width} height={height} sizes="(max-width: 768px) 100vw, 800px" priority />
         </motion.div>
       </div>

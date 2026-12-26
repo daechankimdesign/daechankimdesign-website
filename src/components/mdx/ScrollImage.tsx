@@ -7,12 +7,8 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useReducedMotion,
-} from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 /**
  * A wide image (a service blueprint / journey map) shown at DOUBLE its
