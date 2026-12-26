@@ -13,7 +13,26 @@ const LEGACY_CASE_STUDY_SLUGS = [
 ];
 const caseStudyMatch = LEGACY_CASE_STUDY_SLUGS.join("|");
 
+// Sent with every response. SAMEORIGIN limits who may frame this site; the
+// embeds on the project pages are other sites framed by this one, so it does not
+// touch them. There is no script policy yet: PostHog, reCAPTCHA and the PDF
+// viewer each load their own scripts, and a wrong list would break them.
+const SECURITY_HEADERS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()",
+  },
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+  },
   // This project lives under ~/Desktop, which is synced to iCloud. iCloud's file
   // provider races with Turbopack's rapid cache writes and corrupts them
   // ("Unable to write SST file: No such file or directory"), 500-ing every route.
