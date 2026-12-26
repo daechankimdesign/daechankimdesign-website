@@ -2,6 +2,7 @@ import { setRequestLocale } from "next-intl/server";
 import { getCompiledPage } from "@/lib/mdx";
 import { Reveal, RevealItem } from "@/components/Reveal";
 import { ProfileStack } from "@/components/ProfileStack";
+import { TranslationNotice } from "@/components/TranslationNotice";
 import { SideDocumentTab } from "@/components/SideDocumentTab";
 
 export default async function AboutPage({
@@ -12,7 +13,7 @@ export default async function AboutPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const result = await getCompiledPage("about");
+  const result = await getCompiledPage("about", locale);
 
   if (!result || result.error) {
     return (
@@ -25,7 +26,7 @@ export default async function AboutPage({
     );
   }
 
-  const { content, frontmatter } = result;
+  const { content, frontmatter, translation } = result;
   const portrait =
     typeof frontmatter.portrait === "string" ? frontmatter.portrait : null;
   // Fly-in gallery cards come from the frontmatter `gallery:` (Firebase URLs;
@@ -37,6 +38,12 @@ export default async function AboutPage({
 
   return (
     <main className="container-page pt-16 pb-24 lg:pt-40">
+      <TranslationNotice
+        type="pages"
+        slug="about"
+        locale={locale}
+        state={translation}
+      />
       <div className="flex flex-col gap-10 lg:flex-row lg:gap-12">
         {/* Far left: scroll-spy side tab (desktop only) */}
         <aside className="hidden lg:block lg:order-first lg:w-48 lg:shrink-0">

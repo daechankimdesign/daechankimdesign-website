@@ -46,14 +46,11 @@ env:
     value: phc_C5KUCL7wAidiFLKEbCmKBMbqDG3hCVDUKY5W4ktLdRx2
     availability: [BUILD, RUNTIME]
 
-  # Phase 5 (runtime translation) — UNCOMMENT once provisioned. Until then the
-  # translate trigger stays disabled (no App Check key) and deploys don't break
-  # on a missing secret reference.
-  #   1. Register App Check (reCAPTCHA v3) for the web app -> paste the site key.
-  #   2. firebase apphosting:secrets:set gemini-api-key   (stores the Gemini key)
-  # - variable: NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY
-  #   value: ""                        # reCAPTCHA v3 site key (public)
-  #   availability: [BUILD, RUNTIME]
-  # - variable: GEMINI_API_KEY
-  #   secret: gemini-api-key
-  #   availability: [RUNTIME]
+  # Runtime translation. The site key (reCAPTCHA Enterprise, now "Fraud Defense") is
+  # public and must belong to this project. The Gemini key is in Secret Manager.
+  - variable: NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY
+    value: 6Lf9UFEuAAAAAC30kFiDAqvB8u-dLtzdNAXUn1Ld
+    availability: [BUILD, RUNTIME]
+  - variable: GEMINI_API_KEY
+    secret: gemini-api-key
+    availability: [RUNTIME]

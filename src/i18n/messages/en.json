@@ -22,13 +22,29 @@
     "themeDark": "Dark theme"
   },
   "Language": {
-    "label": "Language",
-    "translating": "Translating…",
-    "rateLimited": "You've already requested a translation for this page.",
+    "label": "Language"
+  },
+  "Translation": {
+    "untranslated": "This page is not translated yet, so its text is shown in English.",
+    "outdated": "This page changed after it was translated, so some of its text is shown in English.",
+    "action": "Translate this page",
+    "busy": "Translating. This can take a minute.",
+    "limited": "Translation is not available right now. Please try again tomorrow.",
     "error": "Translation failed. Please try again."
   },
+  "Story": {
+    "summary": "Project Summary",
+    "readMore": "Read more",
+    "showLess": "Show less",
+    "hypotheses": "Hypotheses",
+    "setAside": "Set aside",
+    "interviews": "Interviews",
+    "play": "Click to play",
+    "pause": "Click to pause",
+    "launchDemo": "Launch interactive demo",
+    "launchHint": "Click to run it live"
+  },
   "Content": {
-    "untranslated": "This page is not translated yet, so its text is shown in English.",
     "updated": "Updated"
   },
   "Common": {

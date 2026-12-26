@@ -348,16 +348,6 @@ function NavPill({
         onOpenChange={setThemeOpen}
         hover={!phone}
       />
-      {/* Translation progress or failure, on the pill's page side. Always
-          mounted, so screen readers announce the text when it arrives. */}
-      <p
-        role="status"
-        className={`text-note absolute left-1/2 w-max max-w-[calc(100vw-2.5rem)] -translate-x-1/2 rounded-full bg-canvas px-3 py-1 text-fg-muted empty:hidden ${
-          scope === "bottom" ? "bottom-full mb-2" : "top-full mt-2"
-        }`}
-      >
-        {language.message}
-      </p>
     </nav>
   );
 }

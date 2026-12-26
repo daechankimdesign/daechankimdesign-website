@@ -22,13 +22,29 @@
     "themeDark": "다크 테마"
   },
   "Language": {
-    "label": "언어",
-    "translating": "번역 중…",
-    "rateLimited": "이미 이 페이지의 번역을 요청하셨습니다.",
+    "label": "언어"
+  },
+  "Translation": {
+    "untranslated": "이 페이지는 아직 번역되지 않아 본문이 영어로 표시됩니다.",
+    "outdated": "번역 이후 내용이 바뀌어 일부가 영어로 표시됩니다.",
+    "action": "이 페이지 번역하기",
+    "busy": "번역 중입니다. 1분 정도 걸릴 수 있습니다.",
+    "limited": "지금은 번역할 수 없습니다. 내일 다시 시도해 주세요.",
     "error": "번역에 실패했습니다. 다시 시도해 주세요."
   },
+  "Story": {
+    "summary": "프로젝트 요약",
+    "readMore": "더 보기",
+    "showLess": "접기",
+    "hypotheses": "가설",
+    "setAside": "제외",
+    "interviews": "인터뷰",
+    "play": "클릭하여 재생",
+    "pause": "클릭하여 일시정지",
+    "launchDemo": "인터랙티브 데모 실행",
+    "launchHint": "클릭하면 바로 실행됩니다"
+  },
   "Content": {
-    "untranslated": "이 페이지는 아직 번역되지 않아 본문이 영어로 표시됩니다.",
     "updated": "최종 수정"
   },
   "Common": {

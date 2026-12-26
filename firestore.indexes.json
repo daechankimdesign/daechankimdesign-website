@@ -2,6 +2,11 @@
   "indexes": [],
   "fieldOverrides": [
     {
+      "collectionGroup": "translations",
+      "fieldPath": "entries",
+      "indexes": []
+    },
+    {
       "collectionGroup": "rateLimits",
       "fieldPath": "expiresAt",
       "ttl": true,

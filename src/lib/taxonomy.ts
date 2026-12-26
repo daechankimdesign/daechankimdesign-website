@@ -3,10 +3,8 @@
  * visual tags (year / tools / status).
  *
  * All of these are read EN-ONLY off the canonical source (the same rail `span`
- * and `aspect` ride in `getWorkBoardItems`), so NONE of them enter the
- * translation-preservation contract. Do not add `tools`/`status` to
- * `PRESERVED_KEYS` or the gemini.ts prompt — they are never read from a
- * translated document, so there is nothing to preserve.
+ * and `aspect` ride in `getWorkBoardItems`), so none of them are
+ * ever sent for translation.
  */
 
 /**

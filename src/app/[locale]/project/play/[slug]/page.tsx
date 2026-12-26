@@ -6,6 +6,7 @@ import { routing } from "@/i18n/routing";
 import { Reveal, RevealItem } from "@/components/Reveal";
 import { SandboxEmbed } from "@/components/SandboxEmbed";
 import { SideDocumentTab } from "@/components/SideDocumentTab";
+import { TranslationNotice } from "@/components/TranslationNotice";
 import { MoreWork } from "@/components/MoreWork";
 import { Colophon } from "@/components/Colophon";
 import { ProtectedContent } from "@/components/ProtectedContent";
@@ -29,8 +30,7 @@ export default async function PlayDetailPage({
 
   const result = await getCompiled("sandbox", slug, locale);
   if (!result) notFound();
-  const { content, frontmatter, error, translated } = result;
-  const showUntranslated = locale !== routing.defaultLocale && !translated;
+  const { content, frontmatter, error, translation } = result;
 
   if (error) {
     return (
@@ -42,12 +42,6 @@ export default async function PlayDetailPage({
     );
   }
 
-  // Only the non-English, untranslated case renders the notice — fetch its copy
-  // lazily so English requests don't await translations they never use.
-  const untranslatedNotice = showUntranslated
-    ? (await getTranslations("Content"))("untranslated")
-    : null;
-
   const typeLabel = (await getTranslations("Nav"))("play");
   const wt = await getTranslations("WorkTags");
   const meta = await getWorkMeta("sandbox", slug);
@@ -57,11 +51,12 @@ export default async function PlayDetailPage({
 
   return (
     <main className="container-page pt-32 pb-16">
-      {untranslatedNotice ? (
-        <p className="text-note mb-6 rounded-md border border-hairline bg-surface-subtle px-4 py-3 text-fg-muted">
-          {untranslatedNotice}
-        </p>
-      ) : null}
+      <TranslationNotice
+        type="sandbox"
+        slug={slug}
+        locale={locale}
+        state={translation}
+      />
 
       {/* Interactive project embed, hoisted OUT of the 768px reading column so the
           wide 16:10 desktop frame can break out and center in the full page

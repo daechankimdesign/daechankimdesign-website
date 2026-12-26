@@ -6,7 +6,8 @@ import { getFrontmatter } from "next-mdx-remote-client/utils";
 import rehypeSlug from "rehype-slug";
 import rehypeUnwrapImages from "rehype-unwrap-images";
 import { mdxComponents, workMdxComponents } from "@/components/mdx";
-import { getCachedTranslation } from "@/lib/translations";
+import { applyTranslations } from "@/lib/translate-segments";
+import { entriesToMap, getCachedTranslation } from "@/lib/translations";
 import { routing } from "@/i18n/routing";
 import {
   type WorkStatus,
@@ -14,11 +15,11 @@ import {
   toWorkStatus,
 } from "@/lib/taxonomy";
 
-export type ContentType = "projects" | "sandbox" | "blog";
+/** "pages" are the standalone files at the content root, e.g. `about.mdx`. */
+export type ContentType = "projects" | "sandbox" | "blog" | "pages";
 
-/** Frontmatter shape. Translate: title, summary. Preserve: slug, thumbnail, date,
-    updated, org, tags. EN-only (NOT in the translation contract, like span/aspect):
-    tools, status. */
+/** Frontmatter shape. Only `title` and `summary` are translated; every other key
+    always comes from the English file. */
 export type Frontmatter = {
   title: string;
   summary?: string;
@@ -45,7 +46,7 @@ export type Frontmatter = {
   org?: string;
   /** DISCIPLINES only (from the closed DISCIPLINES vocabulary) — the work-board
       filter facets. Repurposed: was a mixed bag of disciplines + tools + topics.
-      Stays in PRESERVED_KEYS (already there); read EN-only for the board/header. */
+      Never translated. */
   tags?: string[];
   /** Sandbox live-demo URL — rendered as an interactive frame atop the body. */
   embed?: string;
@@ -78,7 +79,19 @@ export type ContentItem = { slug: string; frontmatter: Frontmatter; images: stri
 
 // English source is canonical on disk; non-English locales come from Firestore.
 const CONTENT_ROOT = path.join(process.cwd(), "src", "content", "en");
-const dirFor = (type: ContentType) => path.join(CONTENT_ROOT, type);
+const dirFor = (type: ContentType) =>
+  type === "pages" ? CONTENT_ROOT : path.join(CONTENT_ROOT, type);
+
+/** Shared by every compile, and by the check before a translation is stored. */
+export const MDX_OPTIONS = {
+  parseFrontmatter: true,
+  // Untrusted-content hardening (Firestore text is untrusted at render time).
+  disableImports: true,
+  disableExports: true,
+  // unwrap-images first: lift a lone markdown image out of its <p> so the
+  // <figure> MDXImage renders isn't nested in a <p> (invalid HTML).
+  mdxOptions: { rehypePlugins: [rehypeUnwrapImages, rehypeSlug] },
+};
 
 export async function getSlugs(type: ContentType): Promise<string[]> {
   try {
@@ -103,12 +116,14 @@ export const readDiskSource = cache(async (
   }
 });
 
-export type LoadedSource = { mdx: string; translated: boolean };
+/** "partial" means the English changed after it was translated. */
+export type TranslationState = "none" | "partial" | "complete";
+export type LoadedSource = { mdx: string; translation: TranslationState };
 
 /**
- * Locale-aware source — THE Phase-5 seam. English reads disk. Other locales
- * read the cached Firestore translation when `complete`, else fall back to the
- * English source (never 404 purely because a translation is missing). Returns
+ * Locale-aware source. The English file always supplies the structure; for other
+ * locales the stored translations are swapped into it, and any text without one
+ * stays in English (never 404 purely because a translation is missing). Returns
  * null only when the English source itself is absent (a genuine 404).
  */
 export const readSource = cache(async (
@@ -116,15 +131,22 @@ export const readSource = cache(async (
   slug: string,
   locale: string = routing.defaultLocale,
 ): Promise<LoadedSource | null> => {
+  const source = await readDiskSource(type, slug);
+  if (source === null) return null;
   if (locale === routing.defaultLocale) {
-    const mdx = await readDiskSource(type, slug);
-    return mdx === null ? null : { mdx, translated: false };
+    return { mdx: source, translation: "complete" };
   }
-  const translation = await getCachedTranslation(slug, locale);
-  if (translation) return { mdx: translation.mdx, translated: true };
+  const entries = await getCachedTranslation(slug, locale);
+  if (!entries) return { mdx: source, translation: "none" };
 
-  const fallback = await readDiskSource(type, slug);
-  return fallback === null ? null : { mdx: fallback, translated: false };
+  const { mdx, applied, missing } = applyTranslations(
+    source,
+    entriesToMap(entries),
+  );
+  return {
+    mdx,
+    translation: applied === 0 ? "none" : missing > 0 ? "partial" : "complete",
+  };
 });
 
 /** Frontmatter only — cheap (no compile). For index grids. Newest first. */
@@ -220,7 +242,7 @@ export type BoardItem = ContentItem & {
   status?: WorkStatus;
 };
 
-// case-study ↔ projects, play ↔ sandbox (mirrors useLanguageSwitch's SEGMENT_TO_TYPE).
+// case-study ↔ projects, play ↔ sandbox (detail routes under /project).
 const WORK_BASE_PATH: Record<WorkType, string> = {
   projects: "/project/case-study",
   sandbox: "/project/play",
@@ -358,46 +380,29 @@ export const getCompiled = cache(async (
 
   const { content, frontmatter, error } = await evaluate<Frontmatter>({
     source: loaded.mdx,
-    options: {
-      parseFrontmatter: true,
-      // Untrusted-content hardening (Firestore MDX is untrusted at render time).
-      disableImports: true,
-      disableExports: true,
-      // unwrap-images first: lift a lone markdown image out of its <p> so the
-      // <figure> MDXImage renders isn't nested in a <p> (invalid HTML).
-      mdxOptions: { rehypePlugins: [rehypeUnwrapImages, rehypeSlug] },
-    },
+    options: MDX_OPTIONS,
     // All work documents (case studies AND experiments/sandbox) mark their
     // **bold** with the highlighter. Only standalone pages like About, which
     // compile via getCompiledPage, keep plain bold. See workMdxComponents.
     components: workMdxComponents,
   });
 
-  return { content, frontmatter, error, translated: loaded.translated };
+  return { content, frontmatter, error, translation: loaded.translation };
 });
 
-/** Compile a standalone top-level page (e.g. `about.mdx`) from disk. */
-export const getCompiledPage = cache(async (name: string) => {
-  let source: string;
-  try {
-    source = await fs.readFile(
-      path.join(CONTENT_ROOT, `${name}.mdx`),
-      "utf8",
-    );
-  } catch {
-    return null;
-  }
+/** Compile a standalone top-level page (e.g. `about.mdx`). */
+export const getCompiledPage = cache(async (
+  name: string,
+  locale: string = routing.defaultLocale,
+) => {
+  const loaded = await readSource("pages", name, locale);
+  if (loaded === null) return null;
 
   const { content, frontmatter, error } = await evaluate<Frontmatter>({
-    source,
-    options: {
-      parseFrontmatter: true,
-      disableImports: true,
-      disableExports: true,
-      mdxOptions: { rehypePlugins: [rehypeUnwrapImages, rehypeSlug] },
-    },
+    source: loaded.mdx,
+    options: MDX_OPTIONS,
     components: mdxComponents,
   });
 
-  return { content, frontmatter, error };
+  return { content, frontmatter, error, translation: loaded.translation };
 });

@@ -22,13 +22,29 @@
     "themeDark": "Tema oscuro"
   },
   "Language": {
-    "label": "Idioma",
-    "translating": "Traduciendo…",
-    "rateLimited": "Ya has solicitado una traducción de esta página.",
+    "label": "Idioma"
+  },
+  "Translation": {
+    "untranslated": "Esta página aún no está traducida, por lo que su texto se muestra en inglés.",
+    "outdated": "Esta página cambió después de traducirse, por lo que parte del texto se muestra en inglés.",
+    "action": "Traducir esta página",
+    "busy": "Traduciendo. Puede tardar un minuto.",
+    "limited": "La traducción no está disponible en este momento. Inténtalo de nuevo mañana.",
     "error": "La traducción falló. Inténtalo de nuevo."
   },
+  "Story": {
+    "summary": "Resumen del proyecto",
+    "readMore": "Leer más",
+    "showLess": "Mostrar menos",
+    "hypotheses": "Hipótesis",
+    "setAside": "Descartado",
+    "interviews": "Entrevistas",
+    "play": "Haz clic para reproducir",
+    "pause": "Haz clic para pausar",
+    "launchDemo": "Abrir la demo interactiva",
+    "launchHint": "Haz clic para ejecutarla"
+  },
   "Content": {
-    "untranslated": "Esta página aún no está traducida, por lo que su texto se muestra en inglés.",
     "updated": "Actualizado"
   },
   "Common": {

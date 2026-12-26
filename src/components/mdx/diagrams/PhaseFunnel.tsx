@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { useTranslations } from "next-intl";
 import { DiagramFrame } from "./DiagramFrame";
 import { LABEL } from "./styles";
 import { HAND, Ink, pen, sketchPath, sketchRect } from "./sketch";
@@ -83,6 +84,7 @@ export function PhaseFunnel({
    *  before the first hypothesis). */
   startAt?: number;
 }) {
+  const t = useTranslations("Story");
   const num = (k: number) => String(startAt + k).padStart(2, "0");
   const n = phases.length;
   if (!n) return null;
@@ -311,7 +313,7 @@ export function PhaseFunnel({
             >
               <span data-step={d.group} className="block">
               {/* Branch nodes say what they are, so the chart needs no caption. */}
-              {!d.main ? <span className="block text-[10px] font-medium tracking-[0.08em] uppercase">Set aside</span> : null}
+              {!d.main ? <span className="block text-[10px] font-medium tracking-[0.08em] uppercase">{t("setAside")}</span> : null}
               {/* Sketched, on phones, the labels above the bars keep only the
                   step's name: there is no room above for three lines. */}
               {/* Sketched, the numbers stay on the steps above the bars (on
@@ -353,7 +355,7 @@ export function PhaseFunnel({
           <li key={k} className="dg-part" style={at(1 + nodes.length + k)}>
             {/* Sketched, the empty column under step 00 names the row. */}
             {sketch && !p.hypothesis && k === 0 ? (
-              <div className={`text-[22px] ${HAND} text-fg-muted`}>Hypotheses</div>
+              <div className={`text-[22px] ${HAND} text-fg-muted`}>{t("hypotheses")}</div>
             ) : null}
             {p.hypothesis ? (
             <div data-step={k + 1}>
