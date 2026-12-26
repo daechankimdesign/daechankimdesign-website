@@ -76,7 +76,9 @@ Not yet released. Issue #35.
   switch. The `syncUrl` prop is gone.
 - **Phones:** below 768px the Work item shows only its section ("Experiment"),
   inactive items become dots while a control is open, and item padding is 10px
-  instead of 12px. At 375px the island is at most 345px wide (Spanish, at rest).
+  instead of 12px. The controls open on press or focus there, not on hover, since
+  the narrowing island would slide the other control under a still mouse. At 375px
+  the island is at most 345px wide (Spanish, at rest).
   Its accessible name keeps the full "Work /Experiment".
 - **Removed:** `SettingsModal.tsx`, the gear, `SHOW_SETTINGS`, and unused message
   keys. The untranslated notice no longer mentions Settings, and Korean and Spanish
@@ -84,6 +86,30 @@ Not yet released. Issue #35.
 - **Verified** in `next dev`: all six language pairs on each route type, mouse,
   keyboard, simulated touch, dots, light, and dark. The translation request and its
   messages were not exercised, since App Check is not configured locally.
+
+### 2026-12-23: Live Emerald Necklace map in the demo frame (awaiting owner review)
+
+Not yet released. Issue #33.
+
+- **Embed:** the map project now frames `https://www.emeraldnecklace.org/#map`
+  instead of the GitHub Pages copy. No client markup, token, or signed URL is in
+  the repo, and nothing loads from the client's site before Launch. The closing
+  sentence now says the demo is the live map.
+- **Launch URL:** `SandboxEmbed` puts the `cb` param before any `#hash`. After it,
+  the param became part of the hash and broke the anchor.
+- **Landing on the map:** the client's Framer site reaches `#map`, then resets to
+  the top while it starts up. For embeds with a hash, the frame re-applies the URL
+  at 0, 500, 1500, and 3000ms after load, and stops once the reader clicks into
+  it. No reload and no history entry. VendorPass and GroupCal have no hash and
+  behave as before.
+- **Newsletter popup:** the client's site opens its own popup over the map on
+  launch. It cannot be suppressed from outside the frame.
+- **Posters:** `live-map-desktop/tablet/mobile.jpg` replace the `app-shot-*.png`
+  posters, on Storage (curl 200). The old files stay there, since the released
+  page still uses them.
+- **Verified** in headless Chromium: the map is at the top of the frame in all
+  three devices, on a 4x slower CPU, and at 375px. Explore Map opens inside the
+  frame.
 
 ### 2026-12-23: Password block stays within the protected article (awaiting owner review)
 

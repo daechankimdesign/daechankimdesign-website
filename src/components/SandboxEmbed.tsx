@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type DeviceKey = "desktop" | "tablet" | "mobile";
 
@@ -20,6 +20,17 @@ type SandboxEmbedProps = {
 // Dark bezel thickness around the screen, in px (kept in sync with the p-3 below
 // so the outer width math lines up under border-box sizing).
 const BEZEL = 12;
+
+// When to re-apply an embed's #section after its page loads (see holdSection).
+const SECTION_RETRIES_MS = [0, 500, 1500, 3000];
+
+/** Adds `cb` to the query. The query goes BEFORE any `#hash`; after it, the param
+    would become part of the hash and the page would not scroll to its section. */
+function withCacheBuster(src: string, cb: number): string {
+  const [base, ...hash] = src.split("#");
+  const query = `${base.includes("?") ? "&" : "?"}cb=${cb}`;
+  return [base + query, ...hash].join("#");
+}
 
 /**
  * Interactive project embed for sandbox pages. A Desktop / Tablet / Mobile toggle
@@ -48,6 +59,7 @@ export function SandboxEmbed({
   // STALE copy of a just-redeployed demo. A unique query param bypasses that
   // HTTP cache (and any exact-URL service-worker precache) → always the latest.
   const [launchCb, setLaunchCb] = useState(0);
+  const anchored = useRef(false);
 
   // On a phone the device toggle is hidden, so default to the mobile frame there;
   // the fixed-width 16:10 desktop frame would otherwise become a sideways scroll.
@@ -59,9 +71,23 @@ export function SandboxEmbed({
   if (!src) return null;
 
   // Live URL with the launch cache-buster appended (once launched).
-  const liveSrc = launchCb
-    ? `${src}${src.includes("?") ? "&" : "?"}cb=${launchCb}`
-    : src;
+  const liveSrc = launchCb ? withCacheBuster(src, launchCb) : src;
+
+  // Some sites (Framer, for one) reach the URL's #section, then reset to the top
+  // while they start up, before or after the load event. Applying the same URL
+  // again scrolls back without a reload, and replace() adds no history entry. It
+  // repeats briefly to outlast the reset and stops once the reader is in the frame.
+  // Embeds without a hash are untouched.
+  const holdSection = (frame: HTMLIFrameElement) => {
+    if (anchored.current || !liveSrc.includes("#")) return;
+    anchored.current = true;
+    for (const delay of SECTION_RETRIES_MS) {
+      setTimeout(() => {
+        if (document.activeElement === frame) return;
+        frame.contentWindow?.location.replace(liveSrc);
+      }, delay);
+    }
+  };
 
   // Same height for all; width = height × device aspect ratio. Desktop is 16:10.
   const DEVICES = [
@@ -102,6 +128,7 @@ export function SandboxEmbed({
               src={liveSrc}
               title={title}
               loading="lazy"
+              onLoad={(e) => holdSection(e.currentTarget)}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
               allowFullScreen
               // Own projects, but keep the boundary explicit. allow-same-origin +
