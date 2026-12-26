@@ -50,7 +50,16 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
-### 2026-12-27: Paper design on About and every project page (awaiting owner review)
+### 2026-12-27: Paper slides onto the footer iPad (released)
+
+- As the footer is uncovered the iPad shifts a little to the left into place, then
+  the text papers slide in from outside the left edge of the window, slightly
+  askew, and straighten on the iPad (`mat.ts`). The letter, resume, portrait and
+  stickers stay still. Reduced motion shows everything in place.
+- The Spanish "Email" label on the About card is now "Correo", since "Correo
+  electrónico" wrapped (`translation-corrections.json`).
+
+### 2026-12-27: Paper design on About and every project page (released)
 
 - About, the case studies and the play pages now sit on the home page's dot-grid
   paper (`PaperPage.tsx`, `pages.css`) and end on the cutting mat. `FooterSwitch`
