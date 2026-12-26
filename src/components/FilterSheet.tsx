@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
 import { EASE_OUT } from "@/lib/motion";
 import type { Active, WorkLabels } from "./WorkBoardClient";
 
@@ -132,6 +133,7 @@ export function FilterSheet({
 
       {/* The fixed bottom-left pill. Always mounted; fades/lifts with `visible`. */}
       <motion.div
+        key={motionKey(reduce)}
         className="fixed bottom-6 left-6 z-40"
         initial={reduce ? false : { opacity: 0, y: 12 }}
         animate={

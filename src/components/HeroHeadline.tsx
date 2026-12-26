@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useLocale, useTranslations } from "next-intl";
 import { type HeroStackItem } from "./HeroGallery";
 import { HeroWall, type WallPhoto } from "./hero/HeroWall";
@@ -230,7 +231,7 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
               className="block"
               initial={false}
               animate={{ opacity: i < count ? 1 : 0 }}
-              transition={{ duration: 0.38, ease: EASE_OUT }}
+              transition={reduce ? { duration: 0 } : { duration: 0.38, ease: EASE_OUT }}
             >
               {t.rich(key, { mark: marked(0) })}
             </motion.span>
@@ -245,7 +246,7 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
           className="relative mt-8 hl-behind break-keep max-w-[40rem]"
           initial={false}
           animate={{ opacity: ledeShown ? 1 : 0 }}
-          transition={{ duration: 0.55, ease: EASE_OUT }}
+          transition={reduce ? { duration: 0 } : { duration: 0.55, ease: EASE_OUT }}
         >
           <p className="text-sub-display text-fg-muted dark:text-fg">
             {t.rich("intro", {
@@ -266,7 +267,7 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
           className="mt-8 flex flex-wrap items-center gap-6"
           initial={false}
           animate={{ opacity: buttonsShown ? 1 : 0, y: buttonsShown ? 0 : 16 }}
-          transition={{ duration: 0.55, ease: EASE_OUT }}
+          transition={reduce ? { duration: 0 } : { duration: 0.55, ease: EASE_OUT }}
           inert={!buttonsShown}
         >
           {/* Hovering this raises the page-wide envelope stage (see

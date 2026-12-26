@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { LanguageToggle } from "./LanguageToggle";
@@ -129,6 +130,7 @@ export function GlobalNav() {
       >
         <nav aria-label={t("site")} className="container-page flex h-16 items-center">
           <motion.div
+            key={motionKey(reduce)}
             className="shrink-0"
             // Off screen it must not take keyboard focus.
             inert={!shown}
@@ -152,6 +154,7 @@ export function GlobalNav() {
           whose blend would invert them. */}
       <div data-top-bar className="pointer-events-none fixed inset-x-0 top-3 z-40">
         <motion.div
+          key={motionKey(reduce)}
           className="container-page flex flex-col items-end gap-2"
           initial={{ y: -64 }}
           animate={{ y: 0 }}

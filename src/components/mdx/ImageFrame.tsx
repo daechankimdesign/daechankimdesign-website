@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, type CSSProperties } from "react";
-import { motion, useInView, useReducedMotion, type Variants } from "framer-motion";
+import { motion, useInView, type Variants } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { ProgressiveImage } from "../ProgressiveImage";
 import { EASE_OUT, DURATION } from "@/lib/motion";
 

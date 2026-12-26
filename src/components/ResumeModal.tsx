@@ -13,7 +13,7 @@ import {
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Xmark, ArrowUpRight, Download } from "iconoir-react";
 import posthog from "posthog-js";
 import { RESUME_URLS, resumeLangFor, type ResumeLang } from "@/lib/links";

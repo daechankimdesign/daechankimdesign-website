@@ -8,7 +8,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { EASE_OUT } from "@/lib/motion";
 
 // Hero cadence — one line every STEP ms (mirrors HeroHeadline). Keep the item
@@ -181,7 +182,7 @@ export function SequenceItem({
       className={className}
       initial={false}
       animate={{ opacity: shown ? 1 : 0, y: shown ? 0 : 16 }}
-      transition={{ duration: 0.55, ease: EASE_OUT }}
+      transition={reduce ? { duration: 0 } : { duration: 0.55, ease: EASE_OUT }}
     >
       {children}
     </M>

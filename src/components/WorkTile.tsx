@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Link } from "@/i18n/navigation";
 import { Bookmark, FlaskSolid } from "iconoir-react";
 import { ProgressiveImage } from "./ProgressiveImage";

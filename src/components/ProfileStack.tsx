@@ -2,12 +2,8 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
-import {
-  motion,
-  useScroll,
-  useMotionValueEvent,
-  useReducedMotion,
-} from "framer-motion";
+import { motion, useScroll, useMotionValueEvent } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { EASE_OUT } from "@/lib/motion";
 import { ProgressiveImage } from "./ProgressiveImage";
 

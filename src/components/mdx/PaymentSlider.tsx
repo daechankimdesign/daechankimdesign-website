@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useInView } from "framer-motion";
+import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
 
 type Alert = {
   /** "warning" (red) or "advice" (green). */
@@ -159,7 +160,7 @@ export function PaymentSlider({
 
   return (
     <div ref={ref} className="my-10 flex justify-center bg-surface-panel px-4 py-8 sm:py-10">
-      <motion.div {...entrance} className="w-full max-w-[360px] overflow-hidden rounded-[28px] bg-[#f5f7f9] text-[#1e1e1e] shadow-[0_2px_6px_-2px_rgba(0,0,0,0.06),0_16px_36px_-12px_rgba(0,0,0,0.18)]">
+      <motion.div key={motionKey(reduce)} {...entrance} className="w-full max-w-[360px] overflow-hidden rounded-[28px] bg-[#f5f7f9] text-[#1e1e1e] shadow-[0_2px_6px_-2px_rgba(0,0,0,0.06),0_16px_36px_-12px_rgba(0,0,0,0.18)]">
         {/* Nav */}
         <div className="relative flex items-center justify-center px-5 pt-5 pb-3">
           <p className="text-[14px] font-semibold">Make Payment</p>

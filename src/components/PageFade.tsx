@@ -10,7 +10,8 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 // Bridges the transition-aware Link / useRouter (src/i18n/navigation.tsx) to the
 // curtain: they call run(navigate) instead of navigating directly.

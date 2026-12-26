@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useRef, useState, type ReactNode } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { EASE_OUT, DURATION, STAGGER } from "@/lib/motion";
 
 const HIDDEN = { opacity: 0, y: 24 } as const;

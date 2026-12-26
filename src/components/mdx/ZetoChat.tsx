@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useInView } from "framer-motion";
+import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
 
 type Explanation = { title: string; paragraphs: string[]; sources: string[] };
 
@@ -190,7 +191,7 @@ export function ZetoChat({
 
   return (
     <div ref={ref} className="my-10 flex justify-center bg-surface-panel px-4 py-8 sm:py-10">
-      <motion.div {...entrance} className="flex h-[38rem] w-full max-w-[360px] flex-col overflow-hidden rounded-[28px] bg-white text-[#1e1e1e] shadow-[0_2px_6px_-2px_rgba(0,0,0,0.06),0_16px_36px_-12px_rgba(0,0,0,0.18)]">
+      <motion.div key={motionKey(reduce)} {...entrance} className="flex h-[38rem] w-full max-w-[360px] flex-col overflow-hidden rounded-[28px] bg-white text-[#1e1e1e] shadow-[0_2px_6px_-2px_rgba(0,0,0,0.06),0_16px_36px_-12px_rgba(0,0,0,0.18)]">
         {/* Sheet header */}
         <div className="flex items-center justify-between px-5 pt-5 pb-2">
           <p className="text-[16px] font-semibold" style={{ color: GREEN }}>
