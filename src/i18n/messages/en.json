@@ -1,5 +1,6 @@
 {
   "Nav": {
+    "site": "Site",
     "home": "Home",
     "work": "Work",
     "moreWork": "More work",
@@ -70,5 +71,68 @@
     "placeholder": "Password",
     "unlock": "Unlock",
     "error": "That password is not correct."
+  },
+  "Letter": {
+    "cta": "Love letter to design",
+    "open": "Open the love letter to design"
+  },
+  "Resume": {
+    "label": "Resume",
+    "close": "Close",
+    "english": "English",
+    "korean": "Korean",
+    "openVersion": "Open the resume, {version}",
+    "download": "Download",
+    "newTab": "Open in new tab",
+    "error": "The resume could not be displayed."
+  },
+  "Hero": {
+    "line1": "Daechan Kim,",
+    "line2": "a proven <mark>end-to-end</mark> product designer",
+    "line3": "for fast-moving, mission-driven teams.",
+    "intro": "I'm a designer, researcher, and builder with <circle>3+</circle> years experience across a <mark1>B2B2C startup</mark1> and <mark2>global client work</mark2>.",
+    "goal": "I'd love to talk about opportunities where I can grow and contribute to connecting humanity with AI to improve our daily experiences.",
+    "cardCta": "Get to know me",
+    "letterNote": "Love letter\nto design",
+    "openPhoto": "Open photo: {title}",
+    "openResume": "Open the resume",
+    "photos": {
+      "research": {
+        "label": "Interviewing people",
+        "headline": "“If I'm financially stable and settle in one place, I will definitely buy better furniture.”",
+        "caption": "Research begins with stakeholder interviews. What people say is rarely the whole problem, so I listen for what sits beneath it."
+      },
+      "presenting": {
+        "label": "Presenting hi-fi",
+        "headline": "With Josh Owen, President of Josh Owen LLC.",
+        "caption": "Working under Josh Owen, I learned to study how people behave and what they need, and to carry that attention from physical objects into interface design."
+      },
+      "critique": {
+        "label": "Sketching ideas",
+        "headline": "Studio critique at Other Tomorrows.",
+        "caption": "Moving between screens, printed boards, and sticky-note sketches is the part of the work I enjoy most."
+      },
+      "portrait": {
+        "headline": "Hi, nice to meet you.",
+        "caption": "A corner of a parking lot in Providence, Rhode Island, in the summer of 2026. Photograph by Tim, Other Tomorrows."
+      }
+    }
+  },
+  "Gallery": {
+    "label": "Image gallery",
+    "closeGallery": "Close gallery",
+    "close": "Close",
+    "previous": "Previous image",
+    "next": "Next image"
+  },
+  "Footer": {
+    "line1": "Daechan Kim is a designer capable of",
+    "line2": "conducting user research,",
+    "line3": "creating impactful visuals, and",
+    "line4": "building AI-powered products.",
+    "lede": "3+ years across a B2B2C startup and global client work, I design, build, and ship products with the latest AI tools, bridging technology and people through design.",
+    "today": "Today",
+    "lastUpdated": "Last Updated {date}",
+    "letterTag": "Love letter"
   }
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Shield, Clock, ShieldCheck } from "iconoir-react";
 import { EASE_OUT, DURATION } from "@/lib/motion";
 

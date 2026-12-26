@@ -25,67 +25,45 @@ const OPTIONS: {
 ];
 
 /**
- * Theme toggle, living INSIDE the UniversalNav pill (rightmost, after Resume).
- * Collapsed it shows a SINGLE icon of the RESOLVED theme — sun in light, moon
- * in dark — even in device mode (the iMac icon never shows collapsed). Hovering
- * (or keyboard focus, or a tap) springs the row open to all three options — iMac (device)
- * / Sun (light) / Moon (dark) — where the device option finally shows its iMac
- * icon; click selects AND collapses it straight back to the resolved icon.
- *
- * It is NOT a pill NavItem, so the pill's scroll-collapse (items → dots) never
- * turns it into a dot; instead `collapsed` hides it entirely (width 0) — the
- * compact dots pill shows no toggle, and it reappears when the pill expands (on
- * hover, or at the top / footer). Pill token colors (text-fg-muted → text-fg),
- * since the pill isn't mix-blend.
+ * Theme toggle, in the top bar's right corner after the language control. At rest
+ * it shows a SINGLE icon of the RESOLVED theme (sun in light, moon in dark), even
+ * in device mode. Hover, keyboard focus, or a tap springs the row open to all three
+ * options: iMac (device) / Sun (light) / Moon (dark). A click selects and closes it
+ * back to the resolved icon.
  *
  * Hydration: useThemeMode / useResolvedTheme report 'device' / 'light' on the
  * server and the hydration render; the real values swap in right after (see
  * ThemeProvider), a pre-hydration cosmetic on the icon only.
  */
 export function ThemeToggle({
-  collapsed = false,
   open: expanded,
   onOpenChange,
-  hover: opensOnHover,
 }: {
-  collapsed?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  hover?: boolean;
 }) {
   const t = useTranslations("Nav");
   const mode = useThemeMode();
   const resolved = useResolvedTheme();
-  const { groupProps, press } = useNavDisclosure(
-    expanded,
-    onOpenChange,
-    opensOnHover,
-  );
+  const { groupProps, press } = useNavDisclosure(expanded, onOpenChange);
 
   // Collapsed, the DEVICE option's icon becomes the resolved theme's sun/moon (it
   // is the only option shown when device is active); expanded it shows the iMac.
   const ResolvedIcon = resolved === "dark" ? HalfMoon : SunLight;
 
   return (
-    <motion.div
+    <div
       {...groupProps}
       role="radiogroup"
       aria-label={t("theme")}
       className="flex items-center"
-      // Collapsed the toggle shrinks to width 0 (options below); this -4px margin
-      // — animated in step — cancels the pill's gap-1 that would otherwise leave a
-      // 4px sliver where the toggle was, so Resume slides flush to the pill edge.
-      initial={false}
-      animate={{ marginLeft: collapsed ? -4 : 0 }}
-      transition={spring}
     >
       {OPTIONS.map(({ key, labelKey, Icon, hover }) => {
         const isActive = mode === key;
-        // Pill collapsed → the whole toggle hides (no option shown). Otherwise:
-        // only the active option (a single resolved icon), or all three while
-        // the toggle is hover-expanded. Width (not scale) animates so the icons
+        // Only the active option (a single resolved icon), or all three while the
+        // toggle is open. Width (not scale) animates so the icons
         // never distort — NavItem's pattern.
-        const shown = !collapsed && (expanded || isActive);
+        const shown = expanded || isActive;
         const DisplayIcon =
           key === "device" && !expanded ? ResolvedIcon : Icon;
         return (
@@ -120,6 +98,6 @@ export function ThemeToggle({
           </motion.span>
         );
       })}
-    </motion.div>
+    </div>
   );
 }

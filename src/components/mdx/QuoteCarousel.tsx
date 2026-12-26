@@ -1,12 +1,8 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
-import {
-  motion,
-  useScroll,
-  useMotionValueEvent,
-  useReducedMotion,
-} from "framer-motion";
+import { motion, useScroll, useMotionValueEvent } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { ProgressiveImage } from "../ProgressiveImage";
 
 type Slide = {

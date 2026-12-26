@@ -3,8 +3,8 @@
 /* eslint-disable @next/next/no-img-element -- layers are placed in board pixels inside a scaled world; next/image `fill` cannot, and the optimizer is off on deploy */
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 type Box = { x: number; y: number; w: number; h: number };
 type Layer = Box & {

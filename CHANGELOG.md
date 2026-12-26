@@ -17,8 +17,10 @@ Tailwind v4, next-intl v4, framer-motion, next-mdx-remote-client, Firebase
 
 **Deploy model:** `main` = dev branch, `live` = App Hosting deploy branch
 (project `daechankimdesign-2026`, region `us-east4`). Releasing = `git push origin main:live`
-(auto-rollout, ~1–2 min). **Local prod builds fail** on this machine (8GB RAM /
-full disk) — verify via the cloud build, not `next build` locally. Live URL:
+(auto-rollout, ~1–2 min). Local prod builds work (rechecked
+2026-12-26), so run `npm run build` before a release. If it stops with "next/font/google
+queries have exactly one entry", run it again: it failed twice that day, then passed
+with no code change. Live URL:
 https://daechankimdesign-website--daechankimdesign-2026.us-east4.hosted.app
 
 **Phases (per `portfolio-master-prompt.md`):**
@@ -40,8 +42,6 @@ https://daechankimdesign-website--daechankimdesign-2026.us-east4.hosted.app
    - Pre-existing ESLint errors in `src/app/[locale]/styleguide/page.tsx`
      (`no-html-link-for-pages`) and `src/components/SideDocumentTab.tsx`
      (`set-state-in-effect`).
-   - Hero copy + rotating phrases are hardcoded English (`TODO(i18n)` in `page.tsx`);
-     move to message bundles when finalized.
    - The transparent sticky header overlaps scrolling content; a `backdrop-blur`
      would improve legibility without adding a solid background.
 
@@ -55,7 +55,8 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 ### 2026-12-26: Visitor-triggered translation, ready to switch on (awaiting owner review)
 
 - A ko/es page with untranslated text shows a notice with a "Translate this page"
-  button (`TranslationNotice`). The result is stored in Firestore for every later
+  button (`TranslationNotice`), which replaces the message under the language
+  control. The result is stored in Firestore for every later
   visitor. Covers projects, experiments, and now About. Picking a language only
   switches; it no longer starts or waits for a translation.
 - Only readable text goes to Gemini. `translate-segments.ts` finds it by position,
@@ -82,6 +83,102 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
   created in `daechankimdesign-2026` and match in App Check and `apphosting.yaml`.
 - A real click passes App Check and anonymous sign-in on the server. Not tested: saving
   to Firestore, which needs credentials only the deployed site has.
+
+### 2026-12-26: Reduced motion no longer breaks hydration (released)
+
+With "reduce motion" turned on in the system settings, every page logged a React
+hydration error and was rendered a second time in the browser.
+
+- **Cause:** framer-motion's `useReducedMotion()` reads the setting on the first
+  client render. The server cannot know it, so markup that depends on it differed.
+- **Fix:** all components now use `src/lib/useReducedMotion.ts`, which is false on the
+  server and while hydrating, then switches right after. **Do not import framer's hook.**
+- A motion element that is on the page at load and stays mounted needs
+  `key={motionKey(reduce)}`. Without it, it can stay at opacity 0 or finish its entrance
+  (filters, top bar, Zeto chat, payment slider, screen set, zoom image).
+- Under reduced motion, the hero text and `SequenceReveal` items now appear with no
+  fade or rise. Nothing changes when motion is allowed.
+- **Not covered:** the nav island (`UniversalNav.tsx`) has never followed the setting and
+  still slides in.
+
+### 2026-12-26: Home as paper on a green cutting mat (issue 36)
+
+The cut-out portrait is on Storage as
+`media/home/hero/portrait-sticker.webp` (uploaded 2026-12-26). If it ever fails to
+load, the footer shows the plain portrait instead.
+
+- **Scope.** The paper look is home only. Every other page, `/project` included, keeps
+  its look and the dark footer. The top bar, island, and filter changes below are
+  site-wide. `FooterSwitch` picks the footer by route.
+- **Page.** Paper grain and a dot grid (`.pp-sheet`). The hero itself is unchanged.
+- **Work tiles.** Prints with a thin white border, each at its own small angle,
+  lifting on hover. Below `lg` the filters are a strip of paper in the page color
+  instead of blended text. Both sit behind the `paper` prop on `WorkBoard`.
+- **Footer.** A cutting mat whose grid runs up under the page. The footer copy
+  lands on an iPad as paper strips and an index card, then turns into selected
+  text boxes on the same grid. They can be dragged and resized by the corners. The
+  letter, the resume, and the portrait (About) lie beside it. The iPad stands
+  upright below 1600px and lies on its side above.
+- **LinkedIn and GitHub.** Now stickers on the mat (`SocialStickers.tsx`), each with
+  a handwritten `/daechankimdesign` label, and gone
+  from the top bar on every page. `GithubNavMenu`, with its second link to this
+  site's repo, is removed.
+- **Work filters.** No longer sticky, on home and `/project`: they scroll away with the
+  page. On desktop the discipline list now sits right under the types and opens
+  downward, instead of being pinned to the bottom of the window.
+- **Language and theme.** Moved from the nav island to the top right corner, each in
+  its own island, on every page (replaces the 2026-12-23 placement). On home they show over the hero
+  too, where only the logo stays hidden. The island now holds just Work, About, and
+  Resume. The translation message moved with them, under the controls.
+- **Top bar.** On a phone it fades out once the mat scrolls up to it, so the logo no
+  longer covers the footer text (`data-mat-top`, set in `mat.ts`).
+- **Files.** All in `src/components/paper/`: `mat.ts` (layout, arrival, resizing),
+  `thing.ts` (picking up and dragging), `surface.ts` (textures, painted once when
+  idle, no image files), `paper.css` (every class prefixed `pp-`).
+- **Text.** New `Footer.letterTag` message in English, Korean, and Spanish.
+
+### 2026-12-26: New resume in English and Korean, shown as two papers (awaiting owner review)
+
+Not yet released. Both PDFs are on Firebase Storage (`media/about/resume-en.pdf`
+and `media/about/resume-ko.pdf`, uploaded 2026-12-26, both return 200). The old
+`media/about/resume.pdf` must stay until this is live.
+
+- **Two resumes.** English (1 page, US Letter) and Korean (3 pages, A4). The
+  Korean file leaves out pages 4 and 5 of the original (the career description).
+  `RESUME_URLS` in `src/lib/links.ts` replaces `RESUME_URL`, and `/api/resume`
+  takes `?lang=en|ko`. Nav and hero links point at the page language's file;
+  Spanish uses English.
+- **Peek.** Both papers slide up together. The page language is in front, the
+  other sits 30px left and 22px higher behind it. Each has a handwritten index
+  sticker, labeled in the page language. Hovering the back paper lifts it far
+  enough to read its title. A click on either opens that one.
+- **Full view.** One edge line at the top with both stickers standing on it. The
+  gray sticker switches: that resume slides up from the bottom over the open one.
+  Scrolling back to the top returns to the peek, as before.
+- **Files.** `ResumeModal.tsx` decides the state of each paper;
+  `resume-sheet.css` holds all positions, timings, and colors. The sheet no longer
+  mirrors the love letter's code, only its scroll thresholds.
+- **Dark mode.** Pages are still inverted, but the portrait on the Korean resume
+  is copied out and laid back on top so it stays a normal photo.
+- **Text and analytics.** Labels, Download, and Open in new tab are translated
+  (`Resume` messages). `resume_downloaded` and `resume_opened_new_tab` now carry
+  `lang`.
+
+### 2026-12-26: Hero, header, and footer in Korean and Spanish (awaiting owner review)
+
+- **Text.** The home hero (headline, intro, buttons, wall notes, photo captions,
+  lightbox), the header's GitHub menu, and the footer were hard-coded English.
+  They now come from `src/i18n/messages/` (`Hero`, `Letter`, `Gallery`, `Footer`,
+  and two `Nav` keys). The English text is unchanged. Footer dates follow the
+  page's language. Highlights are tags inside the messages, so each language
+  places them where its word order needs.
+- **Kept in English:** the love letter itself, and the name and title printed on
+  the ID card and the resume.
+- **Korean line breaks.** `break-keep` on the hero and footer text, so words are
+  not split across lines.
+- **Console error on language switch.** React warned about the theme script each
+  time a switch rebuilt the layout. `InlineScript` renders it as inert text in
+  the browser (Next's documented fix). The server HTML still runs it before paint.
 
 ### 2026-12-23: Language control in the nav island (awaiting owner review)
 

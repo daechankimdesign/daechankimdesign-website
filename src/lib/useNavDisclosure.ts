@@ -2,30 +2,25 @@
 
 import { useEffect, useRef, type FocusEvent, type KeyboardEvent, type PointerEvent } from "react";
 
-// Same debounce pair as UniversalNav's hover-expand, so every control in the pill
+// Same debounce pair as UniversalNav's hover-expand, so every nav control
 // shares one hover temperament.
 const HOVER_ENTER_DELAY = 60;
 const HOVER_LEAVE_DELAY = 220;
 
 /**
- * Open/close behaviour shared by the pill's inline controls (LanguageToggle and
+ * Open/close behaviour shared by the top bar's controls (LanguageToggle and
  * ThemeToggle). At rest a control shows its current option; it opens to all of
- * them on hover, keyboard focus, or a tap. `open` is owned by NavPill, so only
+ * them on hover, keyboard focus, or a tap. `open` is owned by GlobalNav, so only
  * one control is open at a time.
  *
  * Hover and focus BOTH hold a control open, so each close path checks the other
  * input first. Touch has no hover, so the first tap opens and the second picks:
  * `press` compares against the state at pointerdown, because the focus that
  * follows a tap has already opened the control by the time the click arrives.
- *
- * `hover: false` leaves opening to press and focus. The phone pill needs it:
- * opening a control there narrows the pill, which slides the other control under
- * a mouse that has not moved, and that would count as hovering it.
  */
 export function useNavDisclosure(
   open: boolean,
   onOpenChange: (open: boolean) => void,
-  hover = true,
 ) {
   const groupRef = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -71,12 +66,12 @@ export function useNavDisclosure(
   const groupProps = {
     ref: groupRef,
     onPointerEnter: (e: PointerEvent) => {
-      if (!hover || e.pointerType === "touch") return;
+      if (e.pointerType === "touch") return;
       pointerInside.current = true;
       schedule(true, HOVER_ENTER_DELAY);
     },
     onPointerLeave: (e: PointerEvent) => {
-      if (!hover || e.pointerType === "touch") return;
+      if (e.pointerType === "touch") return;
       pointerInside.current = false;
       schedule(false, HOVER_LEAVE_DELAY);
     },

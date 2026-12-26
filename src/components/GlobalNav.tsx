@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import posthog from "posthog-js";
-import { motion, useReducedMotion } from "framer-motion";
-import { Linkedin } from "iconoir-react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
+import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { GithubNavMenu } from "./GithubNavMenu";
+import { LanguageToggle } from "./LanguageToggle";
+import { ThemeToggle } from "./ThemeToggle";
+import { useLanguageSwitch } from "@/lib/useLanguageSwitch";
 import { navHoverEnter, navHoverLeave } from "@/lib/navHover";
 
 // Apply the corrected visibility BEFORE the browser paints on the client (so a
@@ -14,25 +16,27 @@ import { navHoverEnter, navHoverLeave } from "@/lib/navHover";
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-// Daechan's LinkedIn profile — the top-nav LinkedIn icon links straight here.
-const LINKEDIN_URL = "https://www.linkedin.com/in/daechankimdesign/";
+// The surface of the UniversalNav pill.
+const ISLAND = "flex items-center rounded-full border-[0.6px] border-hairline-faint bg-canvas p-1 drop-shadow-xl";
 
 /**
- * Top bar. On the Home page it stays HIDDEN over the hero and slides DOWN from
- * the top (with a slight delay) once the hero's bottom edge (`#hero-sentinel`)
- * scrolls above the viewport top — and hides again the moment you scroll back up
- * into the hero. On every other page (no hero) it's shown from the start. It's
- * `fixed` (out of flow) so the hero can sit full-bleed while the bar is hidden.
- * Coexists with the UniversalNav pill (z-40) below it at z-30.
+ * Top bar: the logo on the left, the language and theme controls on the
+ * right, each in its own island.
+ * On the Home page the LOGO stays hidden over the hero, which already carries the
+ * name, and slides down once the hero's bottom edge (`#hero-sentinel`) scrolls
+ * above the viewport top. The controls are always there, so the language can be
+ * changed on the first screen. On every other page both show from the start.
+ * `fixed` (out of flow), at z-30 below the UniversalNav pill (z-40).
  *
  * Visibility is driven by reading the sentinel's live position every scroll
  * frame (rAF-throttled), NOT an IntersectionObserver: a zero-height sentinel
  * only fires an IO callback at the instant it crosses the viewport edge and goes
  * silent while it sits inside the viewport, so scrolling back up into the hero
- * would never re-hide the bar. A per-frame read updates reliably in BOTH
+ * would never re-hide the logo. A per-frame read updates reliably in BOTH
  * directions.
  */
 export function GlobalNav() {
+  const t = useTranslations("Nav");
   const reduce = useReducedMotion();
   const pathname = usePathname();
   const isHome = pathname === "/";
@@ -98,56 +102,74 @@ export function GlobalNav() {
     };
   }, [isHome]);
 
-  return (
-    <motion.header
-      className="fixed inset-x-0 top-0 z-30 mix-blend-difference"
-      // Hovering the top bar lifts the UniversalNav pill to its top position
-      // (see @/lib/navHover) — reuses the pill's existing top/bottom swap.
-      onMouseEnter={navHoverEnter}
-      onMouseLeave={() => navHoverLeave()}
-      // Start above the viewport so the first paint slides DOWN into place.
-      initial={{ y: "-100%" }}
-      animate={{ y: shown ? "0%" : "-100%" }}
-      transition={
-        reduce
-          ? { duration: 0 }
-          : !mounted
-            ? // Entrance: ease the bar down from the top on first paint.
-              { type: "spring", stiffness: 320, damping: 34, delay: 0.2 }
-            : instant
-              ? { duration: 0 }
-              : {
-                  type: "spring",
-                  stiffness: 380,
-                  damping: 40,
-                  delay: shown ? 0.15 : 0,
-                }
-      }
-    >
-      <nav className="container-page flex items-center justify-between gap-6 py-4">
-        {/* Left — text logo */}
-        <Link href="/" className="text-logo no-underline shrink-0 text-[#e1e1e1]">
-          Daechan Kim
-        </Link>
+  // The one open control, so opening either closes the other.
+  const language = useLanguageSwitch();
+  const [openControl, setOpenControl] = useState<"language" | "theme" | null>(null);
+  const setLanguageOpen = useCallback(
+    (open: boolean) => setOpenControl((cur) => (open ? "language" : cur === "language" ? null : cur)),
+    [],
+  );
+  const setThemeOpen = useCallback(
+    (open: boolean) => setOpenControl((cur) => (open ? "theme" : cur === "theme" ? null : cur)),
+    [],
+  );
 
-        {/* Right — social icons (LinkedIn + GitHub). Resume, the language
-            control, and the theme toggle live in the UniversalNav pill. */}
-        <div className="flex shrink-0 items-center gap-4">
-          <a
-            href={LINKEDIN_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
-            className="flex items-center text-[#e1e1e1] transition-opacity hover:opacity-60"
-            onClick={() =>
-              posthog.capture("linkedin_clicked", { location: "nav" })
+  // Entrance: ease down from the top on first paint.
+  const entrance = reduce ? { duration: 0 } : ({ type: "spring", stiffness: 320, damping: 34, delay: 0.2 } as const);
+
+  return (
+    <>
+      <header
+        data-top-bar
+        // Over the hero the bar's empty middle lets the pointer through to it.
+        className={`fixed inset-x-0 top-0 z-30 text-[#e1e1e1] mix-blend-difference ${shown ? "" : "pointer-events-none"}`}
+        // Hovering the top bar lifts the UniversalNav pill to its top position
+        // (see @/lib/navHover) — reuses the pill's existing top/bottom swap.
+        onMouseEnter={navHoverEnter}
+        onMouseLeave={() => navHoverLeave()}
+      >
+        <nav aria-label={t("site")} className="container-page flex h-16 items-center">
+          <motion.div
+            key={motionKey(reduce)}
+            className="shrink-0"
+            // Off screen it must not take keyboard focus.
+            inert={!shown}
+            initial={{ y: -64 }}
+            animate={{ y: shown ? 0 : -64 }}
+            transition={
+              reduce || (mounted && instant)
+                ? { duration: 0 }
+                : !mounted
+                  ? entrance
+                  : { type: "spring", stiffness: 380, damping: 40, delay: shown ? 0.15 : 0 }
             }
           >
-            <Linkedin width={20} height={20} />
-          </a>
-          <GithubNavMenu />
-        </div>
-      </nav>
-    </motion.header>
+            <Link href="/" className="text-logo block no-underline text-[#e1e1e1]">
+              Daechan Kim
+            </Link>
+          </motion.div>
+        </nav>
+      </header>
+      {/* The controls, an island each, in line with the nav island. Outside the bar,
+          whose blend would invert them. */}
+      <div data-top-bar className="pointer-events-none fixed inset-x-0 top-3 z-40">
+        <motion.div
+          key={motionKey(reduce)}
+          className="container-page flex justify-end"
+          initial={{ y: -64 }}
+          animate={{ y: 0 }}
+          transition={entrance}
+        >
+          <div className="pointer-events-auto flex items-stretch gap-2" onMouseEnter={navHoverEnter} onMouseLeave={() => navHoverLeave()}>
+            <div className={ISLAND}>
+              <LanguageToggle open={openControl === "language"} onOpenChange={setLanguageOpen} language={language} />
+            </div>
+            <div className={ISLAND}>
+              <ThemeToggle open={openControl === "theme"} onOpenChange={setThemeOpen} />
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </>
   );
 }

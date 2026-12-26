@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { ArrowRight } from "iconoir-react";
 import { useTranslations } from "next-intl";
 import { EASE_OUT } from "@/lib/motion";

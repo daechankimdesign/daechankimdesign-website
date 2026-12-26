@@ -5,7 +5,9 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { nanumPen, notoSans } from "../fonts";
 import { routing } from "@/i18n/routing";
+import { lastUpdated } from "@/lib/last-updated";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { InlineScript } from "@/components/InlineScript";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { GlobalNav } from "@/components/GlobalNav";
 import { UniversalNav } from "@/components/UniversalNav";
@@ -15,6 +17,8 @@ import { LoveLetterProvider } from "@/components/LoveLetter";
 import { ResumeProvider } from "@/components/ResumeModal";
 import { Footer } from "@/components/Footer";
 import { FooterReveal } from "@/components/FooterReveal";
+import { FooterSwitch } from "@/components/FooterSwitch";
+import { MatFooter } from "@/components/paper/MatFooter";
 import "../globals.css";
 
 const SHARE_TITLE = "Daechan Kim, Product Designer";
@@ -72,7 +76,7 @@ export default async function LocaleLayout({
             stored/device theme and stamps <html data-theme> BEFORE first paint,
             so arriving in dark never flashes white. suppressHydrationWarning on
             <html> covers the attribute this adds pre-hydration. */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <InlineScript html={THEME_INIT_SCRIPT} />
       </head>
       <body className="flex min-h-full flex-col font-sans" suppressHydrationWarning>
         <ThemeProvider>
@@ -95,8 +99,11 @@ export default async function LocaleLayout({
             <div className="reveal-content relative z-10 flex flex-1 flex-col">
               <PageTransition>{children}</PageTransition>
             </div>
-            <Footer />
-            <FooterReveal />
+            {/* Home lies on a cutting mat; every other page keeps the dark footer. */}
+            <FooterSwitch home={<MatFooter lastUpdated={lastUpdated(locale)} />}>
+              <Footer />
+              <FooterReveal />
+            </FooterSwitch>
             </ResumeProvider>
             </LoveLetterProvider>
           </PageFadeProvider>

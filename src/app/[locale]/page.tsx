@@ -1,7 +1,9 @@
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getWorkBoardItems } from "@/lib/mdx";
 import { HeroHeadline, type HeroMedia } from "@/components/HeroHeadline";
 import { WorkBoard } from "@/components/WorkBoard";
+import { PaperSurfaces } from "@/components/paper/PaperSurfaces";
+import "@/components/paper/paper.css";
 
 // Hero media. Every file lives on Firebase Storage (media/home/hero/, uploaded
 // first, see docs/MEDIA-PIPELINE.md) and is served through /api/hero-media,
@@ -10,7 +12,8 @@ import { WorkBoard } from "@/components/WorkBoard";
 // image). sq160 / sq320 = the square crops the polaroids show (1x / 2x); `full`
 // = the lightbox image. Originals live in media-src/home/hero/.
 const m = (file: string) => `/api/hero-media/${file}`;
-const HERO_MEDIA: HeroMedia = {
+// The words come from the `Hero.photos` messages.
+const heroMedia = (t: Awaited<ReturnType<typeof getTranslations<"Hero">>>): HeroMedia => ({
   photos: [
     {
       // The interview photo (landscape).
@@ -20,11 +23,9 @@ const HERO_MEDIA: HeroMedia = {
       full: m("research.avif"),
       w: 1024,
       h: 777,
-      label: "Interviewing people",
-      headline:
-        "“If I'm financially stable and settle in one place, I will definitely buy better furniture.”",
-      caption:
-        "Research begins with stakeholder interviews. What people say is rarely the whole problem, so I listen for what sits beneath it.",
+      label: t("photos.research.label"),
+      headline: t("photos.research.headline"),
+      caption: t("photos.research.caption"),
     },
     {
       // With Josh Owen (President, Josh Owen LLC) at the show, the app on the screens (square).
@@ -34,10 +35,9 @@ const HERO_MEDIA: HeroMedia = {
       full: m("stack-5.jpg"),
       w: 850,
       h: 850,
-      label: "Presenting hi-fi",
-      headline: "With Josh Owen, President of Josh Owen LLC.",
-      caption:
-        "Working under Josh Owen, I learned to study how people behave and what they need, and to carry that attention from physical objects into interface design.",
+      label: t("photos.presenting.label"),
+      headline: t("photos.presenting.headline"),
+      caption: t("photos.presenting.caption"),
     },
     {
       // The critique photo (landscape): sticky notes on the printed boards.
@@ -47,10 +47,9 @@ const HERO_MEDIA: HeroMedia = {
       full: m("critique.jpg"),
       w: 1089,
       h: 809,
-      label: "Sketching ideas",
-      headline: "Studio critique at Other Tomorrows.",
-      caption:
-        "Moving between screens, printed boards, and sticky-note sketches is the part of the work I enjoy most.",
+      label: t("photos.critique.label"),
+      headline: t("photos.critique.headline"),
+      caption: t("photos.critique.caption"),
     },
   ],
   // The ID card's photo (square): a parking lot in Providence, RI, summer 2026.
@@ -62,11 +61,10 @@ const HERO_MEDIA: HeroMedia = {
     full: m("impact-1400.avif"),
     w: 1400,
     h: 1400,
-    headline: "Hi, nice to meet you.",
-    caption:
-      "A corner of a parking lot in Providence, Rhode Island, in the summer of 2026. Photograph by Tim, Other Tomorrows.",
+    headline: t("photos.portrait.headline"),
+    caption: t("photos.portrait.caption"),
   },
-};
+});
 
 export default async function Home({
   params,
@@ -75,16 +73,18 @@ export default async function Home({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const t = await getTranslations("Hero");
   const boardItems = await getWorkBoardItems(locale);
 
   return (
-    <>
+    // The page is a sheet of paper; the home footer is the mat under it.
+    <div className="pp-sheet">
+      <PaperSurfaces />
       {/* Hero — header lines reveal step by step, then the sub text and CTAs,
           while the wall builds beside them and the ID card drops in (see
-          HeroHeadline). `relative`: the card's canvas spans this section.
-          TODO(i18n): move copy to messages once finalized */}
+          HeroHeadline). `relative`: the card's canvas spans this section. */}
       <section className="container-page relative flex min-h-[70vh] flex-col items-start pt-16 pb-24 text-left lg:pt-40">
-        <HeroHeadline media={HERO_MEDIA} />
+        <HeroHeadline media={heroMedia(t)} />
       </section>
       {/* Marks the hero's bottom edge — GlobalNav reveals once this scrolls past
           the top of the viewport. */}
@@ -95,8 +95,8 @@ export default async function Home({
           `scroll-mt-20` (5rem) keeps the "View all" /#work anchor jump cleared past
           the fixed nav now that scroll-snap is off. */}
       <section id="work" className="container-page scroll-mt-20 pb-16">
-        <WorkBoard items={boardItems} showHeading={false} />
+        <WorkBoard items={boardItems} showHeading={false} paper />
       </section>
-    </>
+    </div>
   );
 }

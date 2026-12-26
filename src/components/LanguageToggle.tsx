@@ -11,33 +11,27 @@ const spring = { type: "spring", stiffness: 420, damping: 36 } as const;
 
 // A language switch rebuilds the whole layout, nav included, so a keyboard
 // reader would lose their place. For a moment after a keyboard selection, a newly
-// mounted control takes focus back. A time window rather than a one-shot flag,
-// because the pill can mount at the top and then move to the bottom.
+// mounted control takes focus back.
 const REFOCUS_MS = 3000;
 let refocusUntil = 0;
 
 /**
- * Language control inside the UniversalNav pill, beside ThemeToggle and built the
+ * Language control in the top bar's right corner, beside ThemeToggle and built the
  * same way: the current language's code at rest, all of them on hover, focus, or
- * tap, and hidden (width 0) while the pill is collapsed to dots. The codes keep
- * the pill narrow enough for a phone; each button's accessible name is the
- * language's own name.
+ * tap. The codes keep the row narrow enough for a phone; each button's accessible
+ * name is the language's own name.
  */
 export function LanguageToggle({
-  collapsed = false,
   open,
   onOpenChange,
-  hover,
   language,
 }: {
-  collapsed?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  hover?: boolean;
   language: LanguageSwitch;
 }) {
   const t = useTranslations("Language");
-  const { groupProps, press } = useNavDisclosure(open, onOpenChange, hover);
+  const { groupProps, press } = useNavDisclosure(open, onOpenChange);
   const activeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -48,19 +42,15 @@ export function LanguageToggle({
   }, [onOpenChange]);
 
   return (
-    <motion.div
+    <div
       {...groupProps}
       role="group"
       aria-label={t("label")}
       className="flex items-center"
-      // Cancels the pill's gap-1 while hidden (see ThemeToggle).
-      initial={false}
-      animate={{ marginLeft: collapsed ? -4 : 0 }}
-      transition={spring}
     >
       {routing.locales.map((l) => {
         const isActive = l === language.locale;
-        const shown = !collapsed && (open || isActive);
+        const shown = open || isActive;
         return (
           <motion.span
             key={l}
@@ -92,6 +82,6 @@ export function LanguageToggle({
           </motion.span>
         );
       })}
-    </motion.div>
+    </div>
   );
 }

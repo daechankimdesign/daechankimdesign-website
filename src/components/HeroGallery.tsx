@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { NavArrowLeft, NavArrowRight, Xmark } from "iconoir-react";
 
 // One lightbox slide. `full` is the image shown here (empty → a placeholder
@@ -39,6 +40,7 @@ export function HeroGallery({
   onClose: () => void;
   onIndexChange: (i: number) => void;
 }) {
+  const t = useTranslations("Gallery");
   const open = index !== null;
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -108,12 +110,12 @@ export function HeroGallery({
       className="fixed inset-0 z-[60] flex items-center justify-center outline-none"
       role="dialog"
       aria-modal="true"
-      aria-label="Image gallery"
+      aria-label={t("label")}
     >
       {/* Backdrop — frosted white, introduced first. */}
       <motion.button
         type="button"
-        aria-label="Close gallery"
+        aria-label={t("closeGallery")}
         className="absolute inset-0 bg-canvas/75 backdrop-blur-xl"
         onClick={onClose}
         initial={{ opacity: 0 }}
@@ -125,7 +127,7 @@ export function HeroGallery({
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close"
+        aria-label={t("close")}
         className="absolute right-5 top-5 z-10 text-fg-muted transition-colors hover:text-fg"
       >
         <Xmark width={28} height={28} />
@@ -135,7 +137,7 @@ export function HeroGallery({
           <button
             type="button"
             onClick={() => go(-1)}
-            aria-label="Previous image"
+            aria-label={t("previous")}
             className="absolute left-4 top-1/2 z-10 -translate-y-1/2 text-fg-muted transition-colors hover:text-fg"
           >
             <NavArrowLeft width={40} height={40} />
@@ -143,7 +145,7 @@ export function HeroGallery({
           <button
             type="button"
             onClick={() => go(1)}
-            aria-label="Next image"
+            aria-label={t("next")}
             className="absolute right-4 top-1/2 z-10 -translate-y-1/2 text-fg-muted transition-colors hover:text-fg"
           >
             <NavArrowRight width={40} height={40} />

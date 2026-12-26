@@ -1,17 +1,15 @@
 "use client";
 
 import { memo, useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
+import { useLocale, useTranslations } from "next-intl";
 
 // The VISITOR'S local date + time — auto-detected: no `timeZone` is set, so Intl
 // uses the browser's own zone, and `timeZoneName: "short"` prints that zone's
-// label (EST / EDT / PDT / BST / GMT+9 …). Formatters built once (module scope);
-// in the browser that resolves to the visitor's zone.
-const LOCAL_DATE = new Intl.DateTimeFormat("en-US", {
-  month: "long",
-  day: "numeric",
-  year: "numeric",
-});
+// label (EST / EDT / PDT / BST / GMT+9 …). The time formatter is built once
+// (module scope) and stays en-US, which has the short zone labels; the date
+// follows the page's language.
 const LOCAL_TIME = new Intl.DateTimeFormat("en-US", {
   hour: "2-digit",
   minute: "2-digit",
@@ -19,11 +17,15 @@ const LOCAL_TIME = new Intl.DateTimeFormat("en-US", {
   timeZoneName: "short",
 });
 
-function localNow() {
+function localNow(locale: string) {
   const now = new Date();
   const t = LOCAL_TIME.formatToParts(now);
   return {
-    date: LOCAL_DATE.format(now), // "July 12, 2026"
+    date: now.toLocaleDateString(locale, {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    }), // "July 12, 2026"
     hour: t.find((p) => p.type === "hour")?.value ?? "--",
     minute: t.find((p) => p.type === "minute")?.value ?? "--",
     tz: t.find((p) => p.type === "timeZoneName")?.value ?? "",
@@ -61,20 +63,22 @@ const BlinkingColon = memo(function BlinkingColon() {
  * live by the time the reader scrolls to it). Updates every second.
  */
 export function LiveClock() {
+  const t = useTranslations("Footer");
+  const locale = useLocale();
   const [now, setNow] = useState<ReturnType<typeof localNow> | null>(null);
 
   useEffect(() => {
-    const tick = () => setNow(localNow());
+    const tick = () => setNow(localNow(locale));
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [locale]);
 
   if (!now) return null;
 
   return (
     <span className="tabular-nums">
-      Today {now.date}{" "}
+      {t("today")} {now.date}{" "}
       {now.hour}
       <BlinkingColon />
       {now.minute}

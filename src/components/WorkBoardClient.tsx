@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
+import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
 import posthog from "posthog-js";
 import { WorkTile } from "./WorkTile";
 import { FilterSheet } from "./FilterSheet";
@@ -43,6 +44,9 @@ export type WorkLabels = {
 // filter logic, labels, and URL sync are shared and untouched, so the button is
 // purely additive and reverting is one boolean.
 const FILTER_BUTTON = false;
+
+/** How far each print is turned on the page, in degrees, in board order. */
+const PRINT_TURNS = [-0.35, 0.8, -0.9, 0.3, 0.6, -0.7, 0.35];
 
 type FilterKey = WorkType | "all";
 
@@ -103,11 +107,13 @@ export function WorkBoardClient({
   heading,
   labels,
   showHeading = true,
+  paper = false,
 }: {
   items: BoardItem[];
   heading: string;
   labels: WorkLabels;
   showHeading?: boolean;
+  paper?: boolean;
 }) {
   const reduce = useReducedMotion();
   const [active, setActive] = useState<Active>({ kind: "all" });
@@ -208,115 +214,100 @@ export function WorkBoardClient({
     <div className="flex flex-col gap-10 lg:flex-row lg:gap-12">
       {/* Left: filters — settle in last, like the About tab. Type tabs always live
           here; the disciplines move to the bottom-left pill when FILTER_BUTTON. */}
-      {/* Mobile: pin the filter rail just below the fixed top nav (~54px) so the
-          type tabs stay reachable while the grid scrolls. Desktop uses the inner
-          sticky column instead. */}
-      {/* Below lg the rail floats over the scrolling grid, so its text blends
-          by difference (white text, like the top nav): it reads as the inverse
-          of whatever passes under it, light image, dark image, or the canvas,
-          in both themes. Active stays full white; the rest at 60%. */}
-      <aside className="sticky top-16 z-20 pb-2 max-lg:mix-blend-difference max-lg:[&_button]:!text-white/60 max-lg:[&_button[aria-pressed=true]]:!text-white lg:static lg:top-auto lg:z-auto lg:pb-0 lg:order-first lg:w-48 lg:shrink-0">
-        {/* Viewport-tall sticky column (calc needs the spaces → underscores) so
-            mt-auto can pin the disciplines to the bottom EDGE of the screen and
-            keep them there as you scroll the grid. */}
-        <div className="lg:sticky lg:top-24 lg:flex lg:h-[calc(100vh_-_8rem)] lg:flex-col">
-          <motion.div
-            role="group"
-            aria-label="Filter work"
-            className="flex flex-col lg:h-full"
-            initial={reduce ? false : { opacity: 0, y: 8 }}
-            animate={reduce ? undefined : { opacity: 1, y: 0 }}
-            transition={
-              reduce
-                ? undefined
-                : { duration: DURATION, ease: EASE_OUT, delay: DELAY.sideTab }
-            }
-          >
-            {/* Type — single-select text tabs. */}
-            <div className="flex flex-row gap-5 pb-4 lg:flex-col lg:items-start lg:gap-3 lg:pb-0">
-              {TYPE_FILTERS.map((f) => {
-                const isActive =
-                  f.key === "all"
-                    ? active.kind === "all"
-                    : active.kind === "type" && active.value === f.key;
-                return (
-                  <button
-                    key={f.key}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => selectType(f.key)}
-                    className={optionClass(isActive)}
-                  >
-                    {labels[f.labelKey]}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Disciplines accordion IN the rail (when FILTER_BUTTON=false).
-                lg:mt-auto pins it to the BOTTOM EDGE of the viewport-tall column;
-                the list expands UPWARD (rendered above its header) so it grows
-                toward the type tabs, never off the bottom of the screen. */}
-            {!FILTER_BUTTON && facets.length > 0 ? (
-              <div className="mt-4 lg:mt-auto lg:pt-8">
-                {/* Divider only at lg, where the disciplines are pinned far
-                    below the tabs. Below lg there is no line between them. */}
-                <hr className="hidden hairline-b mb-4 border-0 lg:block" />
-
-                {discOpen ? (
-                  <motion.div
-                    className="mb-3 flex flex-col items-start gap-3"
-                    variants={DISC_LIST}
-                    initial={reduce ? false : "hidden"}
-                    animate="show"
-                  >
-                    {facets.map((d) => {
-                      const isActive =
-                        active.kind === "disc" && active.value === d;
-                      return (
-                        <motion.button
-                          key={d}
-                          type="button"
-                          variants={reduce ? undefined : DISC_ITEM}
-                          aria-pressed={isActive}
-                          onClick={() => selectDisc(d)}
-                          className={optionClass(isActive)}
-                        >
-                          {labels.disciplines[d] ?? d}
-                        </motion.button>
-                      );
-                    })}
-                  </motion.div>
-                ) : null}
-
+      {/* The filters are part of the page and scroll away with it: a row above the
+          grid, and at lg a column beside its top. */}
+      <aside className="lg:order-first lg:w-48 lg:shrink-0">
+        <motion.div
+          key={motionKey(reduce)}
+          role="group"
+          aria-label="Filter work"
+          className={`flex flex-col ${paper ? "pp-filter" : ""}`}
+          initial={reduce ? false : { opacity: 0, y: 8 }}
+          animate={reduce ? undefined : { opacity: 1, y: 0 }}
+          transition={
+            reduce
+              ? undefined
+              : { duration: DURATION, ease: EASE_OUT, delay: DELAY.sideTab }
+          }
+        >
+          {/* Type — single-select text tabs. */}
+          <div className="pp-types flex flex-row gap-5 pb-4 lg:flex-col lg:items-start lg:gap-3 lg:pb-0">
+            {TYPE_FILTERS.map((f) => {
+              const isActive =
+                f.key === "all"
+                  ? active.kind === "all"
+                  : active.kind === "type" && active.value === f.key;
+              return (
                 <button
+                  key={f.key}
                   type="button"
-                  aria-expanded={discOpen}
-                  onClick={() => setDiscOpen((o) => !o)}
-                  className="text-body inline-flex items-center gap-1.5 text-left text-fg-muted transition-colors hover:text-fg"
+                  aria-pressed={isActive}
+                  onClick={() => selectType(f.key)}
+                  className={optionClass(isActive)}
                 >
-                  {labels.filterBy}
-                  <svg
-                    aria-hidden
-                    viewBox="0 0 12 12"
-                    className={`h-3 w-3 transition-transform duration-200 ${
-                      discOpen ? "" : "rotate-180"
-                    }`}
-                  >
-                    <path
-                      d="M2.5 4.5 6 8l3.5-3.5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                  {labels[f.labelKey]}
                 </button>
-              </div>
-            ) : null}
-          </motion.div>
-        </div>
+              );
+            })}
+          </div>
+
+          {/* Disciplines accordion (when FILTER_BUTTON=false). The list opens
+              below its header. */}
+          {!FILTER_BUTTON && facets.length > 0 ? (
+            <div className="pp-disc mt-4 lg:mt-8">
+              <button
+                type="button"
+                aria-expanded={discOpen}
+                onClick={() => setDiscOpen((o) => !o)}
+                className="text-body inline-flex items-center gap-1.5 text-left text-fg-muted transition-colors hover:text-fg"
+              >
+                {labels.filterBy}
+                <svg
+                  aria-hidden
+                  viewBox="0 0 12 12"
+                  className={`h-3 w-3 transition-transform duration-200 ${
+                    discOpen ? "rotate-180" : ""
+                  }`}
+                >
+                  <path
+                    d="M2.5 4.5 6 8l3.5-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+
+              {discOpen ? (
+                <motion.div
+                  className="pp-disc-list mt-3 flex flex-col items-start gap-3"
+                  variants={DISC_LIST}
+                  initial={reduce ? false : "hidden"}
+                  animate="show"
+                >
+                  {facets.map((d) => {
+                    const isActive =
+                      active.kind === "disc" && active.value === d;
+                    return (
+                      <motion.button
+                        key={d}
+                        type="button"
+                        variants={reduce ? undefined : DISC_ITEM}
+                        aria-pressed={isActive}
+                        onClick={() => selectDisc(d)}
+                        className={optionClass(isActive)}
+                      >
+                        {labels.disciplines[d] ?? d}
+                      </motion.button>
+                    );
+                  })}
+                </motion.div>
+              ) : null}
+            </div>
+          ) : null}
+        </motion.div>
       </aside>
 
       {/* Right: heading (About-style Reveal) then the grid. */}
@@ -359,6 +350,8 @@ export function WorkBoardClient({
                 <RevealTile index={i}>
                   <WorkTile
                     item={item}
+                    // A print keeps its own angle, whatever the filter shows.
+                    turn={paper ? PRINT_TURNS[items.indexOf(item) % PRINT_TURNS.length] : undefined}
                     typeLabel={labelFor(item.type)}
                     statusLabel={statusLabelFor(item)}
                     // Eager first tile only on the standalone /project board,
