@@ -44,8 +44,6 @@ https://daechankimdesign-website--daechankimdesign-2026.us-east4.hosted.app
    - Pre-existing ESLint errors in `src/app/[locale]/styleguide/page.tsx`
      (`no-html-link-for-pages`) and `src/components/SideDocumentTab.tsx`
      (`set-state-in-effect`).
-   - Hero copy + rotating phrases are hardcoded English (`TODO(i18n)` in `page.tsx`);
-     move to message bundles when finalized.
    - The transparent sticky header overlaps scrolling content; a `backdrop-blur`
      would improve legibility without adding a solid background.
 
@@ -55,6 +53,22 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 ---
 
 ## Log
+
+### 2026-12-26: Hero, header, and footer in Korean and Spanish (awaiting owner review)
+
+- **Text.** The home hero (headline, intro, buttons, wall notes, photo captions,
+  lightbox), the header's GitHub menu, and the footer were hard-coded English.
+  They now come from `src/i18n/messages/` (`Hero`, `Letter`, `Gallery`, `Footer`,
+  and two `Nav` keys). The English text is unchanged. Footer dates follow the
+  page's language. Highlights are tags inside the messages, so each language
+  places them where its word order needs.
+- **Kept in English:** the love letter itself, and the name and title printed on
+  the ID card and the resume.
+- **Korean line breaks.** `break-keep` on the hero and footer text, so words are
+  not split across lines.
+- **Console error on language switch.** React warned about the theme script each
+  time a switch rebuilt the layout. `InlineScript` renders it as inert text in
+  the browser (Next's documented fix). The server HTML still runs it before paint.
 
 ### 2026-12-23: Language control in the nav island (awaiting owner review)
 

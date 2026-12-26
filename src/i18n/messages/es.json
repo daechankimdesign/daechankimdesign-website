@@ -19,7 +19,9 @@
     "theme": "Tema",
     "themeDevice": "Tema del dispositivo",
     "themeLight": "Tema claro",
-    "themeDark": "Tema oscuro"
+    "themeDark": "Tema oscuro",
+    "githubProfile": "Perfil",
+    "githubRepo": "Este proyecto"
   },
   "Language": {
     "label": "Idioma",
@@ -54,5 +56,57 @@
     "placeholder": "Contraseña",
     "unlock": "Desbloquear",
     "error": "La contraseña no es correcta."
+  },
+  "Letter": {
+    "cta": "Carta de amor al diseño",
+    "open": "Abrir la carta de amor al diseño"
+  },
+  "Hero": {
+    "line1": "Daechan Kim,",
+    "line2": "experiencia probada en diseño de producto <mark>end-to-end</mark>",
+    "line3": "para equipos ágiles y con una misión.",
+    "intro": "Me dedico al diseño, la investigación y el desarrollo, con más de <circle>3</circle> años de experiencia en una <mark1>startup B2B2C</mark1> y en <mark2>proyectos para clientes globales</mark2>.",
+    "goal": "Me encantaría hablar sobre oportunidades en las que pueda crecer y contribuir a conectar a las personas con la IA para mejorar nuestras experiencias diarias.",
+    "cardCta": "Más sobre mí",
+    "letterNote": "Carta de amor\nal diseño",
+    "openPhoto": "Abrir foto: {title}",
+    "openResume": "Abrir el currículum",
+    "photos": {
+      "research": {
+        "label": "Entrevistas",
+        "headline": "“Si tengo estabilidad económica y me establezco en un lugar, sin duda compraré mejores muebles.”",
+        "caption": "La investigación empieza con entrevistas a las partes interesadas. Lo que la gente dice rara vez es todo el problema, así que escucho lo que hay debajo."
+      },
+      "presenting": {
+        "label": "Presentación hi-fi",
+        "headline": "Con Josh Owen, presidente de Josh Owen LLC.",
+        "caption": "Trabajando con Josh Owen aprendí a estudiar cómo se comportan las personas y qué necesitan, y a llevar esa atención de los objetos físicos al diseño de interfaces."
+      },
+      "critique": {
+        "label": "Bocetos de ideas",
+        "headline": "Crítica de estudio en Other Tomorrows.",
+        "caption": "Alternar entre pantallas, paneles impresos y bocetos en notas adhesivas es la parte del trabajo que más disfruto."
+      },
+      "portrait": {
+        "headline": "Hola, mucho gusto.",
+        "caption": "Un rincón de un estacionamiento en Providence, Rhode Island, en el verano de 2026. Fotografía de Tim, Other Tomorrows."
+      }
+    }
+  },
+  "Gallery": {
+    "label": "Galería de imágenes",
+    "closeGallery": "Cerrar galería",
+    "close": "Cerrar",
+    "previous": "Imagen anterior",
+    "next": "Imagen siguiente"
+  },
+  "Footer": {
+    "line1": "Daechan Kim puede",
+    "line2": "investigar con usuarios,",
+    "line3": "crear visuales con impacto y",
+    "line4": "desarrollar productos con IA.",
+    "lede": "Con más de 3 años en una startup B2B2C y en proyectos para clientes globales, diseño, desarrollo y lanzo productos con las últimas herramientas de IA, y uso el diseño para acercar la tecnología a las personas.",
+    "today": "Hoy",
+    "lastUpdated": "Última actualización: {date}"
   }
 }
