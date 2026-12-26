@@ -46,15 +46,21 @@ export function ThemeToggle({
   collapsed = false,
   open: expanded,
   onOpenChange,
+  hover: opensOnHover,
 }: {
   collapsed?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  hover?: boolean;
 }) {
   const t = useTranslations("Nav");
   const mode = useThemeMode();
   const resolved = useResolvedTheme();
-  const { groupProps, press } = useNavDisclosure(expanded, onOpenChange);
+  const { groupProps, press } = useNavDisclosure(
+    expanded,
+    onOpenChange,
+    opensOnHover,
+  );
 
   // Collapsed, the DEVICE option's icon becomes the resolved theme's sun/moon (it
   // is the only option shown when device is active); expanded it shows the iMac.

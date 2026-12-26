@@ -339,12 +339,14 @@ function NavPill({
         collapsed={collapsed}
         open={openControl === "language"}
         onOpenChange={setLanguageOpen}
+        hover={!phone}
         language={language}
       />
       <ThemeToggle
         collapsed={collapsed}
         open={openControl === "theme"}
         onOpenChange={setThemeOpen}
+        hover={!phone}
       />
       {/* Translation progress or failure, on the pill's page side. Always
           mounted, so screen readers announce the text when it arrives. */}

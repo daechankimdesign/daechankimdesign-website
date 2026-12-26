@@ -27,15 +27,17 @@ export function LanguageToggle({
   collapsed = false,
   open,
   onOpenChange,
+  hover,
   language,
 }: {
   collapsed?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  hover?: boolean;
   language: LanguageSwitch;
 }) {
   const t = useTranslations("Language");
-  const { groupProps, press } = useNavDisclosure(open, onOpenChange);
+  const { groupProps, press } = useNavDisclosure(open, onOpenChange, hover);
   const activeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
