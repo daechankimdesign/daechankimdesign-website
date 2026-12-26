@@ -32,8 +32,8 @@ https://daechankimdesign-website--daechankimdesign-2026.us-east4.hosted.app
   Not started; reuses the Phase 5 pipeline.
 
 **Next steps:**
-1. **Finish translation:** translate the seven experiments in ko and es (a visitor is
-   limited to 25 a day), and read the Spanish pages.
+1. **Finish translation:** translate the Emerald Necklace map in ko, the only page left,
+   and read the Spanish pages.
 2. **Phase 6** — write `scripts/translate-mdx.mjs` (reuse `src/lib/gemini.ts` +
    `src/lib/translations.ts`; skip slugs already `complete` in Firestore; use `sourceHash`).
 3. **Polish backlog** (non-blocking):
@@ -50,7 +50,15 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
-### 2026-12-26: Hand-written translation corrections (awaiting owner review)
+### 2026-12-26: Italics in Korean translations (awaiting owner review)
+
+- The Korean Emerald Necklace map page failed twice: a closing `_` does not end italics
+  when a Korean particle follows it, so the check refused the text. Gemini is now told
+  to write italics with `*`. Six of six test runs passed, against one of three before.
+- Correction for one VendorPass sentence on when contact details unlock.
+- All other pages are translated and saved in Korean and Spanish.
+
+### 2026-12-26: Hand-written translation corrections (released)
 
 - `src/content/translation-corrections.json` overrides saved translations. Each entry
   is the exact English text and the wording to show instead, and applies on every page
@@ -78,8 +86,8 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
   any that are missing.
 - A translation is refused if a number, link, or emphasis changes. A dead request's
   lock expires after 6 minutes. A page stops after 3 failures a day, a visitor after
-  10 requests a day (25 since the corrections update). `rateLimits.expiresAt` is now a timestamp, which the expiry
-  policy needs.
+  10 requests a day (25 since the corrections update). `rateLimits.expiresAt` is now a
+  timestamp, which the expiry policy needs.
 - Model is `gemini-3.8-flash`; `gemini-2.5-flash` is deprecated.
 - Fixed labels in Brief, PhaseFunnel, ZoomSequence, and the demo frame moved to the
   message files. The mock app interfaces in the Zeto piece keep a few English lines.

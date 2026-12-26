@@ -31,7 +31,7 @@ Rules:
 - A quotation is a real person's words. Translate it faithfully in a natural spoken tone, and add no quotation marks that the text does not have.
 - Use the same term for the same thing throughout.
 - Keep [[ ]] markers around the matching words, with any prefix such as [[o: unchanged.
-- format "markdown": keep the same bold, italics, links, URLs, inline code, and tags. Put a closing ** right after a letter, never after punctuation.
+- format "markdown": keep the same bold, italics, links, URLs, inline code, and tags. Write italics as *text*, even where the English has _text_, because a closing _ fails when a letter follows it. Put a closing ** right after a letter, never after punctuation.
 - format "plain": no Markdown.
 - Each translation is a single line.`;
 
