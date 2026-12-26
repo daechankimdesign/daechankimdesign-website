@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useInView } from "framer-motion";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { drawHighlight } from "@/lib/highlight";
+import { TRANSLATION_REVEAL_EVENT } from "@/lib/translationReveal";
 
 /**
  * Bold text with the site's hand-drawn highlighter behind it — the SAME mark as
@@ -31,9 +32,20 @@ export function Highlighter({ children }: { children: ReactNode }) {
   });
 
   useEffect(() => {
-    if (!inView) return;
-    const { remove } = drawHighlight(markRef.current, { instant: !!reduce });
-    return remove;
+    const mark = markRef.current;
+    if (!inView || !mark) return;
+    const draw = () => drawHighlight(mark, { instant: !!reduce }).remove;
+    let remove = draw();
+    // The mark is measured once, so a translated phrase needs a new one.
+    const redraw = () => {
+      remove();
+      remove = draw();
+    };
+    mark.addEventListener(TRANSLATION_REVEAL_EVENT, redraw);
+    return () => {
+      mark.removeEventListener(TRANSLATION_REVEAL_EVENT, redraw);
+      remove();
+    };
   }, [inView, reduce]);
 
   return (

@@ -26,12 +26,18 @@
     "label": "Idioma"
   },
   "Translation": {
-    "untranslated": "Esta página aún no está traducida, por lo que su texto se muestra en inglés.",
-    "outdated": "Esta página cambió después de traducirse, por lo que parte del texto se muestra en inglés.",
+    "message": "{model} traduce el texto en inglés.",
     "action": "Traducir esta página",
-    "busy": "Traduciendo. Puede tardar un minuto.",
     "limited": "La traducción no está disponible en este momento. Inténtalo de nuevo mañana.",
-    "error": "La traducción falló. Inténtalo de nuevo."
+    "error": "La traducción falló. Inténtalo de nuevo.",
+    "steps": {
+      "read": "Leyendo el inglés",
+      "translate": "Traduciendo {percent}%",
+      "style": "Puliendo el estilo {percent}%",
+      "check": "Revisando el resultado",
+      "save": "Guardando",
+      "done": "Traducción lista"
+    }
   },
   "Story": {
     "summary": "Resumen del proyecto",

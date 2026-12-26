@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { adminDb } from "@/lib/firebase/admin";
 import type { ContentType } from "@/lib/mdx";
+import type { TranslationProgress } from "@/lib/translationProgress";
 import corrections from "@/content/translation-corrections.json";
 
 /**
@@ -15,7 +16,7 @@ export type TranslationDoc = {
   type: ContentType;
   entries: { source: string; translation: string }[];
   /** Held while a request runs. Ignored once older than LOCK_TTL_MS. */
-  lock: { id: string; at: number } | null;
+  lock: { id: string; at: number; progress?: TranslationProgress } | null;
   /** Failed attempts since `since`, to stop paying for a page that keeps failing. */
   failures: { count: number; since: number } | null;
   updatedAt: number;

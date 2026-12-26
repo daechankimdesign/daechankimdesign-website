@@ -9,6 +9,7 @@ import { LanguageToggle } from "./LanguageToggle";
 import { ThemeToggle } from "./ThemeToggle";
 import { useLanguageSwitch } from "@/lib/useLanguageSwitch";
 import { navHoverEnter, navHoverLeave } from "@/lib/navHover";
+import { useTranslationNotice } from "@/lib/translationNotice";
 
 // Apply the corrected visibility BEFORE the browser paints on the client (so a
 // reload while scrolled past the hero doesn't flash the bar in), falling back to
@@ -16,8 +17,14 @@ import { navHoverEnter, navHoverLeave } from "@/lib/navHover";
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-// The surface of the UniversalNav pill.
-const ISLAND = "flex items-center rounded-full border-[0.6px] border-hairline-faint bg-canvas p-1 drop-shadow-xl";
+// A beat after the page arrives, so the island is seen growing.
+const NOTICE_DELAY = 900;
+// Reading on this far puts the message away.
+const NOTICE_SCROLL = 80;
+
+// The surface of the UniversalNav pill. The radius is half its resting height, so
+// it is a pill at rest and keeps its corners when the language island grows.
+const ISLAND = "flex items-center rounded-[20px] border border-hairline-faint bg-canvas p-1 drop-shadow-xl";
 
 /**
  * Top bar: the logo on the left, the language and theme controls on the
@@ -114,6 +121,57 @@ export function GlobalNav() {
     [],
   );
 
+  // On a page that is not fully translated the language island grows by itself to
+  // show a message, and keeps it until the reader scrolls on, clicks elsewhere, or
+  // presses Escape. After that, picking the current language brings it back.
+  const notice = useTranslationNotice();
+  const [noticePinned, setNoticePinned] = useState(false);
+  const languageIsland = useRef<HTMLDivElement>(null);
+  const noticeKey = notice && `${notice.id}:${notice.state}:${notice.status}`;
+  const noticeIdle = notice?.status === "idle";
+  // Success is shown where the reader is already looking, never opened for it.
+  const noticeDone = notice?.status === "done";
+  useEffect(() => {
+    if (!noticeKey || noticeDone) return;
+    const id = setTimeout(() => setNoticePinned(true), noticeIdle ? NOTICE_DELAY : 0);
+    return () => clearTimeout(id);
+  }, [noticeKey, noticeIdle, noticeDone]);
+  // An open control goes first, so the message never lands under a choice.
+  const noticeOpen = noticePinned && notice !== null && openControl === null;
+  // Hover and focus do not swap the message for the languages; a click does.
+  const openLanguages = useCallback(
+    (open: boolean) => {
+      if (!(open && noticeOpen)) setLanguageOpen(open);
+    },
+    [noticeOpen, setLanguageOpen],
+  );
+  const changeNotice = (open: boolean) => {
+    setNoticePinned(open);
+    setOpenControl(open ? null : "language");
+  };
+  useEffect(() => {
+    if (!noticeOpen) return;
+    const from = window.scrollY;
+    const unpin = () => setNoticePinned(false);
+    const onScroll = () => {
+      if (window.scrollY - from > NOTICE_SCROLL) unpin();
+    };
+    const onClick = (e: MouseEvent) => {
+      if (!languageIsland.current?.contains(e.target as Node)) unpin();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") unpin();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("click", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [noticeOpen, noticeKey]);
+
   // Entrance: ease down from the top on first paint.
   const entrance = reduce ? { duration: 0 } : ({ type: "spring", stiffness: 320, damping: 34, delay: 0.2 } as const);
 
@@ -152,7 +210,7 @@ export function GlobalNav() {
       </header>
       {/* The controls, an island each, in line with the nav island. Outside the bar,
           whose blend would invert them. */}
-      <div data-top-bar className="pointer-events-none fixed inset-x-0 top-3 z-40">
+      <div data-top-bar className={`pointer-events-none fixed inset-x-0 top-3 ${noticeOpen ? "z-[41]" : "z-40"}`}>
         <motion.div
           key={motionKey(reduce)}
           className="container-page flex justify-end"
@@ -160,9 +218,16 @@ export function GlobalNav() {
           animate={{ y: 0 }}
           transition={entrance}
         >
-          <div className="pointer-events-auto flex items-stretch gap-2" onMouseEnter={navHoverEnter} onMouseLeave={() => navHoverLeave()}>
-            <div className={ISLAND}>
-              <LanguageToggle open={openControl === "language"} onOpenChange={setLanguageOpen} language={language} />
+          <div className="pointer-events-auto flex items-start gap-2" onMouseEnter={navHoverEnter} onMouseLeave={() => navHoverLeave()}>
+            <div ref={languageIsland} className={ISLAND}>
+              <LanguageToggle
+                open={openControl === "language"}
+                onOpenChange={openLanguages}
+                language={language}
+                notice={notice}
+                noticeOpen={noticeOpen}
+                onNoticeOpenChange={changeNotice}
+              />
             </div>
             <div className={ISLAND}>
               <ThemeToggle open={openControl === "theme"} onOpenChange={setThemeOpen} />

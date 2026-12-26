@@ -72,15 +72,21 @@ for (const [text, out] of bad) {
 assert.equal(checkTranslation(md("Pay **$400** now."), "지금 **$400**를 냅니다."), null);
 console.log(`  ok - ${bad.length} broken translations rejected`);
 
-// Every hand-written correction still matches an English text and is safe to use.
-const corrections: Record<string, Record<string, string>> = JSON.parse(
-  readFileSync(new URL("../translation-corrections.json", ROOT), "utf8"),
-);
-for (const [locale, texts] of Object.entries(corrections)) {
-  for (const [text, translation] of Object.entries(texts)) {
-    const segment = english.get(text);
-    assert.ok(segment, `${locale} correction matches no English text: ${text.slice(0, 80)}`);
-    assert.equal(checkTranslation(segment, translation), null, `${locale}: ${translation}`);
+// Every hand-written correction, and every text on the demo page, still matches an
+// English text and is safe to use.
+for (const [name, file] of [
+  ["corrections", "translation-corrections.json"],
+  ["demo texts", "translation-demo.json"],
+]) {
+  const locales: Record<string, Record<string, string>> = JSON.parse(
+    readFileSync(new URL(`../${file}`, ROOT), "utf8"),
+  );
+  for (const [locale, texts] of Object.entries(locales)) {
+    for (const [text, translation] of Object.entries(texts)) {
+      const segment = english.get(text);
+      assert.ok(segment, `${file} (${locale}) matches no English text: ${text.slice(0, 80)}`);
+      assert.equal(checkTranslation(segment, translation), null, `${locale}: ${translation}`);
+    }
+    console.log(`  ok - ${Object.keys(texts).length} ${locale} ${name}`);
   }
-  console.log(`  ok - ${Object.keys(texts).length} ${locale} corrections`);
 }
