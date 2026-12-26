@@ -3,10 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import posthog from "posthog-js";
 import { motion, useReducedMotion } from "framer-motion";
-import { useTranslations } from "next-intl";
-import { Settings as SettingsIcon, Linkedin } from "iconoir-react";
+import { Linkedin } from "iconoir-react";
 import { Link, usePathname } from "@/i18n/navigation";
-import { SettingsModal } from "./SettingsModal";
 import { GithubNavMenu } from "./GithubNavMenu";
 import { navHoverEnter, navHoverLeave } from "@/lib/navHover";
 
@@ -15,10 +13,6 @@ import { navHoverEnter, navHoverLeave } from "@/lib/navHover";
 // a plain effect on the server to avoid the SSR useLayoutEffect warning.
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
-
-// The settings wheel (language switcher) is hidden for now. Flip to true to
-// bring the gear — and its SettingsModal — back into the top bar's right group.
-const SHOW_SETTINGS: boolean = false;
 
 // Daechan's LinkedIn profile — the top-nav LinkedIn icon links straight here.
 const LINKEDIN_URL = "https://www.linkedin.com/in/daechankimdesign/";
@@ -39,11 +33,9 @@ const LINKEDIN_URL = "https://www.linkedin.com/in/daechankimdesign/";
  * directions.
  */
 export function GlobalNav() {
-  const t = useTranslations("Nav");
   const reduce = useReducedMotion();
   const pathname = usePathname();
   const isHome = pathname === "/";
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [shown, setShown] = useState(!isHome);
   // When true, the next visibility change snaps (no slide). Used for the initial
   // measure and route changes, so ONLY genuine scroll-driven reveals/hides animate.
@@ -138,8 +130,8 @@ export function GlobalNav() {
           Daechan Kim
         </Link>
 
-        {/* Right — social icons (LinkedIn + GitHub) and the hidden settings gear.
-            The theme toggle and Resume live in the UniversalNav pill. */}
+        {/* Right — social icons (LinkedIn + GitHub). Resume, the language
+            control, and the theme toggle live in the UniversalNav pill. */}
         <div className="flex shrink-0 items-center gap-4">
           <a
             href={LINKEDIN_URL}
@@ -154,20 +146,8 @@ export function GlobalNav() {
             <Linkedin width={20} height={20} />
           </a>
           <GithubNavMenu />
-          {SHOW_SETTINGS ? (
-            <button
-              type="button"
-              onClick={() => setSettingsOpen(true)}
-              aria-label={t("settings")}
-              className="text-[#8a8a8a] transition-colors hover:text-[#e1e1e1]"
-            >
-              <SettingsIcon width={20} height={20} />
-            </button>
-          ) : null}
         </div>
       </nav>
-
-      <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </motion.header>
   );
 }

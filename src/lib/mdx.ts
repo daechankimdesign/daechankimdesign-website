@@ -220,7 +220,7 @@ export type BoardItem = ContentItem & {
   status?: WorkStatus;
 };
 
-// case-study ↔ projects, play ↔ sandbox (mirrors SettingsModal's SEGMENT_TO_TYPE).
+// case-study ↔ projects, play ↔ sandbox (mirrors useLanguageSwitch's SEGMENT_TO_TYPE).
 const WORK_BASE_PATH: Record<WorkType, string> = {
   projects: "/project/case-study",
   sandbox: "/project/play",

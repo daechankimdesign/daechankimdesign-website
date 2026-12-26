@@ -12,7 +12,6 @@
     "about": "Acerca",
     "resume": "Currículum",
     "contact": "Contacto",
-    "settings": "Ajustes",
     "back": "Atrás",
     "stackedView": "Vista apilada",
     "tileView": "Vista de mosaico",
@@ -22,15 +21,14 @@
     "themeLight": "Tema claro",
     "themeDark": "Tema oscuro"
   },
-  "Settings": {
-    "title": "Ajustes",
-    "language": "Idioma",
+  "Language": {
+    "label": "Idioma",
     "translating": "Traduciendo…",
     "rateLimited": "Ya has solicitado una traducción de esta página.",
     "error": "La traducción falló. Inténtalo de nuevo."
   },
   "Content": {
-    "untranslated": "Esta página aún no se ha traducido a tu idioma. Abre Ajustes y elige tu idioma para traducirla.",
+    "untranslated": "Esta página aún no está traducida, por lo que su texto se muestra en inglés.",
     "updated": "Actualizado"
   },
   "Common": {
@@ -42,7 +40,13 @@
     "filterBy": "Filtros",
     "clear": "Limpiar",
     "empty": "Ningún trabajo coincide con estos filtros.",
-    "showing": "Mostrando %shown% de %total%"
+    "showing": "Mostrando %shown% de %total%",
+    "productDesign": "Diseño de producto",
+    "userExperience": "Experiencia de usuario",
+    "serviceDesign": "Diseño de servicios",
+    "aiExperience": "Experiencia con IA",
+    "designResearch": "Investigación de diseño",
+    "aiDevelopment": "Desarrollo con IA"
   },
   "Gate": {
     "title": "Proyecto protegido",

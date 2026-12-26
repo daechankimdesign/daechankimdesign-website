@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -11,8 +12,10 @@ import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, usePathname } from "@/i18n/navigation";
 import { RESUME_URL } from "@/lib/links";
+import { LanguageToggle } from "./LanguageToggle";
 import { ThemeToggle } from "./ThemeToggle";
 import { useResume } from "./ResumeModal";
+import { useLanguageSwitch, type LanguageSwitch } from "@/lib/useLanguageSwitch";
 import {
   getNavHovered,
   navHoverEnter,
@@ -74,6 +77,7 @@ const useIsoLayoutEffect =
 function NavItem({
   href,
   label,
+  name = label,
   active,
   asDot,
   highlighted,
@@ -84,6 +88,8 @@ function NavItem({
 }: {
   href: string;
   label: string;
+  // Accessible name, when the visible label is shortened.
+  name?: string;
   active: boolean;
   asDot: boolean;
   highlighted: boolean;
@@ -107,7 +113,7 @@ function NavItem({
       setLabelWidth(Math.ceil(measureRef.current.getBoundingClientRect().width));
   }, [label]);
 
-  const linkClass = `relative flex items-center justify-center rounded-full px-3 py-1.5 no-underline transition-colors ${
+  const linkClass = `relative flex items-center justify-center rounded-full px-2.5 py-1.5 no-underline md:px-3 transition-colors ${
     // The item UNDER the dark highlight reads white; every other item is muted on
     // the light pill container. Keyed to `highlighted` (not active/hover) so the
     // color tracks the sliding pill exactly.
@@ -184,7 +190,7 @@ function NavItem({
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={label}
+          aria-label={name}
           onClick={onClick}
           className={linkClass}
         >
@@ -194,7 +200,7 @@ function NavItem({
         <Link
           href={href}
           aria-current={active ? "page" : undefined}
-          aria-label={label}
+          aria-label={name}
           className={linkClass}
         >
           {content}
@@ -211,9 +217,15 @@ function NavItem({
  */
 function NavPill({
   collapsed = false,
+  phone = false,
+  language,
   scope = "top",
 }: {
   collapsed?: boolean;
+  // Phone widths: the Work label drops its "Work /" prefix, and while a control
+  // is open the inactive items become dots, so the open row fits the screen.
+  phone?: boolean;
+  language: LanguageSwitch;
   // Scopes the shared highlight's layoutId to THIS pill. The top and bottom
   // pills are both mounted during the AnimatePresence dock swap; a single shared
   // id would make framer animate the highlight from one pill's position across
@@ -225,6 +237,23 @@ function NavPill({
   const pathname = usePathname();
   const resume = useResume();
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+  // The one open control, so opening either closes the other.
+  const [openControl, setOpenControl] = useState<"language" | "theme" | null>(
+    null,
+  );
+  const setLanguageOpen = useCallback(
+    (open: boolean) =>
+      setOpenControl((cur) =>
+        open ? "language" : cur === "language" ? null : cur,
+      ),
+    [],
+  );
+  const setThemeOpen = useCallback(
+    (open: boolean) =>
+      setOpenControl((cur) => (open ? "theme" : cur === "theme" ? null : cur)),
+    [],
+  );
+  const dots = collapsed || (phone && openControl !== null);
 
   // pathname from next-intl is locale-stripped (e.g. "/project/foo").
   const isActive = (href: string) =>
@@ -238,15 +267,19 @@ function NavPill({
   // The Work pill shows WHERE you are: "Work" on the board, "Work /Project" on a
   // case-study detail page, "Work /Experiment" on a play detail page. Every other
   // item keeps its plain label.
+  // On a phone only the section shows ("Project"); `name` keeps the full text.
   const labelFor = (item: (typeof NAV)[number]) => {
     if (item.href === "/") {
-      if (pathname.startsWith("/project/case-study"))
-        return `${t("work")} /${t("caseStudy")}`;
-      if (pathname.startsWith("/project/play"))
-        return `${t("work")} /${t("play")}`;
-      return t("work");
+      const section = pathname.startsWith("/project/case-study")
+        ? t("caseStudy")
+        : pathname.startsWith("/project/play")
+          ? t("play")
+          : null;
+      if (!section) return { label: t("work") };
+      const name = `${t("work")} /${section}`;
+      return { label: phone ? section : name, name };
     }
-    return t(item.key);
+    return { label: t(item.key) };
   };
 
   const activeHref = NAV.find((item) => isActive(item.href))?.href ?? null;
@@ -258,18 +291,19 @@ function NavPill({
     <nav
       aria-label="Primary"
       onMouseLeave={() => setHoveredItem(null)}
-      className="isolate flex items-center gap-1 rounded-full border-[0.6px] border-hairline-faint bg-canvas p-1 drop-shadow-xl"
+      className="relative isolate flex items-center gap-1 rounded-full border-[0.6px] border-hairline-faint bg-canvas p-1 drop-shadow-xl"
     >
       {NAV.map((item) => {
         const active = isActive(item.href);
-        const asDot = collapsed && !active;
+        const asDot = dots && !active;
         const highlighted = item.href === highlightedHref;
-        const label = labelFor(item);
+        const { label, name } = labelFor(item);
         return (
           <NavItem
             key={item.href}
             href={item.href}
             label={label}
+            name={name}
             active={active}
             asDot={asDot}
             highlighted={highlighted}
@@ -287,7 +321,7 @@ function NavPill({
         href={RESUME_URL}
         label={t("resume")}
         active={false}
-        asDot={collapsed}
+        asDot={dots}
         highlighted={RESUME_URL === highlightedHref}
         scope={scope}
         external
@@ -298,11 +332,32 @@ function NavPill({
         }}
         onMouseEnter={() => setHoveredItem(RESUME_URL)}
       />
-      {/* Theme toggle — rightmost, after Resume. NOT a NavItem, so it's never a
-          dot; when the pill collapses to dots it HIDES entirely (width 0) and
-          returns when the pill expands. Owns its own hover-expand otherwise (see
-          ThemeToggle). */}
-      <ThemeToggle collapsed={collapsed} />
+      {/* Language, then theme — after Resume. NOT NavItems, so they are never
+          dots; when the pill collapses to dots they HIDE entirely (width 0) and
+          return when the pill expands. Only one is open at a time. */}
+      <LanguageToggle
+        collapsed={collapsed}
+        open={openControl === "language"}
+        onOpenChange={setLanguageOpen}
+        hover={!phone}
+        language={language}
+      />
+      <ThemeToggle
+        collapsed={collapsed}
+        open={openControl === "theme"}
+        onOpenChange={setThemeOpen}
+        hover={!phone}
+      />
+      {/* Translation progress or failure, on the pill's page side. Always
+          mounted, so screen readers announce the text when it arrives. */}
+      <p
+        role="status"
+        className={`text-note absolute left-1/2 w-max max-w-[calc(100vw-2.5rem)] -translate-x-1/2 rounded-full bg-canvas px-3 py-1 text-fg-muted empty:hidden ${
+          scope === "bottom" ? "bottom-full mb-2" : "top-full mt-2"
+        }`}
+      >
+        {language.message}
+      </p>
     </nav>
   );
 }
@@ -323,6 +378,7 @@ export function UniversalNav() {
   const [isMobile, setIsMobile] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const language = useLanguageSwitch();
   // Set by hovering the top bar (GlobalNav) or this risen pill; while true the
   // pill is forced to the top (see the `docked` computation below).
   const topBarHovered = useSyncExternalStore(
@@ -419,8 +475,22 @@ export function UniversalNav() {
               animate={{ y: lifted ? -TEXT_LIFT : 0 }}
               transition={spring}
               onMouseEnter={() => scheduleHover(true, HOVER_ENTER_DELAY)}
+              // Keyboard focus expands the dots too; otherwise the hidden
+              // controls would take focus invisibly.
+              onFocus={(e) => {
+                if (e.target.matches(":focus-visible")) scheduleHover(true, 0);
+              }}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget))
+                  scheduleHover(false, HOVER_LEAVE_DELAY);
+              }}
             >
-              <NavPill collapsed={showDots} scope="bottom" />
+              <NavPill
+                collapsed={showDots}
+                phone={isMobile}
+                language={language}
+                scope="bottom"
+              />
             </motion.div>
           </div>
         </motion.div>
@@ -439,7 +509,7 @@ export function UniversalNav() {
             firstMount.current ? { ...spring, delay: LOAD_DELAY } : spring
           }
         >
-          <NavPill scope="top" />
+          <NavPill language={language} scope="top" />
         </motion.div>
       )}
     </AnimatePresence>

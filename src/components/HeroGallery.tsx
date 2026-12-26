@@ -22,7 +22,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
  * Lightbox gallery for the hero image stack. Portals to <body> at z-[60] (above
- * the settings modal z-50 and both navs), over a frosted white backdrop. On open
+ * both navs), over a frosted white backdrop. On open
  * it plays a staged entrance — backdrop first, then the full-res image, then the
  * caption — and pages across all items (prev/next, arrow keys). Escape + backdrop
  * close, body scroll-lock, and focus is moved into the dialog (with a Tab trap)

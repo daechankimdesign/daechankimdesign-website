@@ -52,7 +52,7 @@
   - `/project/play/[slug]` — individual play item (e.g. `/project/play/sandboxurl01`)
   - Legacy `/sandbox`, `/sandbox/[slug]`, and flat `/project/[slug]` URLs 308-redirect into the above (see `next.config.ts`). On-disk content dirs stay `projects`/`sandbox`; only the URLs and labels changed.
 - **URL structure & i18n:** localized pathnames via a single `[locale]` route tree (`next-intl`, `localePrefix: 'as-needed'`). **English is the default locale and renders with NO prefix** (`/about`); other locales use an ISO 639-1 prefix — Korean `/ko`, Spanish `/es` (not `/kr`). All routes above live within this structure.
-- **Controlled language list:** selectable locales are defined in one config (`i18n/routing.ts`); the language selector is a dropdown bound to that list — users cannot request a locale outside it.
+- **Controlled language list:** selectable locales are defined in one config (`i18n/routing.ts`); the language control in the nav island (next to the theme toggle) is bound to that list — users cannot request a locale outside it.
 - **Slugs are never translated** — they stay English across all locales.
 - **State persistence:** the active locale persists across all routing and interactions. Entering via `/ko` keeps the `/ko` prefix on every nested/dynamic route (`/ko/project/case-study/projecturl01`) and on all internal navigation automatically.
 - **Missing translation:** render English content while keeping the localized URL intact; never 404. (The on-demand translation flow is defined in the master prompt.)

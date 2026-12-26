@@ -17,12 +17,9 @@ import type { BoardItem } from "@/lib/mdx";
 export async function WorkBoard({
   items,
   showHeading = true,
-  syncUrl = false,
 }: {
   items: BoardItem[];
   showHeading?: boolean;
-  /** Sync filter state to the URL. Only the standalone /project board sets this. */
-  syncUrl?: boolean;
 }) {
   const nav = await getTranslations("Nav");
   const w = await getTranslations("WorkTags");
@@ -54,7 +51,6 @@ export async function WorkBoard({
       heading={nav("work")}
       labels={labels}
       showHeading={showHeading}
-      syncUrl={syncUrl}
     />
   );
 }

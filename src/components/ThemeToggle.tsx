@@ -1,17 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { AppleImac2021, HalfMoon, SunLight } from "iconoir-react";
 import { useTranslations } from "next-intl";
 import posthog from "posthog-js";
 import { useResolvedTheme, useThemeMode } from "./ThemeProvider";
 import { setThemeMode, type ThemeMode } from "@/lib/theme";
-
-// Same debounce pair as UniversalNav's hover-expand, so the two controls share
-// one hover temperament.
-const HOVER_ENTER_DELAY = 60;
-const HOVER_LEAVE_DELAY = 220;
+import { useNavDisclosure } from "@/lib/useNavDisclosure";
 
 const spring = { type: "spring", stiffness: 420, damping: 36 } as const;
 
@@ -33,7 +28,7 @@ const OPTIONS: {
  * Theme toggle, living INSIDE the UniversalNav pill (rightmost, after Resume).
  * Collapsed it shows a SINGLE icon of the RESOLVED theme — sun in light, moon
  * in dark — even in device mode (the iMac icon never shows collapsed). Hovering
- * (or keyboard focus) springs the row open to all three options — iMac (device)
+ * (or keyboard focus, or a tap) springs the row open to all three options — iMac (device)
  * / Sun (light) / Moon (dark) — where the device option finally shows its iMac
  * icon; click selects AND collapses it straight back to the resolved icon.
  *
@@ -47,35 +42,25 @@ const OPTIONS: {
  * server and the hydration render; the real values swap in right after (see
  * ThemeProvider), a pre-hydration cosmetic on the icon only.
  */
-export function ThemeToggle({ collapsed = false }: { collapsed?: boolean }) {
+export function ThemeToggle({
+  collapsed = false,
+  open: expanded,
+  onOpenChange,
+  hover: opensOnHover,
+}: {
+  collapsed?: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  hover?: boolean;
+}) {
   const t = useTranslations("Nav");
   const mode = useThemeMode();
   const resolved = useResolvedTheme();
-  const [expanded, setExpanded] = useState(false);
-  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Hover and keyboard focus BOTH hold the row open, so each collapse path must
-  // check the other input before firing.
-  const pointerInside = useRef(false);
-  const focusInside = useRef(false);
-
-  useEffect(() => {
-    return () => {
-      if (hoverTimer.current) clearTimeout(hoverTimer.current);
-    };
-  }, []);
-
-  const clearHoverTimer = () => {
-    if (hoverTimer.current) clearTimeout(hoverTimer.current);
-    hoverTimer.current = null;
-  };
-
-  const scheduleExpand = (next: boolean, delay: number) => {
-    clearHoverTimer();
-    hoverTimer.current = setTimeout(() => {
-      if (!next && (pointerInside.current || focusInside.current)) return;
-      setExpanded(next);
-    }, delay);
-  };
+  const { groupProps, press } = useNavDisclosure(
+    expanded,
+    onOpenChange,
+    opensOnHover,
+  );
 
   // Collapsed, the DEVICE option's icon becomes the resolved theme's sun/moon (it
   // is the only option shown when device is active); expanded it shows the iMac.
@@ -83,6 +68,7 @@ export function ThemeToggle({ collapsed = false }: { collapsed?: boolean }) {
 
   return (
     <motion.div
+      {...groupProps}
       role="radiogroup"
       aria-label={t("theme")}
       className="flex items-center"
@@ -92,24 +78,6 @@ export function ThemeToggle({ collapsed = false }: { collapsed?: boolean }) {
       initial={false}
       animate={{ marginLeft: collapsed ? -4 : 0 }}
       transition={spring}
-      onMouseEnter={() => {
-        pointerInside.current = true;
-        scheduleExpand(true, HOVER_ENTER_DELAY);
-      }}
-      onMouseLeave={() => {
-        pointerInside.current = false;
-        scheduleExpand(false, HOVER_LEAVE_DELAY);
-      }}
-      onFocus={() => {
-        focusInside.current = true;
-        clearHoverTimer();
-        setExpanded(true);
-      }}
-      onBlur={(e) => {
-        if (e.currentTarget.contains(e.relatedTarget)) return;
-        focusInside.current = false;
-        if (!pointerInside.current) setExpanded(false);
-      }}
     >
       {OPTIONS.map(({ key, labelKey, Icon, hover }) => {
         const isActive = mode === key;
@@ -133,16 +101,14 @@ export function ThemeToggle({ collapsed = false }: { collapsed?: boolean }) {
               role="radio"
               aria-checked={isActive}
               aria-label={t(labelKey)}
-              onClick={() => {
-                setThemeMode(key);
-                posthog.capture("theme_changed", { mode: key });
-                // Selecting COMMITS AND COLLAPSES, even though the pointer/focus is
-                // still inside: cancel any pending hover-expand and close. It
-                // re-opens only on a fresh hover-in / focus. (The chosen option is
-                // now the single visible icon, so focus stays on a shown element.)
-                clearHoverTimer();
-                setExpanded(false);
-              }}
+              // Selecting COMMITS AND COLLAPSES, even though the pointer/focus is
+              // still inside; it re-opens only on a fresh hover-in, focus, or tap.
+              onClick={() =>
+                press(() => {
+                  setThemeMode(key);
+                  posthog.capture("theme_changed", { mode: key });
+                })
+              }
               whileHover={hover}
               transition={spring}
               className={`flex items-center rounded-full px-2 py-1.5 transition-colors ${
