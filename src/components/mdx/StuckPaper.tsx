@@ -9,8 +9,8 @@ const CALM = 700;
 const GALE = 4500;
 /** Seconds to rise, for the air to go, and to come down. */
 const RISE = 0.09;
-const AIR = 0.25;
-const FALL = 0.75;
+const AIR = 0.08;
+const FALL = 0.22;
 
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
 const STEPS = 12;
@@ -39,20 +39,21 @@ function outline(left: number, right: number) {
 
 /** Everything drawn from one number: 0 at rest, 1 blown up. `sway` is -1 to 1. */
 function pose(lift: number, sway: number) {
-  const s = sway * lift;
+  // Squared, so the flutter is gone well before the paper is down.
+  const s = 0.5 * sway * lift ** 2;
   return {
     "--lift": lift.toFixed(3),
-    "--shape": outline(1 + 4 * lift + 1.5 * s, 3.5 + 5.5 * lift - 1.5 * s),
+    "--shape": outline(1 + 3 * lift + 1.5 * s, 3.5 + 4 * lift - 1.5 * s),
     // Flat at rest, so the words stay sharp.
     "--tilt": lift
-      ? `perspective(1400px) rotateX(${(20 * lift + 2 * s).toFixed(2)}deg) rotateY(${(-2.5 * s).toFixed(2)}deg)`
+      ? `perspective(1400px) rotateX(${(14 * lift + 2 * s).toFixed(2)}deg) rotateY(${(-2.5 * s).toFixed(2)}deg)`
       : "none",
   } as CSSProperties;
 }
 
 /**
  * A sheet of paper stuck along its top edge. Its free end lifts slightly off the
- * page. Fast scrolling blows it up, and it comes down slowly. Reduced motion keeps
+ * page. Fast scrolling blows it up a little, and it settles within about a second. Reduced motion keeps
  * the slight lift and nothing moves. Drawn by `.pg-stuck` in paper/pages.css.
  */
 export function StuckPaper({ children }: { children: ReactNode }) {
@@ -80,7 +81,7 @@ export function StuckPaper({ children }: { children: ReactNode }) {
       const wind = clamp((speed - CALM) / (GALE - CALM));
       air = Math.max(wind, air * (1 - toward(AIR)));
       lift += (air - lift) * toward(air > lift ? RISE : FALL);
-      const resting = air < 0.004 && lift < 0.004 && speed < 1;
+      const resting = air < 0.01 && lift < 0.01 && speed < 1;
       if (resting) air = lift = speed = 0;
       draw();
       frame = resting ? 0 : requestAnimationFrame(step);
