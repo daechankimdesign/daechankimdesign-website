@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getWorkBoardItems } from "@/lib/mdx";
+import { pageMetadata } from "@/lib/seo";
 import { HeroHeadline, type HeroMedia } from "@/components/HeroHeadline";
 import { WorkBoard } from "@/components/WorkBoard";
 import { HeroDots } from "@/components/paper/HeroDots";
@@ -66,6 +68,20 @@ const heroMedia = (t: Awaited<ReturnType<typeof getTranslations<"Hero">>>): Hero
     caption: t("photos.portrait.caption"),
   },
 });
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta" });
+  return pageMetadata({
+    locale,
+    path: "/",
+    description: t("description"),
+  });
+}
 
 export default async function Home({
   params,

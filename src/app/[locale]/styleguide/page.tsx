@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { LinkButton } from "@/components/LinkButton";
+import { Link } from "@/i18n/navigation";
 
 export const metadata: Metadata = {
-  title: "Styleguide — Design System",
+  title: "Styleguide",
+  robots: { index: false },
 };
 
 /* --- Token data (class names are static strings so Tailwind detects them) --- */
@@ -87,9 +89,9 @@ export default function Styleguide() {
         </div>
         <p className="text-note text-fg-muted mt-6">
           Links are underline-only and inherit color, with no hover color change:{" "}
-          <a href="/styleguide" className="link">
+          <Link href="/styleguide" className="link">
             this is a link
-          </a>
+          </Link>
           .
         </p>
       </section>

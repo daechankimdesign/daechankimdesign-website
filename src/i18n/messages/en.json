@@ -141,5 +141,14 @@
     "today": "Today",
     "lastUpdated": "Last Updated {date}",
     "letterTag": "Love letter"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "body": "This address does not match a page on the site.",
+    "link": "View the work"
+  },
+  "Meta": {
+    "description": "Hi, I'm Daechan, an AI-ready designer and builder. I research, design, and ship end-to-end with the latest AI tools.",
+    "work": "Projects and experiments by Daechan Kim in product design, service design, and AI development."
   }
 }

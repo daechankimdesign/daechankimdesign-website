@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { nanumPen, notoSans } from "../fonts";
 import { routing } from "@/i18n/routing";
 import { lastUpdated } from "@/lib/last-updated";
+import { SITE_TITLE, SITE_URL, TITLE_TEMPLATE } from "@/lib/seo";
 import { STATIC_CSS, STATIC_FALLBACK_SCRIPT } from "@/lib/static-css";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { InlineScript } from "@/components/InlineScript";
@@ -22,22 +23,19 @@ import { FooterSwitch } from "@/components/FooterSwitch";
 import { MatFooter } from "@/components/paper/MatFooter";
 import "../globals.css";
 
-const SHARE_TITLE = "Daechan Kim, Product Designer";
-const SHARE_DESCRIPTION =
-  "Hi, I'm Daechan, an AI-ready designer and builder. I research, design, and ship end-to-end with the latest AI tools.";
+type LocaleParams = { params: Promise<{ locale: string }> };
 
-export const metadata: Metadata = {
-  title: SHARE_TITLE,
-  description: SHARE_DESCRIPTION,
-  // Social share (OpenGraph) carries the same first-person message, so link
-  // previews on Slack / iMessage / X / LinkedIn show it rather than falling back
-  // to the bare <title>.
-  openGraph: {
-    title: SHARE_TITLE,
-    description: SHARE_DESCRIPTION,
-    type: "website",
-  },
-};
+// Only what every page shares. The canonical address and the link preview are set
+// page by page (pageMetadata), or a 404 would claim to be the page it inherits from.
+export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta" });
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: SITE_TITLE, template: TITLE_TEMPLATE },
+    description: t("description"),
+  };
+}
 
 // Browser chrome (address bar / status bar) colour per scheme. Keys off the
 // DEVICE preference — the closest the metadata API gets to the toggle's choice,
@@ -56,10 +54,7 @@ export function generateStaticParams() {
 export default async function LocaleLayout({
   children,
   params,
-}: {
-  children: ReactNode;
-  params: Promise<{ locale: string }>;
-}) {
+}: LocaleParams & { children: ReactNode }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
 

@@ -16,7 +16,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useModalFocus } from "@/lib/useModalFocus";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Xmark, ArrowUpRight, Download } from "iconoir-react";
-import posthog from "posthog-js";
+import posthog from "@/lib/analytics";
 import { RESUME_URLS, resumeLangFor, type ResumeLang } from "@/lib/links";
 import "./resume-sheet.css";
 

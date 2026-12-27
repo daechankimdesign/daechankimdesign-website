@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { AppleImac2021, HalfMoon, SunLight } from "iconoir-react";
 import { useTranslations } from "next-intl";
-import posthog from "posthog-js";
+import posthog from "@/lib/analytics";
 import { useResolvedTheme, useThemeMode } from "./ThemeProvider";
 import { setThemeMode, type ThemeMode } from "@/lib/theme";
 import { useNavDisclosure } from "@/lib/useNavDisclosure";

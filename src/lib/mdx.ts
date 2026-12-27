@@ -243,7 +243,7 @@ export type BoardItem = ContentItem & {
 };
 
 // case-study ↔ projects, play ↔ sandbox (detail routes under /project).
-const WORK_BASE_PATH: Record<WorkType, string> = {
+export const WORK_BASE_PATH: Record<WorkType, string> = {
   projects: "/project/case-study",
   sandbox: "/project/play",
 };

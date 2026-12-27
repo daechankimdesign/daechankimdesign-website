@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Bookmark } from "iconoir-react";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { getCompiled, getSlugs, getWorkMeta } from "@/lib/mdx";
+import { workMetadata } from "@/lib/seo";
 import { routing } from "@/i18n/routing";
 import { Reveal, RevealItem } from "@/components/Reveal";
 import { PaperPage } from "@/components/paper/PaperPage";
@@ -16,6 +18,15 @@ import { Colophon } from "@/components/Colophon";
 export async function generateStaticParams() {
   const slugs = await getSlugs("projects");
   return slugs.map((slug) => ({ locale: routing.defaultLocale, slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}): Promise<Metadata> {
+  const { locale, slug } = await params;
+  return workMetadata("projects", slug, locale);
 }
 
 export default async function CaseStudyDetailPage({

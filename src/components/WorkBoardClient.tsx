@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, type Variants } from "framer-motion";
 import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
-import posthog from "posthog-js";
+import posthog from "@/lib/analytics";
 import { WorkTile } from "./WorkTile";
 import { FilterSheet } from "./FilterSheet";
 import { Reveal, RevealItem } from "./Reveal";
