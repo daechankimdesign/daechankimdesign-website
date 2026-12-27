@@ -60,17 +60,21 @@ export function HeroIdCard({
     const src = (window.devicePixelRatio || 1) > 1.5 ? photo.sq480 : photo.sq320;
     import("./lanyard")
       .then(({ createLanyard }) =>
-        createLanyard({
-          canvas,
-          wall,
-          reduce,
-          photo: src,
-          labels,
-          family,
-          onActivate: () => routerRef.current.push("/about"),
-        }),
+        // Already replaced (setting switched, or React ran the effect twice).
+        alive
+          ? createLanyard({
+              canvas,
+              wall,
+              reduce,
+              photo: src,
+              labels,
+              family,
+              onActivate: () => routerRef.current.push("/about"),
+            })
+          : null,
       )
       .then((created) => {
+        if (!created) return;
         if (!alive) {
           created.destroy();
           return;
@@ -94,7 +98,15 @@ export function HeroIdCard({
 
   return (
     <>
-      <canvas ref={canvasRef} className="hw-card-canvas" aria-hidden hidden={failed} />
+      {/* A new canvas when the motion setting switches: two renderers sharing one
+          canvas corrupt each other's drawing. */}
+      <canvas
+        key={reduce ? "still" : "moving"}
+        ref={canvasRef}
+        className="hw-card-canvas"
+        aria-hidden
+        hidden={failed}
+      />
       {failed && wall
         ? createPortal(
             <div className="hw-card-fallback" aria-hidden>
