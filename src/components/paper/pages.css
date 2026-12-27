@@ -16,7 +16,7 @@
      pg-print   print, 3px border     pictures and videos
      pg-loose   sheet of plain paper  cut-outs laid side by side
      pg-said    yellow paper          someone else's words
-     pg-note    sticky note           a quote and its speaker (mdx/StickyNote.tsx)
+     pg-note    sticky note           a quote, its speaker beside it (mdx/StickyNote.tsx)
      pg-phone   phone                 what can be used
      pg-ui      the plain page        screens, and what is cut from them
    Drawn diagrams go straight on the dot grid. In the reading column everything
@@ -106,19 +106,17 @@
 .pg-said p { margin-block: 0; } .pg-said p + p { margin-top: 16px; }
 
 /* A sticky note keeps the shape of a real one: a 3 inch square, or 5 by 3 where the
-   column has room for the speaker on the right. The type is sized from the note, so
-   the words fill it the same way at any width. Longer text makes it taller. */
+   column has room for the speaker beside it, on the page. The type is sized from the
+   note, so the words fill it the same way at any width. Longer text makes it taller. */
 .pg-note { container-type: inline-size; }
-.pg-sheet .pg-note blockquote:not(figure *) { display: grid; width: min(100% + var(--hang) * 2, 400px); aspect-ratio: 1; }
-.pg-note :is(.edge-fade, .pg-note-in) { display: grid; }
-.pg-note-in { grid-template-rows: 1fr auto; gap: 16px; }
-.pg-note .pg-note-quote p { max-width: none; font-size: clamp(14px, 5cqi, 19px); line-height: 1.5; text-wrap: pretty; }
-.pg-note-by { font-size: 14px; line-height: 1.5; text-wrap: balance; } .pg-note-by strong { display: block; }
-@container (min-width: 520px) {
-  .pg-sheet .pg-note blockquote:not(figure *) { width: calc(100% + var(--hang) * 2); aspect-ratio: 5 / 3; }
-  .pg-note-in { grid-template: 1fr / 1fr 25%; gap: calc(var(--cell) * 1.5); }
-  .pg-note .pg-note-quote p { font-size: clamp(16px, 3.45cqi, 22px); }
-  .pg-note-by { align-self: end; }
+.pg-note-in { --note: min(100cqi + var(--hang) * 2, 400px); --size: 0.047; display: grid; gap: 16px; }
+.pg-sheet .pg-note blockquote:not(figure *) { width: var(--note); max-width: none; aspect-ratio: 1; }
+.pg-note blockquote p { max-width: none; font-size: max(14px, var(--note) * var(--size)); line-height: 1.5; text-wrap: pretty; }
+.pg-note-by { font-size: 14px; line-height: 1.5; text-wrap: balance; }
+.pg-note-by strong { display: block; color: var(--color-fg); }
+@container (min-width: 560px) {
+  .pg-note-in { --by: calc(var(--cell) * 5.5); --note: calc(100cqi + var(--hang) - var(--cell) - var(--by)); --size: 0.036; grid-template-columns: 1fr var(--by); gap: var(--cell); align-items: end; }
+  .pg-sheet .pg-note blockquote:not(figure *) { aspect-ratio: 5 / 3; }
 }
 
 /* ── The bio: a 5 by 3 index card; upright, 4 by 6, on a phone ───────────── */
