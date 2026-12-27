@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -28,10 +29,58 @@ const SECURITY_HEADERS = [
   { key: "Strict-Transport-Security", value: "max-age=31536000" },
 ];
 
+const cacheControl = (value: string) => [{ key: "Cache-Control", value }];
+
+// Every page: the same paths as the matcher in src/proxy.ts.
+const PAGES = "/((?!api|_next|ingest|.*\\..*).*)";
+
+// How long the CDN keeps a page. The browser always asks again. For one address,
+// the last rule that matches wins.
+const PAGE_CACHE = [
+  // English changes only with a release.
+  {
+    source: PAGES,
+    headers: cacheControl("public, max-age=0, s-maxage=86400"),
+  },
+  // Korean and Spanish pages also change when a visitor translates one.
+  {
+    source: "/:locale(ko|es)/:path*",
+    headers: cacheControl("public, max-age=0, s-maxage=60"),
+  },
+  // What the site's own links and refreshes ask for. A refresh after a translation
+  // must not get the older copy, and Next can answer these with a redirect that
+  // must never reach someone opening the page itself.
+  {
+    source: PAGES,
+    has: [{ type: "header" as const, key: "rsc" }],
+    headers: cacheControl("private, no-store"),
+  },
+];
+
+// The rules above would also keep the 404 of an address that does not exist. So
+// everything but the site's real pages is taken out again. A new page that is not
+// listed here still works: the CDN just does not keep it.
+function unknownPageRule() {
+  const slugs = ["projects", "sandbox"]
+    .flatMap((dir) => readdirSync(`src/content/en/${dir}`))
+    .filter((file) => file.endsWith(".mdx"))
+    .map((file) => file.replace(/\.mdx$/, ""))
+    .join("|");
+  const pages = `about|project|project/(?:case-study|play)/(?:${slugs})`;
+  return {
+    source: `/((?!(?:(?:ko|es)(?:/|$))?(?:${pages})?/?$|api|_next|ingest|.*\\..*).*)`,
+    headers: cacheControl("private, no-store"),
+  };
+}
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      ...PAGE_CACHE,
+      unknownPageRule(),
+    ];
   },
   // This project lives under ~/Desktop, which is synced to iCloud. iCloud's file
   // provider races with Turbopack's rapid cache writes and corrupts them

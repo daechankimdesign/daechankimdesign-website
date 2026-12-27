@@ -9,6 +9,10 @@ export const routing = defineRouting({
   locales: ["en", "ko", "es"],
   defaultLocale: "en",
   localePrefix: "as-needed",
+  // A cookie or a redirect that depends on the visitor would keep pages out of the
+  // CDN. The browser does both instead: see detect.ts and useLanguageSwitch.ts.
+  localeCookie: false,
+  localeDetection: false,
 });
 
 export type Locale = (typeof routing.locales)[number];
