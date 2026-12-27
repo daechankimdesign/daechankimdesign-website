@@ -13,7 +13,8 @@ import posthog from "@/lib/analytics";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useIsPresent } from "framer-motion";
+import { useModalFocus } from "@/lib/useModalFocus";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Xmark, ArrowRight, ArrowUpRight } from "iconoir-react";
 import { EASE_OUT } from "@/lib/motion";
@@ -248,6 +249,9 @@ function LoveLetterModal({ onClose }: { onClose: () => void }) {
   // listener once it exists.
   const [scrollerEl, setScrollerEl] = useState<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  // Before the effect that focuses the panel. Released as the sheet starts to leave.
+  useModalFocus(dialogRef, useIsPresent());
   const [full, setFull] = useState(false);
   // True only after the expand animation has SETTLED at full — gates the
   // highlighter (see LetterFullContext) so it draws once, after the letter is
@@ -279,8 +283,12 @@ function LoveLetterModal({ onClose }: { onClose: () => void }) {
   // Full always opens at the very top of the letter. The peek uses overflow-clip
   // (not a scroll container) so it can't be focus-scrolled, but reset on the
   // rising edge too as belt-and-suspenders against any browser momentum re-latch.
+  // Opened by Tab, it shows the link that has focus instead.
   useEffect(() => {
-    if (full && scrollerEl) scrollerEl.scrollTo({ top: 0 });
+    if (!full || !scrollerEl) return;
+    const focused = scrollerEl.querySelector(":focus-visible");
+    if (focused) focused.scrollIntoView({ block: "center" });
+    else scrollerEl.scrollTo({ top: 0 });
   }, [full, scrollerEl]);
 
   // Collapse back to the peek when the reader scrolls the full letter all the way
@@ -402,6 +410,7 @@ function LoveLetterModal({ onClose }: { onClose: () => void }) {
   return (
     <LetterFullContext.Provider value={expanded}>
     <motion.div
+      ref={dialogRef}
       className="fixed inset-0 z-50 flex items-end justify-center"
       role="dialog"
       aria-modal="true"
@@ -410,6 +419,7 @@ function LoveLetterModal({ onClose }: { onClose: () => void }) {
       {/* Transparent click-to-close area — no dim overlay. */}
       <button
         type="button"
+        tabIndex={-1}
         aria-label="Close"
         className="absolute inset-0 cursor-default bg-transparent"
         onClick={onClose}
@@ -458,6 +468,8 @@ function LoveLetterModal({ onClose }: { onClose: () => void }) {
         <div
           ref={setScrollerEl}
           onClick={full ? undefined : () => setFull(true)}
+          // Tab reaches links the peek hides, so it opens too.
+          onFocus={() => setFull(true)}
           className={`ll-scroll h-full overscroll-contain ${
             full ? "overflow-y-auto" : "cursor-pointer overflow-clip"
           }`}
@@ -585,6 +597,10 @@ function EnvelopeStage() {
           keeps it up (grace period) and clicking it opens — same as the trigger. */}
       <motion.button
         type="button"
+        // It rests off screen, and the button that raises it opens the letter too.
+        // Not taking focus keeps it there, to return to when the letter closes.
+        tabIndex={-1}
+        onMouseDown={(e) => e.preventDefault()}
         aria-label={t("open")}
         onClick={() => ll?.open()}
         onMouseEnter={() => ll?.showPreview()}

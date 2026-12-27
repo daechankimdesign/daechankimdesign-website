@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
-import { useReducedMotion } from "@/lib/useReducedMotion";
+import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
 import { Link } from "@/i18n/navigation";
 import { Bookmark, FlaskSolid } from "iconoir-react";
 import { ProgressiveImage } from "./ProgressiveImage";
@@ -128,9 +128,11 @@ export function WorkTile({
       >
         {video ? (
           <video
+            // Remounts when the setting is read: autoPlay only counts at mount.
+            key={motionKey(reduce)}
             src={video}
             poster={still}
-            autoPlay
+            autoPlay={!reduce}
             loop
             muted
             playsInline

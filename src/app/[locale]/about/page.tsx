@@ -71,7 +71,7 @@ export default async function AboutPage({
         </aside>
 
         {/* Middle: profile image (sticky on desktop), between tab and content */}
-        <aside className="pg-portrait lg:w-56 lg:shrink-0">
+        <div className="pg-portrait lg:w-56 lg:shrink-0">
           {portrait ? (
             <div className="pg-photo mr-auto w-40 lg:mx-0 lg:w-auto lg:max-w-none lg:sticky lg:top-24">
               {/* Fades in with the card beside it (under it, on a phone). */}
@@ -84,7 +84,7 @@ export default async function AboutPage({
               </RevealBlock>
             </div>
           ) : null}
-        </aside>
+        </div>
 
         {/* Right: page content */}
         <div className="pg-main min-w-0 flex-1 content-column">

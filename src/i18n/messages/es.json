@@ -1,6 +1,7 @@
 {
   "Nav": {
     "site": "Sitio",
+    "skip": "Saltar al contenido",
     "home": "Inicio",
     "work": "Trabajo",
     "moreWork": "Otros trabajos",

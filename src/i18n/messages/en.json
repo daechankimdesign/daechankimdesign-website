@@ -1,6 +1,7 @@
 {
   "Nav": {
     "site": "Site",
+    "skip": "Skip to content",
     "home": "Home",
     "work": "Work",
     "moreWork": "More work",

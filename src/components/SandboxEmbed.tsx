@@ -214,7 +214,8 @@ export function SandboxEmbed({
           href={src}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-note inline-flex items-center gap-1 text-fg-muted transition-colors hover:text-fg"
+          // A taller target. Padding below would make the wrapper scroll on a phone.
+          className="text-note -mt-2 inline-flex items-center gap-1 pt-2 text-fg-muted transition-colors hover:text-fg"
         >
           Open in new tab
           <ArrowUpRight />
