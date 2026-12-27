@@ -52,8 +52,8 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ### 2026-12-27: The endorsement is a sticky note (awaiting owner review)
 
-- The quote on About lies on a square sticky note. The speaker is on the page at the top
-  left with the note on the right, or above the note where the column is too narrow.
+- The quote on About lies on a square sticky note, with the speaker on the page to its
+  right, or below it where the column is too narrow.
 - The note is stuck along its top edge and its free end lifts slightly. Fast scrolling
   blows it up and it comes down slowly (`StuckPaper.tsx`). Reading speed does not move
   it, and with reduced motion it stays still.

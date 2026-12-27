@@ -11,9 +11,9 @@ function speaker(children: ReactNode): ReactNode {
 }
 
 /**
- * An MDX blockquote as a sticky note, with who said it on the page before it. The
- * last paragraph is the speaker. The speaker is at the top left with the square note
- * on the right, or above the note where the column is too narrow (paper/pages.css).
+ * An MDX blockquote as a sticky note, with who said it on the page beside it. The
+ * last paragraph is the speaker. The note is square, with the speaker on its right,
+ * or below it where the column is too narrow (paper/pages.css).
  */
 export function StickyNote({ children }: { children?: ReactNode }) {
   const parts = Children.toArray(children).filter(isValidElement<{ children?: ReactNode }>);
@@ -22,12 +22,12 @@ export function StickyNote({ children }: { children?: ReactNode }) {
     <div className="pg-note">
       <RevealBlock as="div" className="my-6">
         <div className="pg-note-in">
-          {by ? <p className="pg-note-by text-fg-muted">{speaker(by.props.children)}</p> : null}
           <div className="pg-said">
             <StuckPaper>
               <blockquote>{parts}</blockquote>
             </StuckPaper>
           </div>
+          {by ? <p className="pg-note-by text-fg-muted">{speaker(by.props.children)}</p> : null}
         </div>
       </RevealBlock>
     </div>
