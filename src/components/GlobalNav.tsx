@@ -65,9 +65,9 @@ export function GlobalNav() {
   // Reset it synchronously during render when the route type flips, so the first
   // committed frame on the new route is already correct: arriving on Home starts
   // hidden over the hero (no reveal-then-hide flicker), leaving Home starts shown.
-  const prevIsHome = useRef(isHome);
-  if (prevIsHome.current !== isHome) {
-    prevIsHome.current = isHome;
+  const [prevIsHome, setPrevIsHome] = useState(isHome);
+  if (prevIsHome !== isHome) {
+    setPrevIsHome(isHome);
     setInstant(true);
     setShown(!isHome);
   }
@@ -190,8 +190,9 @@ export function GlobalNav() {
           <motion.div
             key={motionKey(reduce)}
             className="shrink-0"
-            // Off screen it must not take keyboard focus.
-            inert={!shown}
+            // Off screen it must not take keyboard focus. Only once scripts run:
+            // without them it stays on screen, and has to work.
+            inert={mounted && !shown}
             initial={{ y: -64 }}
             animate={{ y: shown ? 0 : -64 }}
             transition={
@@ -202,7 +203,7 @@ export function GlobalNav() {
                   : { type: "spring", stiffness: 380, damping: 40, delay: shown ? 0.15 : 0 }
             }
           >
-            <Link href="/" className="text-logo block no-underline text-[#e1e1e1]">
+            <Link href="/" className="text-logo -my-0.5 block py-0.5 no-underline text-[#e1e1e1]">
               Daechan Kim
             </Link>
           </motion.div>

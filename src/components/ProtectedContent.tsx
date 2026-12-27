@@ -127,7 +127,8 @@ export function ProtectedContent({
 
   return (
     // The min height keeps the block inside the wrapper when the article is short.
-    <div className={active ? "relative min-h-[28rem]" : "relative"}>
+    // data-gated: the gate stays shut without scripts (see lib/static-css.ts).
+    <div data-gated className={active ? "relative min-h-[28rem]" : "relative"}>
       {/* The article. Non-interactive + unselectable while gated (a small
           deterrent against clicking links or selecting the blurred text out). */}
       <div className={active ? "pointer-events-none select-none" : undefined}>

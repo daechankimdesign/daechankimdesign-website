@@ -1,6 +1,7 @@
 {
   "Nav": {
     "site": "Sitio",
+    "skip": "Saltar al contenido",
     "home": "Inicio",
     "work": "Trabajo",
     "moreWork": "Otros trabajos",
@@ -140,5 +141,14 @@
     "today": "Hoy",
     "lastUpdated": "Última actualización: {date}",
     "letterTag": "Carta de amor"
+  },
+  "NotFound": {
+    "title": "Página no encontrada",
+    "body": "Esta dirección no corresponde a ninguna página del sitio.",
+    "link": "Ver los proyectos"
+  },
+  "Meta": {
+    "description": "Hola, soy Daechan. Investigo, diseño y lanzo productos de principio a fin con las últimas herramientas de IA.",
+    "work": "Proyectos y experimentos de Daechan Kim en diseño de producto, diseño de servicios y desarrollo con IA."
   }
 }

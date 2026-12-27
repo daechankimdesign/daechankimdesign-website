@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
-import { useReducedMotion } from "@/lib/useReducedMotion";
+import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
 import { Link } from "@/i18n/navigation";
 import { Bookmark, FlaskSolid } from "iconoir-react";
 import { ProgressiveImage } from "./ProgressiveImage";
 import { drawHighlight } from "@/lib/highlight";
 import type { BoardItem, Span } from "@/lib/mdx";
-import posthog from "posthog-js";
+import posthog from "@/lib/analytics";
 
 const isVideo = (src: string) => /\.mp4($|\?)/i.test(src);
 
@@ -128,9 +128,11 @@ export function WorkTile({
       >
         {video ? (
           <video
+            // Remounts when the setting is read: autoPlay only counts at mount.
+            key={motionKey(reduce)}
             src={video}
             poster={still}
-            autoPlay
+            autoPlay={!reduce}
             loop
             muted
             playsInline

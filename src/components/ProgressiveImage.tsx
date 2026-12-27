@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 type Props = {
   src: string;
@@ -55,10 +56,23 @@ export function ProgressiveImage({
   // Hide the facade poster if it fails to load (e.g. no poster exists for a gif).
   const [posterOk, setPosterOk] = useState(true);
   const imgRef = useRef<HTMLImageElement>(null);
+  const stillRef = useRef<HTMLCanvasElement>(null);
+  const reduce = useReducedMotion();
+
+  // Reduced motion: the first frame, drawn over the hidden animation.
+  const drawStill = () => {
+    const img = imgRef.current;
+    const still = stillRef.current;
+    if (!still || !img?.complete || !img.naturalWidth) return;
+    still.width = img.naturalWidth;
+    still.height = img.naturalHeight;
+    still.getContext("2d")?.drawImage(img, 0, 0);
+  };
 
   const markLoaded = () => {
     loadedSrcs.add(src);
     setLoaded(true);
+    if (reduce) drawStill();
   };
 
   useEffect(() => {
@@ -66,6 +80,11 @@ export function ProgressiveImage({
     if (imgRef.current?.complete) markLoaded();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // The setting is read after the first render, and can change at any time.
+  useEffect(() => {
+    if (reduce) drawStill();
+  }, [reduce]);
 
   // Animated formats (GIF, animated WebP) bypass the optimizer (which would
   // freeze them to one frame) and skip the duplicate blur layer (no point
@@ -75,9 +94,15 @@ export function ProgressiveImage({
     const hasFacade = !!poster && posterOk;
     return (
       <div
-        className={`relative overflow-hidden bg-surface-panel ${className ?? ""}`}
+        // Reduced motion hides the animation in CSS, so it never shows a second frame.
+        className={`relative overflow-hidden bg-surface-panel motion-reduce:[&>img:not([aria-hidden])]:opacity-0 ${className ?? ""}`}
         style={{ aspectRatio: `${width} / ${height}` }}
       >
+        <canvas
+          ref={stillRef}
+          aria-hidden
+          className="absolute inset-0 hidden h-full w-full object-cover motion-reduce:block"
+        />
         {/* Facade: a lightweight static first-frame poster shown immediately,
             bridging the gap while the heavy animation downloads. The animation
             crossfades in over it on load — the poster IS frame 1, so seamless. */}

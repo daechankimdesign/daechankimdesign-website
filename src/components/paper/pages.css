@@ -117,6 +117,8 @@
 .pg-bio h1 { line-height: calc(var(--cell) * 2); }
 .pg-bio p { line-height: var(--cell); margin: 0; max-width: none; } .pg-bio p + p { margin-top: var(--cell); }
 .pg-bio .pg-links { display: grid; grid-template-columns: calc(var(--cell) * 4) 1fr; margin: var(--cell) 0 0; }
+/* A taller target to tap; padding on inline text moves nothing. */
+.pg-bio .pg-links a { padding-block: 3px; }
 .pg-bio :is(dt, dd) { line-height: var(--cell); margin: 0; } .pg-bio dt { color: var(--color-fg-muted); }
 @media (min-width: 1024px) and (max-width: 1179.98px) { .pg-sheet .pg-portrait { width: calc(var(--cell) * 5); } }
 @media (max-width: 639.98px) {
