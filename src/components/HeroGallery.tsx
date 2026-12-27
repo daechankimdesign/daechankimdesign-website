@@ -54,11 +54,21 @@ export function HeroGallery({
 
   useEffect(() => {
     if (!open) return;
-    const dialog = dialogRef.current;
-    // Move focus into the dialog; restore it to the trigger on close.
+    // Move focus into the dialog; restore it to the trigger on close. Apart from the
+    // key handler below, which changes with every image, so focus stays on Next.
     const prevFocus = document.activeElement as HTMLElement | null;
-    dialog?.focus();
+    dialogRef.current?.focus();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      prevFocus?.focus?.();
+    };
+  }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const dialog = dialogRef.current;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
@@ -91,13 +101,7 @@ export function HeroGallery({
       }
     };
     document.addEventListener("keydown", onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
-      prevFocus?.focus?.();
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [open, go, onClose]);
 
   if (!open || typeof document === "undefined") return null;
