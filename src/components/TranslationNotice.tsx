@@ -4,8 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { TranslationReveal } from "@/components/TranslationReveal";
 import { translatePage } from "@/app/actions/translate";
-import { getAppCheckToken, isTranslationConfigured } from "@/lib/firebase/client";
-import { ensureAnonymousIdToken } from "@/lib/firebase/auth";
 import type { ContentType, TranslationState } from "@/lib/mdx";
 import {
   usePublishTranslationNotice,
@@ -16,6 +14,8 @@ import type { TranslationProgress } from "@/lib/translationProgress";
 const POLL_MS = 8000;
 const MAX_POLLS = 30;
 const PROGRESS_POLL_MS = 1500;
+// Translation can only be triggered when App Check is configured.
+const configured = Boolean(process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY);
 
 /**
  * Tells a ko/es reader that some or all of a page is still in English, and lets
@@ -76,6 +76,11 @@ export function TranslationNotice({
     setProgress(null);
     setStatus("busy");
     try {
+      // Firebase is large and only this button needs it, so it loads on click.
+      const [{ getAppCheckToken }, { ensureAnonymousIdToken }] = await Promise.all([
+        import("@/lib/firebase/client"),
+        import("@/lib/firebase/auth"),
+      ]);
       // Repeats while another visitor's request is running, and until the
       // refreshed page arrives with the translation: a second server can
       // hold the English version for up to a minute.
@@ -107,7 +112,7 @@ export function TranslationNotice({
           state,
           status,
           progress,
-          onTranslate: isTranslationConfigured() ? translate : undefined,
+          onTranslate: configured ? translate : undefined,
         },
   );
   return <TranslationReveal translated={complete} />;

@@ -11,6 +11,7 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
+import { recordPageview } from "@/lib/analytics";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
 // Bridges the transition-aware Link / useRouter (src/i18n/navigation.tsx) to the
@@ -86,6 +87,7 @@ export function PageFadeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (prevPath.current !== pathname) {
       prevPath.current = pathname;
+      recordPageview();
       if (safetyTimer.current) clearTimeout(safetyTimer.current);
       if (coveredRef.current) setCover(false);
     }
