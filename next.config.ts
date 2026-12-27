@@ -69,6 +69,9 @@ const nextConfig: NextConfig = {
   },
   // This is required to support PostHog trailing slash API requests
   skipTrailingSlashRedirect: true,
+  // Otherwise the dev server adds a block to AGENTS.md telling coding agents to act
+  // on its upgrade reminders. Upgrades here are done on purpose, not from a prompt.
+  experimental: { agentUpgrade: false },
   // Old /sandbox and flat /project/[slug] URLs → the merged /project structure.
   // Config redirects run BEFORE the next-intl proxy on the RAW path (Next 16
   // order: headers → redirects → proxy), so each rule needs a bare (en, no
