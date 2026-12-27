@@ -16,7 +16,7 @@
      pg-print   print, 3px border     pictures and videos
      pg-loose   sheet of plain paper  cut-outs laid side by side
      pg-said    yellow paper          someone else's words
-     pg-note    sticky note           a quote, its speaker beside it (mdx/StickyNote.tsx)
+     pg-note    sticky note           a quote, its speaker before it (mdx/StickyNote.tsx)
      pg-phone   phone                 what can be used
      pg-ui      the plain page        screens, and what is cut from them
    Drawn diagrams go straight on the dot grid. In the reading column everything
@@ -105,8 +105,8 @@
 .pg-said blockquote { color: var(--sheet-ink); }
 .pg-said p { margin-block: 0; } .pg-said p + p { margin-top: 16px; }
 
-/* A sticky note is always square, like a real one. The speaker is on the page beside
-   it, or below it where the column is too narrow. The type is sized from the note, so
+/* A sticky note is always square, like a real one. The speaker is on the page at
+   its left, level with the first line, or above it where the column is too narrow. The type is sized from the note, so
    the words fill it the same way at any width. Longer text makes it taller. */
 .pg-note { container-type: inline-size; }
 .pg-note-in { --note: min(100cqi + var(--hang) * 2, 400px); display: grid; gap: 16px; }
@@ -129,10 +129,11 @@
 .pg-stuck-shadow, .pg-stuck-shadow::before, .pg-stuck-shadow::after { position: absolute; inset: 0; }
 .pg-stuck-shadow { --dark: 1; } :root[data-theme="dark"] .pg-stuck-shadow { --dark: 1.8; }
 .pg-stuck-shadow::before, .pg-stuck-shadow::after { content: ""; top: 4px; background: rgb(var(--sh)); transform-origin: 50% 0; }
-.pg-stuck-shadow::before { filter: blur(3px); opacity: calc(0.34 * var(--dark) * (1 - var(--lift))); transform: skewX(0.4deg) scaleY(1.008); }
-.pg-stuck-shadow::after { filter: blur(12px); opacity: calc(var(--dark) * (0.1 + 0.16 * var(--lift))); transform: skewX(calc(0.6deg + 2.4deg * var(--lift))) scale(calc(0.98 + 0.03 * var(--lift)), calc(1.01 + 0.07 * var(--lift))); }
+.pg-stuck-shadow::before { filter: blur(3px); opacity: calc(0.2 * var(--dark) * (1 - var(--lift))); transform: skewX(0.4deg) scaleY(1.008); }
+.pg-stuck-shadow::after { filter: blur(12px); opacity: calc(var(--dark) * (0.05 + 0.09 * var(--lift))); transform: skewX(calc(0.6deg + 2.4deg * var(--lift))) scale(calc(0.98 + 0.03 * var(--lift)), calc(1.01 + 0.07 * var(--lift))); }
 @container (min-width: 520px) {
-  .pg-note-in { grid-template-columns: calc(var(--note) - var(--hang)) 1fr; gap: var(--cell); align-items: end; }
+  .pg-stuck { margin-inline: 0; }
+  .pg-note-in { grid-template-columns: 1fr calc(var(--note) - var(--hang)); gap: var(--cell); align-items: first baseline; }
 }
 
 /* ── The bio: a 5 by 3 index card; upright, 4 by 6, on a phone ───────────── */
