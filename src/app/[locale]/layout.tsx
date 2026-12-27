@@ -19,6 +19,7 @@ import { PageFadeProvider } from "@/components/PageFade";
 import { LoveLetterProvider } from "@/components/LoveLetter";
 import { ResumeProvider } from "@/components/ResumeModal";
 import { Footer } from "@/components/Footer";
+import { FocusInView } from "@/components/FocusInView";
 import { FooterReveal } from "@/components/FooterReveal";
 import { FooterSwitch } from "@/components/FooterSwitch";
 import { MatFooter } from "@/components/paper/MatFooter";
@@ -121,6 +122,7 @@ export default async function LocaleLayout({
               <Footer />
               <FooterReveal />
             </FooterSwitch>
+            <FocusInView />
             </ResumeProvider>
             </LoveLetterProvider>
           </PageFadeProvider>

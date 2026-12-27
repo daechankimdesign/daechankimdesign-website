@@ -77,7 +77,9 @@
     "subtitle": "Enter the password to view this project.",
     "placeholder": "Password",
     "unlock": "Unlock",
-    "error": "That password is not correct."
+    "wrong": "That password is not correct.",
+    "limited": "Too many attempts. Please try again in an hour.",
+    "unavailable": "This project cannot be opened right now. Please try again later."
   },
   "Letter": {
     "cta": "Love letter to design",
@@ -131,6 +133,10 @@
     "close": "Close",
     "previous": "Previous image",
     "next": "Next image"
+  },
+  "Zoom": {
+    "label": "Zoom image",
+    "hint": "When zoomed in, the arrow keys move around the image and Escape zooms out."
   },
   "Footer": {
     "line1": "Daechan Kim is a designer capable of",

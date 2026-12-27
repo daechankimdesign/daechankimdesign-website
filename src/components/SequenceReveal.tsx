@@ -69,12 +69,18 @@ export function SequenceReveal({
     };
     const play = () => {
       clearTimeout(t);
+      // Someone tabbing through sees the whole block, never a hidden control.
+      if (el.querySelector(":focus-visible")) {
+        setCount(total);
+        return;
+      }
       n = 0;
       setCount(0);
       t = setTimeout(build, step);
     };
     const reset = () => {
       clearTimeout(t);
+      if (el.querySelector(":focus-visible")) return;
       n = 0;
       setCount(0);
     };
@@ -146,7 +152,13 @@ export function SequenceReveal({
 
   return (
     <SeqContext.Provider value={{ count, reduce: !!reduce }}>
-      <div ref={ref} className={className}>
+      <div
+        ref={ref}
+        className={className}
+        onFocus={(e) => {
+          if (e.target.matches(":focus-visible")) setCount(total);
+        }}
+      >
         {children}
       </div>
     </SeqContext.Provider>

@@ -54,3 +54,10 @@ env:
   - variable: GEMINI_API_KEY
     secret: gemini-api-key
     availability: [RUNTIME]
+
+  # Opens the protected projects (src/lib/protected.ts). The secret must exist before
+  # a release, or the rollout fails:
+  #   firebase apphosting:secrets:set project-password --project daechankimdesign-2026
+  - variable: PROJECT_PASSWORD
+    secret: project-password
+    availability: [RUNTIME]
