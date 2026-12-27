@@ -261,4 +261,4 @@ curl -sI "$LIVE/api/media/about/portrait.png?w=480" | grep -iE "content-type|cac
 ```
 
 _First three verified 2026-07-04 against the live App Hosting deploy. The two
-`/api/media` lines are still to be run after its first deploy._
+`/api/media` lines were verified 2026-12-27, after its first deploy._

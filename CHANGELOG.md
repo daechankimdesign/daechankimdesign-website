@@ -50,6 +50,16 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
+### 2026-12-27: Smaller images, and video only when near (released)
+
+- Pull request #104. `/api/media` resizes Storage images to WebP, and browsers and the CDN
+  keep them for a week. Videos load when they come near the screen.
+- After the release all 78 content images loaded, 75 of them from the CDN on the second
+  request. Five pages at desktop and phone widths had no broken images or errors.
+- To replace a file under the same name, add or raise `&v=` in the content
+  (`docs/MEDIA-PIPELINE.md`).
+- Not tested: Safari, Firefox, and video on a real iPhone.
+
 ### 2026-12-27: Paper look written into the rules and styleguide (issue 36, awaiting owner review)
 
 - `portfolio-project-rules.md` and `/styleguide` now describe the paper and cutting mat: which
