@@ -1,5 +1,6 @@
 import { ProgressiveImage } from "../ProgressiveImage";
 import { ClickZoom } from "../ClickZoom";
+import { MediaImg } from "../MediaImage";
 
 type MDXImageProps = {
   src: string;
@@ -33,9 +34,10 @@ export function MDXImage({
   const h = Number(height);
   const image = crop ? (
     <div className="relative overflow-hidden" style={{ aspectRatio: `${w} / ${h * (crop[1] - crop[0])}` }}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- offset inside a crop box; the optimizer is off on deploy */}
-      <img
+      {/* Offset inside a crop box, and wide enough for the click zoom. */}
+      <MediaImg
         src={src}
+        mediaWidth={3840}
         alt={alt}
         width={w}
         height={h}

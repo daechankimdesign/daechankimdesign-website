@@ -1,9 +1,7 @@
 /**
  * Styles for a page whose scripts are off or failed to load: everything that waits
  * for a script to bring it in is shown at once. A protected article shows its public
- * opening, without the password block. The last line is for animated tiles under
- * reduced motion, whose still is drawn by a script: the poster shows, or the animation
- * if it has none.
+ * opening, without the password block.
  *
  * The `[style…]` selectors match the inline styles framer-motion writes on the
  * server, spelled exactly as it spells them, so a framer upgrade can break them
@@ -20,7 +18,6 @@ img:is([class*=" opacity-0"],[style^="opacity:0;transition"]){opacity:1!importan
 .reveal-content{margin-bottom:0!important}footer{position:relative!important}
 @media(max-width:639px){[style="opacity:0;transform:translateY(-56px)"]{top:auto;bottom:40px}}
 .pp-pile{position:relative!important;display:flex;flex-wrap:wrap;gap:24px;padding:40px 0}.pp-pile>*{position:static!important;width:120px!important}
-@media(prefers-reduced-motion:reduce){canvas+img{opacity:1!important}canvas~[aria-hidden]~img{opacity:0!important}}
 `;
 
 /**

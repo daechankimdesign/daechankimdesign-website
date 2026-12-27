@@ -58,6 +58,9 @@ export function ScrollZoomImage({
   // ticking with each wheel step. Only the scale lags; the image stays put.
   const s = useSpring(target, { stiffness: 90, damping: 22, mass: 0.6 });
 
+  // Sharp at its closest, not only once it has zoomed out.
+  const sizes = `(max-width: 768px) ${Math.round(100 * scale)}vw, ${Math.round(800 * scale)}px`;
+
   return (
     <figure className="my-8">
       <div
@@ -66,7 +69,7 @@ export function ScrollZoomImage({
         style={background ? { background } : undefined}
       >
         <motion.div key={motionKey(reduce)} style={reduce ? undefined : { scale: s, transformOrigin: focus }}>
-          <ProgressiveImage src={src} alt={alt} width={width} height={height} sizes="(max-width: 768px) 100vw, 800px" priority />
+          <ProgressiveImage src={src} alt={alt} width={width} height={height} sizes={sizes} priority />
         </motion.div>
       </div>
       {caption ? <figcaption className="text-note mt-2 text-fg-muted">{caption}</figcaption> : null}

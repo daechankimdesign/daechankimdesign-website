@@ -1,10 +1,10 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- layers are placed in board pixels inside a scaled world; next/image `fill` cannot, and the optimizer is off on deploy */
-
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useNear } from "@/lib/useNear";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import { MediaImg } from "../MediaImage";
 
 type Box = { x: number; y: number; w: number; h: number };
 type Layer = Box & {
@@ -58,6 +58,8 @@ export function ZoomSequence({
   const reduce = useReducedMotion();
   const fig = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  // The layers are the page's heaviest images: they load two screens ahead.
+  const near = useNear(fig, "200% 0px");
   // The intro holds on the first step's frame, so going on from it is a fade,
   // not a camera move. Every layer then comes in one step later.
   const hasIntro = Boolean(intro) && given.length > 0;
@@ -141,14 +143,16 @@ export function ZoomSequence({
             visibility: k ? "visible" : "hidden",
           }}
         >
-          {layers.map((l) => {
+          {near && layers.map((l) => {
             const from = l.from + offset;
             // The first layer after the intro waits for the intro image to leave.
             const wait = (l.delay ?? 0) + (hasIntro && from === 1 ? 0.45 : 0);
             return (
-              <img
+              <MediaImg
                 key={l.src}
                 src={l.src}
+                // The whole-board layer fills the stage; the others are smaller.
+                mediaWidth={l.w === board.width ? 1920 : 1280}
                 alt={l.alt}
                 decoding="async"
                 draggable={false}
@@ -171,10 +175,11 @@ export function ZoomSequence({
 
         {/* The intro: one image over the empty board, faded in and out in place.
             The bottom inset keeps it clear of the step pill. */}
-        {hasIntro && intro ? (
+        {near && hasIntro && intro ? (
           <div className="pointer-events-none absolute inset-x-[6%] top-[6%] bottom-[16%] flex items-center justify-center">
-            <img
+            <MediaImg
               src={intro.src}
+              mediaWidth={1280}
               alt={intro.alt}
               width={intro.width}
               height={intro.height}

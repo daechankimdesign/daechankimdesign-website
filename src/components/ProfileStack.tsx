@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import Image from "next/image";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { EASE_OUT } from "@/lib/motion";
+import { MediaImage } from "./MediaImage";
 import { ProgressiveImage } from "./ProgressiveImage";
 
 // Fly-in START tilt — each card enters clearly tilted, then settles to its
@@ -27,8 +27,8 @@ const RANGE_END = 0.9;
 // hide the gallery entirely and show only the base portrait. `reduce` on lg+
 // still renders the settled pile (staticPile), just without animation.
 // Module-scope store fns keep useSyncExternalStore's args stable, and this stays
-// lint-clean (no setState-in-effect). SSR reports desktop; the client corrects
-// on hydration.
+// lint-clean (no setState-in-effect). SSR reports compact, so a phone never
+// downloads the gallery; a desktop adds it (still hidden) on hydration.
 const COMPACT_Q = "(max-width: 1023px)";
 const subscribeCompact = (onChange: () => void) => {
   const mql = window.matchMedia(COMPACT_Q);
@@ -36,7 +36,7 @@ const subscribeCompact = (onChange: () => void) => {
   return () => mql.removeEventListener("change", onChange);
 };
 const getCompact = () => window.matchMedia(COMPACT_Q).matches;
-const getCompactServer = () => false;
+const getCompactServer = () => true;
 
 type Props = {
   portrait: string;
@@ -142,7 +142,8 @@ export function ProfileStack({
               staticPile ? { duration: 0 } : { duration: 0.6, ease: EASE_OUT }
             }
           >
-            <Image src={src} alt="" fill sizes={sizes} className="object-cover" />
+            {/* Wider than the 14rem box: a landscape photo is cropped to it. */}
+            <MediaImage src={src} alt="" fill sizes="20rem" className="object-cover" />
           </motion.div>
         );
       })}

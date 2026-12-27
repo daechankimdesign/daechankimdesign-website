@@ -9,6 +9,7 @@ import {
 } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import { MediaImg } from "../MediaImage";
 
 /**
  * A wide image (a service blueprint / journey map) shown at DOUBLE its
@@ -101,9 +102,10 @@ export function ScrollImage({
           className="overflow-x-auto overscroll-x-contain"
           style={{ width: "100%", aspectRatio: frameAspect, maxHeight: MAX_FRAME }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- pan image must overflow its box at natural width; next/image `fill` stretches to the box */}
-          <img
+          {/* Must overflow its box at natural width; next/image `fill` stretches to the box. */}
+          <MediaImg
             src={src}
+            mediaWidth={3840}
             alt={alt}
             width={width}
             height={height}
@@ -222,9 +224,10 @@ function ScrollPan({
           style={{ transformOrigin: origin }}
         >
           <motion.div className="h-full w-max" style={{ x }}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- pan image must overflow its box at natural width; next/image `fill` stretches to the box */}
-            <img
+            {/* Must overflow its box at natural width; next/image `fill` stretches to the box. */}
+            <MediaImg
               src={src}
+              mediaWidth={3840}
               alt={alt}
               width={width}
               height={height}

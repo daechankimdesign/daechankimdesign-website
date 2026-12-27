@@ -1,7 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
+import { mediaUrl } from "@/lib/media";
+import { useNear } from "@/lib/useNear";
+import { MediaImage } from "./MediaImage";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
 type Props = {
@@ -12,10 +14,6 @@ type Props = {
   className?: string;
   sizes?: string;
   priority?: boolean;
-  /** Static first-frame facade for an ANIMATED src (gif/webp): a lightweight
-      still shown immediately while the heavy animation downloads, then the
-      animation crossfades in over it. Ignored for non-animated srcs. */
-  poster?: string;
   /** "contain" fits the whole image in the box instead of cropping to fill. */
   fit?: "cover" | "contain";
   /** The box's colour behind a contained image (its own background). */
@@ -23,10 +21,10 @@ type Props = {
 };
 
 /**
- * Progressive image (rules §6): a 480px low-res copy loads first (blurred),
- * then the full-resolution asset crossfades in on load. Both layers use
- * next/image so each is optimized at its own width. Once a src has loaded this
- * session, later mounts start already-loaded and skip the blur-up + crossfade.
+ * Progressive image (rules §6): a 480px copy loads first, then the image at the
+ * size it is shown crossfades in on load. Both come from /api/media. Once a src
+ * has loaded this session, later mounts start already-loaded and skip the
+ * crossfade.
  *
  * IMAGE-FRAME RULE (project-wide): content images are SQUARE and BORDERLESS by
  * default. This component adds no `rounded-*` and no `border-*`, and callers must
@@ -47,90 +45,62 @@ export function ProgressiveImage({
   className,
   sizes = "100vw",
   priority,
-  poster,
   fit = "cover",
   background,
 }: Props) {
-  // Start already loaded if this src rendered earlier this session — no blur-up.
+  // Start already loaded if this src rendered earlier this session — no crossfade.
   const [loaded, setLoaded] = useState(() => loadedSrcs.has(src));
-  // Hide the facade poster if it fails to load (e.g. no poster exists for a gif).
-  const [posterOk, setPosterOk] = useState(true);
   const imgRef = useRef<HTMLImageElement>(null);
-  const stillRef = useRef<HTMLCanvasElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const near = useNear(boxRef);
   const reduce = useReducedMotion();
-
-  // Reduced motion: the first frame, drawn over the hidden animation.
-  const drawStill = () => {
-    const img = imgRef.current;
-    const still = stillRef.current;
-    if (!still || !img?.complete || !img.naturalWidth) return;
-    still.width = img.naturalWidth;
-    still.height = img.naturalHeight;
-    still.getContext("2d")?.drawImage(img, 0, 0);
-  };
 
   const markLoaded = () => {
     loadedSrcs.add(src);
     setLoaded(true);
-    if (reduce) drawStill();
   };
 
   useEffect(() => {
     // Catch browser-cached images that finished before the load listener attached.
-    if (imgRef.current?.complete) markLoaded();
+    if (imgRef.current?.complete && imgRef.current.naturalWidth) markLoaded();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // The setting is read after the first render, and can change at any time.
-  useEffect(() => {
-    if (reduce) drawStill();
-  }, [reduce]);
-
-  // Animated formats (GIF, animated WebP) bypass the optimizer (which would
-  // freeze them to one frame) and skip the duplicate blur layer (no point
-  // downloading a multi-frame asset twice). All project WebPs are animated.
+  // GIF and WebP files may be animated, and an animation is heavy: it can't be
+  // resized without freezing it. So its first frame shows as a small still, and
+  // the animation loads once the box is on screen, then crossfades in over it
+  // (the still IS frame 1, so seamless). A static WebP takes the same path.
+  // Under reduced motion the still is all there is, so it comes at full size.
   const isAnimated = /\.(gif|webp)($|\?)/i.test(src);
   if (isAnimated) {
-    const hasFacade = !!poster && posterOk;
+    const moving = near && !reduce;
     return (
       <div
-        // Reduced motion hides the animation in CSS, so it never shows a second frame.
-        className={`relative overflow-hidden bg-surface-panel motion-reduce:[&>img:not([aria-hidden])]:opacity-0 ${className ?? ""}`}
+        ref={boxRef}
+        className={`relative overflow-hidden bg-surface-panel ${className ?? ""}`}
         style={{ aspectRatio: `${width} / ${height}` }}
       >
-        <canvas
-          ref={stillRef}
-          aria-hidden
-          className="absolute inset-0 hidden h-full w-full object-cover motion-reduce:block"
+        {/* eslint-disable-next-line @next/next/no-img-element -- one small fixed size; next/image adds no value */}
+        <img
+          src={mediaUrl(src, reduce ? 1920 : 750, true)}
+          alt={moving ? "" : alt}
+          aria-hidden={moving}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
         />
-        {/* Facade: a lightweight static first-frame poster shown immediately,
-            bridging the gap while the heavy animation downloads. The animation
-            crossfades in over it on load — the poster IS frame 1, so seamless. */}
-        {hasFacade ? (
-          // eslint-disable-next-line @next/next/no-img-element -- static facade; next/image adds no value and its optimizer is off on deploy
-          <img
-            src={poster}
-            alt=""
-            aria-hidden
-            loading={priority ? "eager" : "lazy"}
-            decoding="async"
-            onError={() => setPosterOk(false)}
-            className="absolute inset-0 h-full w-full object-cover"
+        {moving ? (
+          <MediaImage
+            ref={imgRef}
+            src={src}
+            alt={alt}
+            fill
+            sizes={sizes}
+            onLoad={markLoaded}
+            className={`object-cover transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"}`}
           />
         ) : null}
-        <Image
-          ref={imgRef}
-          src={src}
-          alt={alt}
-          fill
-          sizes={sizes}
-          priority={priority}
-          unoptimized
-          onLoad={markLoaded}
-          className={`object-cover transition-opacity duration-500 ${
-            hasFacade ? (loaded ? "opacity-100" : "opacity-0") : "opacity-100"
-          }`}
-        />
       </div>
     );
   }
@@ -143,26 +113,24 @@ export function ProgressiveImage({
       className={`relative overflow-hidden ${loaded || background ? "" : "bg-surface-panel"} ${className ?? ""}`}
       style={{ aspectRatio: `${width} / ${height}`, ...(background ? { background } : {}) }}
     >
-      {/* Low-res placeholder — small + blurred, loads fast. It fades OUT as the
-          full image fades in (a true crossfade), and stays aligned with it (no
-          scale). Fading it out is what stops a transparent PNG from revealing a
-          ghost of this layer behind the loaded image. */}
-      <Image
-        src={src}
+      {/* Placeholder: a small copy, loads fast. It fades OUT as the full image
+          fades in (a true crossfade), and stays aligned with it (no scale).
+          Fading it out is what stops a transparent PNG from revealing a ghost of
+          this layer behind the loaded image. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- always the 480px copy; next/image would pick a larger one on a sharp screen */}
+      <img
+        src={mediaUrl(src, 480)}
         alt=""
         aria-hidden
-        fill
-        sizes="480px"
-        quality={45}
-        priority={priority}
-        className={`${fit === "contain" ? "object-contain" : "object-cover"} transition-opacity duration-700 ${
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : undefined}
+        decoding="async"
+        className={`absolute inset-0 h-full w-full ${fit === "contain" ? "object-contain" : "object-cover"} transition-opacity duration-700 ${
           loaded ? "opacity-0" : "opacity-100"
         }`}
-        // Minimal, tight blur (inline so it always applies).
-        style={{ filter: "blur(1px)" }}
       />
-      {/* Full-resolution — crossfades in */}
-      <Image
+      {/* Full size: crossfades in */}
+      <MediaImage
         ref={imgRef}
         src={src}
         alt={alt}
