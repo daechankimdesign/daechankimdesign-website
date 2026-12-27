@@ -57,16 +57,18 @@ const PAGE_CACHE = [
   },
 ];
 
-// A project address that does not exist gets its 404 from the page itself, where
-// the rules above would keep it for a day. Next already keeps other 404s out.
-function missingProjectRule() {
+// The rules above would also keep the 404 of an address that does not exist. So
+// everything but the site's real pages is taken out again. A new page that is not
+// listed here still works: the CDN just does not keep it.
+function unknownPageRule() {
   const slugs = ["projects", "sandbox"]
     .flatMap((dir) => readdirSync(`src/content/en/${dir}`))
     .filter((file) => file.endsWith(".mdx"))
     .map((file) => file.replace(/\.mdx$/, ""))
     .join("|");
+  const pages = `about|project|project/(?:case-study|play)/(?:${slugs})`;
   return {
-    source: `/((?:ko/|es/)?project/(?:case-study|play)/(?!(?:${slugs})/?$).*)`,
+    source: `/((?!(?:(?:ko|es)(?:/|$))?(?:${pages})?/?$|api|_next|ingest|.*\\..*).*)`,
     headers: cacheControl("private, no-store"),
   };
 }
@@ -77,7 +79,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
       ...PAGE_CACHE,
-      missingProjectRule(),
+      unknownPageRule(),
     ];
   },
   // This project lives under ~/Desktop, which is synced to iCloud. iCloud's file
