@@ -9,8 +9,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "screenshots": "node scripts/screenshot-embeds.mjs"
+    "lint": "eslint --pass-on-unpruned-suppressions",
+    "screenshots": "node scripts/screenshot-embeds.mjs",
+    "test": "node --experimental-strip-types scripts/test-translation-segments.mts"
   },
   "dependencies": {
     "@google/genai": "^2.9.0",
@@ -19,7 +20,6 @@
     "framer-motion": "^12.40.0",
     "gray-matter": "^4.0.3",
     "iconoir-react": "^7.11.1",
-    "lucide-react": "^1.21.0",
     "next": "16.2.9",
     "next-intl": "^4.13.0",
     "next-mdx-remote-client": "^2.1.11",

@@ -202,8 +202,8 @@ already correct; they just 404 until the upload runs.
 
 ```bash
 LIVE=https://daechankimdesign-website--daechankimdesign-2026.us-east4.hosted.app
-curl -s -o /dev/null -w "%{http_code}\n" "$LIVE/_next/image?url=%2Fnext.svg&w=64&q=75"  # 404 → optimizer off
-curl -s -o /dev/null -w "%{http_code}\n" "$LIVE/next.svg"                                # 404 → public/ not served
+curl -s -o /dev/null -w "%{http_code}\n" "$LIVE/_next/image?url=%2Fabout%2FDaechanKim_ExperienceDesigner_07102026.pdf&w=64&q=75"  # 404 → optimizer off
+curl -s -o /dev/null -w "%{http_code}\n" "$LIVE/about/DaechanKim_ExperienceDesigner_07102026.pdf"  # 404 → public/ not served (200 on 2026-12-27)
 curl -s "$LIVE/" | grep -c "/_next/image"                                               # 0   → raw srcs only
 ```
 

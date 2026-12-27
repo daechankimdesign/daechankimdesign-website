@@ -65,9 +65,9 @@ export function GlobalNav() {
   // Reset it synchronously during render when the route type flips, so the first
   // committed frame on the new route is already correct: arriving on Home starts
   // hidden over the hero (no reveal-then-hide flicker), leaving Home starts shown.
-  const prevIsHome = useRef(isHome);
-  if (prevIsHome.current !== isHome) {
-    prevIsHome.current = isHome;
+  const [prevIsHome, setPrevIsHome] = useState(isHome);
+  if (prevIsHome !== isHome) {
+    setPrevIsHome(isHome);
     setInstant(true);
     setShown(!isHome);
   }
