@@ -50,6 +50,18 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
+### 2026-12-27: The endorsement is a sticky note (released)
+
+- The quote on About lies on a square sticky note, with the speaker on the page to its
+  right, or below it where the column is too narrow.
+- The note is stuck along its top edge and its free end lifts slightly. Fast scrolling
+  blows it up a little and it settles within about a second (`StuckPaper.tsx`). Reading speed does not move
+  it, and with reduced motion it stays still.
+  The type is sized from the note, and longer text makes the note taller.
+- Every `>` quote in the content now looks like this (`StickyNote.tsx`): its last
+  paragraph is the speaker. About has the only one. The text is unchanged, so saved
+  translations still match.
+
 ### 2026-12-27: Keyboard focus stays in view (issue 96, released)
 
 - A footer control that takes focus from the keyboard slides the page off the footer
