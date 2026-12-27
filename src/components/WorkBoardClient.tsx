@@ -359,6 +359,7 @@ export function WorkBoardClient({
                     // board is below the hero, and an eager tile would compete
                     // with the hero's images for the first load.
                     priority={i === 0 && showHeading}
+                    halfOnPhone={item.type !== "projects"}
                   />
                 </RevealTile>
               </li>

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { MediaImg } from "./MediaImage";
 
 /**
  * A MacBook device frame. Adapted from a fixed-740px design to be fully fluid:
@@ -35,13 +36,12 @@ export function MacbookMockUp({
       <div className="relative z-[1] mx-auto h-[56.49cqw] w-[83.51cqw] overflow-hidden rounded-[2.7cqw] border-2 border-[rgb(200,202,203)] px-[1.22cqw] pt-[1.22cqw] pb-[3.11cqw] [background:rgb(13,13,13)]">
         {children ?? (
           <div className="relative h-[50.68cqw] w-full overflow-hidden rounded-t-[1.35cqw] border-2 border-[rgb(18,18,18)]">
-            {/* Plain <img>, matching SandboxEmbed's device-screen fill: a direct
-                remote URL that renders on App Hosting (the optimizer is off there,
-                and next/image's own aspect box would fight this cover-crop). */}
-            {/* eslint-disable-next-line @next/next/no-img-element -- device-screen fill; next/image adds no value and its optimizer is off on deploy */}
-            <img
+            {/* Not next/image, matching SandboxEmbed's device-screen fill: its own
+                aspect box would fight this cover-crop. */}
+            <MediaImg
               alt={alt}
               src={src}
+              mediaWidth={1280}
               width={1546}
               height={1384}
               loading="lazy"
