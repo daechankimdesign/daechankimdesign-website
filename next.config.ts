@@ -31,12 +31,15 @@ const SECURITY_HEADERS = [
 
 const cacheControl = (value: string) => [{ key: "Cache-Control", value }];
 
+// Every page: the same paths as the matcher in src/proxy.ts.
+const PAGES = "/((?!api|_next|ingest|.*\\..*).*)";
+
 // How long the CDN keeps a page. The browser always asks again. For one address,
 // the last rule that matches wins.
 const PAGE_CACHE = [
-  // Same paths as the matcher in src/proxy.ts. English changes only with a release.
+  // English changes only with a release.
   {
-    source: "/((?!api|_next|ingest|.*\\..*).*)",
+    source: PAGES,
     headers: cacheControl("public, max-age=0, s-maxage=86400"),
   },
   // Korean and Spanish pages also change when a visitor translates one.
@@ -44,9 +47,11 @@ const PAGE_CACHE = [
     source: "/:locale(ko|es)/:path*",
     headers: cacheControl("public, max-age=0, s-maxage=60"),
   },
-  // The refresh after a translation must not get the older copy.
+  // What the site's own links and refreshes ask for. A refresh after a translation
+  // must not get the older copy, and Next can answer these with a redirect that
+  // must never reach someone opening the page itself.
   {
-    source: "/:locale(ko|es)/:path*",
+    source: PAGES,
     has: [{ type: "header" as const, key: "rsc" }],
     headers: cacheControl("private, no-store"),
   },
