@@ -7,7 +7,7 @@ import { Bookmark, FlaskSolid } from "iconoir-react";
 import { ProgressiveImage } from "./ProgressiveImage";
 import { drawHighlight } from "@/lib/highlight";
 import type { BoardItem, Span } from "@/lib/mdx";
-import posthog from "posthog-js";
+import posthog from "@/lib/analytics";
 
 const isVideo = (src: string) => /\.mp4($|\?)/i.test(src);
 

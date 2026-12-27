@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import posthog from "posthog-js";
+import posthog from "@/lib/analytics";
 
 const USER = "daechankimdesign"; // the same on both
 const LINKEDIN_URL = `https://www.linkedin.com/in/${USER}/`;

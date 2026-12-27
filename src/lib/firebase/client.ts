@@ -21,11 +21,6 @@ export function getClientApp(): FirebaseApp {
   return getApps().length ? getApp() : initializeApp(clientConfig);
 }
 
-/** Translation can only be triggered when App Check is configured. */
-export function isTranslationConfigured(): boolean {
-  return Boolean(process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY);
-}
-
 let appCheck: AppCheck | null = null;
 
 function getAppCheckInstance(): AppCheck {
