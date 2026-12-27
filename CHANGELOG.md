@@ -50,6 +50,21 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
+### 2026-12-27: Keyboard focus stays in view (issue 96, awaiting owner review)
+
+- A footer control that takes focus from the keyboard slides the page off the footer
+  first (`FocusInView.tsx`, both footers). Page controls that land under the top bar or
+  the bottom nav are moved clear of them. Clicks never scroll.
+- `ClickZoom` images zoom from the keyboard: Enter or Space, arrow keys to move around,
+  Escape to close. A see-through button carries this and lets the pointer through, so
+  mouse and touch are unchanged.
+- The home gallery keeps focus on Next or Previous. The theme control is one Tab stop,
+  and the arrow keys move and select. The demo frame's size buttons are 34 x 44 px to
+  press and look the same.
+- Checked with real Tab and Shift+Tab presses in Chromium on five pages, at desktop and
+  phone sizes. Not in Safari or Firefox, or with a screen reader. The footer papers and
+  the lanyard still cannot be dragged from the keyboard.
+
 ### 2026-12-27: Paper look written into the rules and styleguide (issue 36, awaiting owner review)
 
 - `portfolio-project-rules.md` and `/styleguide` now describe the paper and cutting mat: which
