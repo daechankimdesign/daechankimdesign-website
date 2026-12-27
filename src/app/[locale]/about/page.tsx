@@ -30,6 +30,7 @@ export default async function AboutPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const t = await getTranslations("Nav");
 
   const result = await getCompiledPage("about", locale);
 
@@ -64,7 +65,7 @@ export default async function AboutPage({
       />
       <div className="pg-row flex flex-col gap-10 lg:flex-row lg:gap-12">
         {/* Far left: scroll-spy side tab (desktop only) */}
-        <aside className="hidden lg:block lg:order-first lg:w-48 lg:shrink-0">
+        <aside aria-label={t("sideMenu")} className="hidden lg:block lg:order-first lg:w-48 lg:shrink-0">
           <div className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-2">
             <SideDocumentTab maxLevel={2} />
           </div>

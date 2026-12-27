@@ -1,7 +1,7 @@
 "use client";
 
 import type { KeyboardEvent } from "react";
-import { motion } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import { AppleImac2021, HalfMoon, SunLight } from "iconoir-react";
 import { useTranslations } from "next-intl";
 import posthog from "@/lib/analytics";
@@ -86,44 +86,46 @@ export function ThemeToggle({
       aria-label={t("theme")}
       className="flex items-center"
     >
-      {OPTIONS.map(({ key, labelKey, Icon, hover }) => {
-        const isActive = mode === key;
-        // Only the active option (a single resolved icon), or all three while the
-        // toggle is open. Width (not scale) animates so the icons
-        // never distort — NavItem's pattern.
-        const shown = expanded || isActive;
-        const DisplayIcon =
-          key === "device" && !expanded ? ResolvedIcon : Icon;
-        return (
-          <motion.span
-            key={key}
-            className="flex items-center overflow-hidden"
-            initial={false}
-            animate={{ width: shown ? "auto" : 0, opacity: shown ? 1 : 0 }}
-            transition={spring}
-          >
-            <motion.button
-              type="button"
-              role="radio"
-              aria-checked={isActive}
-              tabIndex={isActive ? 0 : -1}
-              aria-label={t(labelKey)}
-              // Selecting COMMITS AND COLLAPSES, even though the pointer/focus is
-              // still inside; it re-opens only on a fresh hover-in, focus, or tap.
-              onClick={() =>
-                press(() => select(key))
-              }
-              whileHover={hover}
+      <MotionConfig reducedMotion="user">
+        {OPTIONS.map(({ key, labelKey, Icon, hover }) => {
+          const isActive = mode === key;
+          // Only the active option (a single resolved icon), or all three while the
+          // toggle is open. Width (not scale) animates so the icons
+          // never distort — NavItem's pattern.
+          const shown = expanded || isActive;
+          const DisplayIcon =
+            key === "device" && !expanded ? ResolvedIcon : Icon;
+          return (
+            <motion.span
+              key={key}
+              className="flex items-center overflow-hidden"
+              initial={false}
+              animate={{ width: shown ? "auto" : 0, opacity: shown ? 1 : 0 }}
               transition={spring}
-              className={`flex items-center rounded-full px-2 py-1.5 transition-colors ${
-                isActive ? "text-fg" : "text-fg-muted hover:text-fg"
-              }`}
             >
-              <DisplayIcon width={18} height={18} aria-hidden />
-            </motion.button>
-          </motion.span>
-        );
-      })}
+              <motion.button
+                type="button"
+                role="radio"
+                aria-checked={isActive}
+                tabIndex={isActive ? 0 : -1}
+                aria-label={t(labelKey)}
+                // Selecting COMMITS AND COLLAPSES, even though the pointer/focus is
+                // still inside; it re-opens only on a fresh hover-in, focus, or tap.
+                onClick={() =>
+                  press(() => select(key))
+                }
+                whileHover={hover}
+                transition={spring}
+                className={`flex items-center rounded-full px-2 py-1.5 transition-colors ${
+                  isActive ? "text-fg" : "text-fg-muted hover:text-fg"
+                }`}
+              >
+                <DisplayIcon width={18} height={18} aria-hidden />
+              </motion.button>
+            </motion.span>
+          );
+        })}
+      </MotionConfig>
     </div>
   );
 }

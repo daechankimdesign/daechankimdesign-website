@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
+import { ClipButton, useClip } from "../ClipButton";
 
 type Alert = {
   /** "warning" (red) or "advice" (green). */
@@ -30,7 +32,7 @@ type Stop = {
 
 // Colours from the Zeto screens.
 const FILL = { warn: "#ef4444", suggest: "#34c45c", pay: "#0ba5ec" } as const;
-const ALERT = { warning: "#dc2626", advice: "#16a34a" } as const;
+const ALERT = { warning: "#dc2626", advice: "#15803d" } as const;
 // ms on each stop while it plays by itself, the same at every stop, counted
 // from the stop change (its alerts rise in within the first second).
 const HOLD = 2200;
@@ -65,7 +67,7 @@ const coloured = (text: string, color: string): ReactNode[] =>
  * minimum. A visitor can click a stop label, or drag along the track and let
  * go to snap to the nearest stop; either pauses the playback for a while. The
  * screen keeps the app's light UI in both site themes. Reduced motion: no
- * playback and no tweening; clicks still work.
+ * playback until it is started, and no tweening; clicks still work.
  */
 export function PaymentSlider({
   balance,
@@ -80,7 +82,9 @@ export function PaymentSlider({
   /** The account row at the foot: bank and account name. */
   account?: { bank: string; name: string };
 }) {
+  const t = useTranslations("Story");
   const reduce = useReducedMotion();
+  const { playing: on, toggle } = useClip();
   const ref = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.4 });
@@ -105,21 +109,21 @@ export function PaymentSlider({
   const from = useRef(shown);
 
   useEffect(() => {
-    if (reduce) return;
+    if (reduce && !on) return;
     const t = setTimeout(() => {
       setLive(inView);
       if (!inView) setI(0);
     }, inView ? 450 : 0);
     return () => clearTimeout(t);
-  }, [inView, reduce]);
+  }, [inView, reduce, on]);
 
   useEffect(() => {
-    if (reduce || !live || stops.length < 2) return;
+    if (!on || !live || stops.length < 2) return;
     const hold = HOLD;
     const wait = Math.max(hold, pausedUntil - Date.now());
     const t = setTimeout(() => setI((n) => (n + 1) % stops.length), wait);
     return () => clearTimeout(t);
-  }, [i, live, reduce, stops, pausedUntil]);
+  }, [i, live, on, stops, pausedUntil]);
 
   useEffect(() => {
     const target = stops[i]?.amount ?? 0;
@@ -159,17 +163,17 @@ export function PaymentSlider({
   const place = (at: number) => `calc(0.85rem + (100% - 1.7rem) * ${at})`;
 
   return (
-    <div ref={ref} className="pg-plain my-10 flex justify-center px-4 py-8 sm:py-10">
+    <div ref={ref} className="pg-plain relative my-10 flex justify-center px-4 py-8 sm:py-10">
       <motion.div key={motionKey(reduce)} {...entrance} className="pg-screen">
         {/* Nav */}
         <div className="relative flex items-center justify-center px-5 pt-5 pb-3">
-          <p className="text-[14px] font-semibold">Make Payment</p>
+          <p lang="en" className="text-[14px] font-semibold">Make Payment</p>
         </div>
 
-        <div className="px-5" role="group" aria-label="Payment amount">
+        <div className="px-5" role="group" aria-label={t("paymentAmount")}>
           <p className="mt-2 text-[15px] font-semibold">{stop.title}</p>
           <p className="text-[34px] leading-tight font-extrabold tracking-tight tabular-nums">{fmt(shown)}</p>
-          <p className="text-[13px] text-[#6f6f6f]">
+          <p lang="en" className="text-[13px] text-[#6f6f6f]">
             out of {fmt(balance)} total balance{apr ? ` · ${apr}` : ""}
           </p>
 
@@ -214,13 +218,13 @@ export function PaymentSlider({
                 aria-pressed={n === i}
                 onClick={() => choose(n)}
                 className={`absolute text-[10px] whitespace-nowrap ${n === 0 ? "" : n === stops.length - 1 ? "-translate-x-full" : "-translate-x-1/2"} ${n === i ? "font-semibold" : ""} ${
-                  s.tone === "suggest" ? "text-[#16a34a]" : "text-[#6f6f6f]"
+                  s.tone === "suggest" ? "text-[#15803d]" : "text-[#6f6f6f]"
                 }`}
                 style={{ left: n === 0 ? 0 : n === stops.length - 1 ? "100%" : place(s.at) }}
               >
                 {s.tone === "suggest" ? (
                   <>
-                    <Zt0 color="#16a34a" /> {s.label}
+                    <Zt0 color={ALERT.advice} /> {s.label}
                   </>
                 ) : (
                   s.label
@@ -282,7 +286,7 @@ export function PaymentSlider({
                 <path d="M4 20h4L19 9l-4-4L4 16v4z" />
               </svg>
             </div>
-            <div className="mt-4 flex h-11 items-center justify-center gap-2 rounded-xl bg-[#6dd38a] text-[14px] font-semibold text-[#14532d]">
+            <div lang="en" className="mt-4 flex h-11 items-center justify-center gap-2 rounded-xl bg-[#6dd38a] text-[14px] font-semibold text-[#14532d]">
               <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
                 <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 9v1M15 9v1M12 9v4h-1M9 15.5c1.6 1.3 4.4 1.3 6 0" />
               </svg>
@@ -291,6 +295,7 @@ export function PaymentSlider({
           </div>
         ) : null}
       </motion.div>
+      {stops.length > 1 ? <ClipButton playing={on} onToggle={toggle} /> : null}
     </div>
   );
 }

@@ -82,7 +82,8 @@ export function TrustTiers({
               <span className="flex flex-col gap-0.5">
                 <span
                   className="text-note font-medium uppercase tracking-[0.08em]"
-                  style={{ color: accent }}
+                  // The accent on its own is a little too light to read here.
+                  style={{ color: `color-mix(in srgb, ${accent} 70%, var(--color-fg))` }}
                 >
                   Tier {item.level}
                 </span>

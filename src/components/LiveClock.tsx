@@ -98,7 +98,7 @@ export function LiveClock() {
       {now.hour}
       <BlinkingColon />
       {now.minute}
-      {now.tz ? <span className="text-fg-subtle"> {now.tz}</span> : null}
+      {now.tz ? <span> {now.tz}</span> : null}
       <span aria-hidden className="mx-2 text-fg-subtle">
         |
       </span>

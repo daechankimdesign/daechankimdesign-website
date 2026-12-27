@@ -21,7 +21,10 @@
     "theme": "Theme",
     "themeDevice": "Device theme",
     "themeLight": "Light theme",
-    "themeDark": "Dark theme"
+    "themeDark": "Dark theme",
+    "primary": "Primary",
+    "contents": "Table of contents",
+    "sideMenu": "Side menu"
   },
   "Language": {
     "label": "Language"
@@ -50,7 +53,15 @@
     "play": "Click to play",
     "pause": "Click to pause",
     "launchDemo": "Launch interactive demo",
-    "launchHint": "Click to run it live"
+    "launchHint": "Click to run it live",
+    "deviceSize": "Preview device size",
+    "desktop": "Desktop",
+    "tablet": "Tablet",
+    "mobile": "Mobile",
+    "newTab": "Open in new tab",
+    "demo": "Interactive demo",
+    "paymentAmount": "Payment amount",
+    "zetoWriting": "Zeto AI is writing"
   },
   "Content": {
     "updated": "Updated"
@@ -83,7 +94,8 @@
   },
   "Letter": {
     "cta": "Love letter to design",
-    "open": "Open the love letter to design"
+    "open": "Open the love letter to design",
+    "close": "Close letter"
   },
   "Resume": {
     "label": "Resume",
@@ -156,5 +168,10 @@
   "Meta": {
     "description": "Hi, I'm Daechan, an AI-ready designer and builder. I research, design, and ship end-to-end with the latest AI tools.",
     "work": "Projects and experiments by Daechan Kim in product design, service design, and AI development."
+  },
+  "Clip": {
+    "pause": "Pause clip",
+    "play": "Play clip",
+    "embed": "Embedded video"
   }
 }

@@ -14,6 +14,7 @@ img:is([class*=" opacity-0"],[style^="opacity:0;transition"]){opacity:1!importan
 [style="grid-template-rows:0fr"]{grid-template-rows:1fr!important}
 .dg :is(.dg-part,.dg-fade,.dg-draw,.dg-line,.dg-grow,.dg-flag-cloth){opacity:1!important;transform:none!important;clip-path:none!important;stroke-dashoffset:0!important}
 .hw-item,.hw-tape{opacity:1!important}
+[data-clip-button]{display:none!important}
 .hw-item:nth-of-type(1){--cx:22%;--cy:22%}.hw-item:nth-of-type(2){--cx:78%;--cy:20%}.hw-item:nth-of-type(3){--cx:23%;--cy:67%}.hw-item:nth-of-type(4){--cx:77%;--cy:69%}.hw-item:nth-of-type(5){--cx:50%;--cy:76%}
 .reveal-content{margin-bottom:0!important}footer{position:relative!important}
 @media(max-width:639px){[style="opacity:0;transform:translateY(-56px)"]{top:auto;bottom:40px}}

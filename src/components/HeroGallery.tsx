@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { motion } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { NavArrowLeft, NavArrowRight, Xmark } from "iconoir-react";
 
@@ -108,109 +108,111 @@ export function HeroGallery({
   const item = items[index];
 
   return createPortal(
-    <div
-      ref={dialogRef}
-      tabIndex={-1}
-      className="fixed inset-0 z-[60] flex items-center justify-center outline-none"
-      role="dialog"
-      aria-modal="true"
-      aria-label={t("label")}
-    >
-      {/* Backdrop — frosted white, introduced first. */}
-      <motion.button
-        type="button"
-        aria-label={t("closeGallery")}
-        className="absolute inset-0 bg-canvas/75 backdrop-blur-xl"
-        onClick={onClose}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.3, ease: EASE }}
-      />
-
-      {/* Controls */}
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label={t("close")}
-        className="absolute right-5 top-5 z-10 text-fg-muted transition-colors hover:text-fg"
+    <MotionConfig reducedMotion="user">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="fixed inset-0 z-[60] flex items-center justify-center outline-none"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("label")}
       >
-        <Xmark width={28} height={28} />
-      </button>
-      {items.length > 1 ? (
-        <>
-          <button
-            type="button"
-            onClick={() => go(-1)}
-            aria-label={t("previous")}
-            className="absolute left-4 top-1/2 z-10 -translate-y-1/2 text-fg-muted transition-colors hover:text-fg"
-          >
-            <NavArrowLeft width={40} height={40} />
-          </button>
-          <button
-            type="button"
-            onClick={() => go(1)}
-            aria-label={t("next")}
-            className="absolute right-4 top-1/2 z-10 -translate-y-1/2 text-fg-muted transition-colors hover:text-fg"
-          >
-            <NavArrowRight width={40} height={40} />
-          </button>
-        </>
-      ) : null}
+        {/* Backdrop — frosted white, introduced first. */}
+        <motion.button
+          type="button"
+          aria-label={t("closeGallery")}
+          className="absolute inset-0 bg-canvas/75 backdrop-blur-xl"
+          onClick={onClose}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.3, ease: EASE }}
+        />
 
-      <figure className="relative mx-14 flex w-full max-w-3xl flex-col items-center gap-5">
-        {/* Image — enters after the backdrop. */}
-        <motion.div
-          className="overflow-hidden bg-canvas shadow-md"
-          initial={{ opacity: 0, y: 18, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.45, ease: EASE, delay: 0.28 }}
+        {/* Controls */}
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t("close")}
+          className="absolute right-5 top-5 z-10 text-fg-muted transition-colors hover:text-fg"
         >
-          {item.full ? (
-            // Plain <img>: full-res, natural aspect, no optimizer dependency.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={item.full}
-              alt={item.caption}
-              className="block max-h-[78vh] w-auto max-w-full object-contain"
-            />
-          ) : (
-            <div className="flex aspect-[4/3] w-[min(90vw,768px)] items-center justify-center bg-surface-subtle text-fg-subtle">
-              Image {index + 1} — placeholder
+          <Xmark width={28} height={28} />
+        </button>
+        {items.length > 1 ? (
+          <>
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              aria-label={t("previous")}
+              className="absolute left-4 top-1/2 z-10 -translate-y-1/2 text-fg-muted transition-colors hover:text-fg"
+            >
+              <NavArrowLeft width={40} height={40} />
+            </button>
+            <button
+              type="button"
+              onClick={() => go(1)}
+              aria-label={t("next")}
+              className="absolute right-4 top-1/2 z-10 -translate-y-1/2 text-fg-muted transition-colors hover:text-fg"
+            >
+              <NavArrowRight width={40} height={40} />
+            </button>
+          </>
+        ) : null}
+
+        <figure className="relative mx-14 flex w-full max-w-3xl flex-col items-center gap-5">
+          {/* Image — enters after the backdrop. */}
+          <motion.div
+            className="overflow-hidden bg-canvas shadow-md"
+            initial={{ opacity: 0, y: 18, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.45, ease: EASE, delay: 0.28 }}
+          >
+            {item.full ? (
+              // Plain <img>: full-res, natural aspect, no optimizer dependency.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={item.full}
+                alt={item.caption}
+                className="block max-h-[78vh] w-auto max-w-full object-contain"
+              />
+            ) : (
+              <div className="flex aspect-[4/3] w-[min(90vw,768px)] items-center justify-center bg-surface-subtle text-fg-muted">
+                {item.caption}
+              </div>
+            )}
+          </motion.div>
+
+          {/* Text box — enters last. Two columns spanning the image width: the
+              main line (h2) on the left, and the image description beneath the
+              counter on the right. The description is `text-note` (12px, sentence
+              case) like every other image caption — NOT `text-caption`, which is
+              the ALL-CAPS label token. Counter and description are both 12px; the
+              counter and the description share the muted ink. */}
+          <motion.figcaption
+            className="grid w-full grid-cols-1 items-start gap-x-10 gap-y-4 sm:grid-cols-2"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: EASE, delay: 0.5 }}
+          >
+            {/* Left — main line, h2 style (system ink, not pure black). */}
+            {item.headline ? (
+              <p className="text-h2 text-fg text-balance">{item.headline}</p>
+            ) : (
+              <span aria-hidden />
+            )}
+
+            {/* Right — image counter (lowest tier), then supplementary text. */}
+            <div className="sm:text-right">
+              <p className="text-caption text-fg-muted">
+                {index + 1}/{items.length}
+              </p>
+              {item.caption ? (
+                <p className="text-note text-fg-muted mt-2">{item.caption}</p>
+              ) : null}
             </div>
-          )}
-        </motion.div>
-
-        {/* Text box — enters last. Two columns spanning the image width: the
-            main line (h2) on the left, and the image description beneath the
-            counter on the right. The description is `text-note` (12px, sentence
-            case) like every other image caption — NOT `text-caption`, which is
-            the ALL-CAPS label token. Counter and description are both 12px; the
-            counter stays the quietest tier via subtle ink. */}
-        <motion.figcaption
-          className="grid w-full grid-cols-1 items-start gap-x-10 gap-y-4 sm:grid-cols-2"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: EASE, delay: 0.5 }}
-        >
-          {/* Left — main line, h2 style (system ink, not pure black). */}
-          {item.headline ? (
-            <p className="text-h2 text-fg text-balance">{item.headline}</p>
-          ) : (
-            <span aria-hidden />
-          )}
-
-          {/* Right — image counter (lowest tier), then supplementary text. */}
-          <div className="sm:text-right">
-            <p className="text-caption text-fg-subtle">
-              {index + 1}/{items.length}
-            </p>
-            {item.caption ? (
-              <p className="text-note text-fg-muted mt-2">{item.caption}</p>
-            ) : null}
-          </div>
-        </motion.figcaption>
-      </figure>
-    </div>,
+          </motion.figcaption>
+        </figure>
+      </div>
+    </MotionConfig>,
     document.body,
   );
 }

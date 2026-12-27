@@ -51,7 +51,8 @@ export default async function CaseStudyDetailPage({
     );
   }
 
-  const typeLabel = (await getTranslations("Nav"))("caseStudy");
+  const nav = await getTranslations("Nav");
+  const typeLabel = nav("caseStudy");
   const wt = await getTranslations("WorkTags");
   const meta = await getWorkMeta("projects", slug);
 
@@ -66,7 +67,7 @@ export default async function CaseStudyDetailPage({
 
       <div className="pg-row flex flex-col lg:flex-row gap-12 lg:gap-16">
         {/* Left Side: Sticky Side Document Tab */}
-        <aside className="hidden lg:block lg:w-48 lg:shrink-0">
+        <aside aria-label={nav("sideMenu")} className="hidden lg:block lg:w-48 lg:shrink-0">
           <div className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto pr-2">
             <SideDocumentTab />
           </div>

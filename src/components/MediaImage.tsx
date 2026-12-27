@@ -40,12 +40,18 @@ export function MediaImage({ alt, ref, ...rest }: ComponentProps<typeof Image>) 
 export function MediaImg({
   src,
   mediaWidth,
+  still = false,
   ...rest
-}: Omit<ComponentProps<"img">, "src" | "ref"> & { src?: string; mediaWidth: number }) {
+}: Omit<ComponentProps<"img">, "src" | "ref"> & {
+  src?: string;
+  mediaWidth: number;
+  /** Only the first frame of an animated file. */
+  still?: boolean;
+}) {
   const own = useRef<HTMLImageElement>(null);
   const failed = useFailed(own);
   return (
     // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- see above; callers pass alt
-    <img ref={own} {...rest} src={src && !failed ? mediaUrl(src, mediaWidth) : src} />
+    <img ref={own} {...rest} src={src && !failed ? mediaUrl(src, mediaWidth, still) : src} />
   );
 }

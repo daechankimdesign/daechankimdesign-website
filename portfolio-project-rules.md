@@ -13,7 +13,7 @@
 
 ## 2. Design Tokens & Core System
 - **Color:** strictly the "Figma Simple Design System." Default body text `#1E1E1E`. The one exception is the paper look below, with its own few colors.
-- **Contrast:** text is 4.5:1 or better in both themes (3:1 from 24px, or from 18.66px bold). `fg-subtle` is for lines, fills and disabled controls, never for text that has to be read. Use `fg-muted` for quiet text.
+- **Contrast:** text is 4.5:1 or better in both themes (3:1 from 24px, or from 18.66px bold). `fg-subtle` is for lines, fills and disabled controls, never for text that has to be read. Use `fg-muted` for quiet text. Error text uses `danger`. A line or dot that shows a control uses `control` (3:1).
 - **Spacing:** strict 4px baseline grid (4, 8, 12, 16, 24…) for all margins, padding, and gaps, unless an explicit override is requested.
 - **Borders:** hairline `#D9D9D9`. *Do not* use a literal `0.6px` border — sub-pixel borders render inconsistently across pixel densities. Render a 1px-equivalent hairline via a `transform: scale()` technique or a `device-pixel-ratio` media query.
 - **Icons:** Iconoir is primary. Lucide or Material Design Icons are secondary fallback libraries only.
@@ -60,6 +60,7 @@ The site is a desk seen from above. Home, About, every project page and the 404 
 ## 6. Media & Interactions
 - **Image loading:** `next/image` with a progressive pattern — serve a **480px low-resolution placeholder** first, then crossfade to the full-resolution asset via a Framer Motion or CSS transition. Implement as a reusable `ProgressiveImage` wrapper (source the 480px copy via Firebase Storage resizing or a small `next/image` width).
 - **Interactive elements:** every button and interactive element has a micro-interaction hover state via Framer Motion `whileHover` or Tailwind `hover:` states.
+- **Clips and loops:** anything that moves by itself for more than 5 seconds has a pause button (`ClipButton` with `useClip`) and starts still under reduced motion. A silent clip says what it shows, in its `caption` or, without one, in `alt`.
 
 ## 7. Architecture, Routing & i18n
 - **Sitemap / structure:**

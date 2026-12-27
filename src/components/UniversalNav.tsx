@@ -8,7 +8,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { Link, usePathname } from "@/i18n/navigation";
 import { RESUME_URLS, resumeLangFor } from "@/lib/links";
 import { useResume } from "./ResumeModal";
@@ -132,7 +132,7 @@ function NavItem({
           scale pop) so it's already present as the label collapses INTO it. */}
       <motion.span
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-10 m-auto h-2 w-2 rounded-full bg-surface"
+        className="pointer-events-none absolute inset-0 z-10 m-auto h-2 w-2 rounded-full bg-control"
         initial={false}
         animate={{ opacity: asDot ? 1 : 0 }}
         transition={{ duration: 0.1, ease: "linear" }}
@@ -266,7 +266,7 @@ function NavPill({
 
   return (
     <nav
-      aria-label="Primary"
+      aria-label={t("primary")}
       onMouseLeave={() => setHoveredItem(null)}
       className="relative isolate flex items-center gap-1 rounded-full border border-hairline-faint bg-canvas p-1 drop-shadow-xl"
     >
@@ -397,69 +397,72 @@ export function UniversalNav() {
   // navigations, so it never replays on route changes. Top↔bottom scroll swaps
   // are unaffected (AnimatePresence `initial` governs only the first mount).
   return (
-    <AnimatePresence>
-      {docked ? (
-        <motion.div
-          key="bottom"
-          // Rides above the iOS home indicator: the 2.5rem base keeps the
-          // desktop docked position unchanged (inset resolves to 0 there) and
-          // adds real clearance on devices that report a bottom inset.
-          className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+2.5rem)] z-40 mx-auto w-max"
-          initial={{ y: 96, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 96, opacity: 0, transition: spring }}
-          // Slight delay so it eases in a beat after the top pill leaves.
-          transition={{ ...spring, delay: 0.18 }}
-        >
-          {/* Leave zone: padded above by the lift distance so, once expanded,
-              the cursor can reach the risen labels without collapsing. Enter is
-              gated to the pill itself (below) so only the dots trigger it. */}
-          <div
-            style={{ paddingTop: TEXT_LIFT }}
-            onMouseLeave={() => scheduleHover(false, HOVER_LEAVE_DELAY)}
+    // Reduced motion: things fade and change width, but do not slide.
+    <MotionConfig reducedMotion="user">
+      <AnimatePresence>
+        {docked ? (
+          <motion.div
+            key="bottom"
+            // Rides above the iOS home indicator: the 2.5rem base keeps the
+            // desktop docked position unchanged (inset resolves to 0 there) and
+            // adds real clearance on devices that report a bottom inset.
+            className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+2.5rem)] z-40 mx-auto w-max"
+            initial={{ y: 96, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 96, opacity: 0, transition: spring }}
+            // Slight delay so it eases in a beat after the top pill leaves.
+            transition={{ ...spring, delay: 0.18 }}
           >
-            {/* The pill's hit-box stays at the collapsed dot position (a transform
-                doesn't move layout), so onMouseEnter fires only over the dots. */}
-            <motion.div
-              initial={false}
-              animate={{ y: lifted ? -TEXT_LIFT : 0 }}
-              transition={spring}
-              onMouseEnter={() => scheduleHover(true, HOVER_ENTER_DELAY)}
-              // Keyboard focus expands the dots too, so the focused item is named.
-              onFocus={(e) => {
-                if (e.target.matches(":focus-visible")) scheduleHover(true, 0);
-              }}
-              onBlur={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget))
-                  scheduleHover(false, HOVER_LEAVE_DELAY);
-              }}
+            {/* Leave zone: padded above by the lift distance so, once expanded,
+                the cursor can reach the risen labels without collapsing. Enter is
+                gated to the pill itself (below) so only the dots trigger it. */}
+            <div
+              style={{ paddingTop: TEXT_LIFT }}
+              onMouseLeave={() => scheduleHover(false, HOVER_LEAVE_DELAY)}
             >
-              <NavPill
-                collapsed={showDots}
-                phone={isMobile}
-                scope="bottom"
-              />
-            </motion.div>
-          </div>
-        </motion.div>
-      ) : (
-        <motion.div
-          key="top"
-          className="fixed inset-x-0 top-3 z-40 mx-auto w-max"
-          // Keep the top-bar-hover signal alive while the cursor is on the risen
-          // pill, so moving from the bar onto it doesn't drop it back down.
-          onMouseEnter={navHoverEnter}
-          onMouseLeave={() => navHoverLeave()}
-          initial={{ y: -56, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -56, opacity: 0 }}
-          transition={
-            firstMount.current ? { ...spring, delay: LOAD_DELAY } : spring
-          }
-        >
-          <NavPill scope="top" />
-        </motion.div>
-      )}
-    </AnimatePresence>
+              {/* The pill's hit-box stays at the collapsed dot position (a transform
+                  doesn't move layout), so onMouseEnter fires only over the dots. */}
+              <motion.div
+                initial={false}
+                animate={{ y: lifted ? -TEXT_LIFT : 0 }}
+                transition={spring}
+                onMouseEnter={() => scheduleHover(true, HOVER_ENTER_DELAY)}
+                // Keyboard focus expands the dots too, so the focused item is named.
+                onFocus={(e) => {
+                  if (e.target.matches(":focus-visible")) scheduleHover(true, 0);
+                }}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget))
+                    scheduleHover(false, HOVER_LEAVE_DELAY);
+                }}
+              >
+                <NavPill
+                  collapsed={showDots}
+                  phone={isMobile}
+                  scope="bottom"
+                />
+              </motion.div>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="top"
+            className="fixed inset-x-0 top-3 z-40 mx-auto w-max"
+            // Keep the top-bar-hover signal alive while the cursor is on the risen
+            // pill, so moving from the bar onto it doesn't drop it back down.
+            onMouseEnter={navHoverEnter}
+            onMouseLeave={() => navHoverLeave()}
+            initial={{ y: -56, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -56, opacity: 0 }}
+            transition={
+              firstMount.current ? { ...spring, delay: LOAD_DELAY } : spring
+            }
+          >
+            <NavPill scope="top" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </MotionConfig>
   );
 }

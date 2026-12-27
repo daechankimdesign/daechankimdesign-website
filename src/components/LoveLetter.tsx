@@ -240,6 +240,7 @@ const PEEK_DROP_PX = 44; // the peek rests this far below the screen edge, so th
 // 3° tilt's lifted bottom corner tucks under the edge (no dark gap) — bottom clips off
 
 function LoveLetterModal({ onClose }: { onClose: () => void }) {
+  const t = useTranslations("Letter");
   const reduce = useReducedMotion();
   // The scroller is tracked in STATE, not a plain ref: framer creates the reveal
   // IntersectionObserver in a mount-time layout effect, and a child effect runs
@@ -414,13 +415,13 @@ function LoveLetterModal({ onClose }: { onClose: () => void }) {
       className="fixed inset-0 z-50 flex items-end justify-center"
       role="dialog"
       aria-modal="true"
-      aria-label="A love letter to design"
+      aria-label={t("cta")}
     >
       {/* Transparent click-to-close area — no dim overlay. */}
       <button
         type="button"
         tabIndex={-1}
-        aria-label="Close"
+        aria-label={t("close")}
         className="absolute inset-0 cursor-default bg-transparent"
         onClick={onClose}
       />
@@ -455,7 +456,7 @@ function LoveLetterModal({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close letter"
+          aria-label={t("close")}
           className="absolute right-5 top-5 z-10 text-fg-muted transition-colors hover:text-fg"
         >
           <Xmark width={26} height={26} />
@@ -477,6 +478,8 @@ function LoveLetterModal({ onClose }: { onClose: () => void }) {
           {/* Text column holds the peek width (peekVw: 60/90vw) and centers when
               the sheet grows to full screen, so the copy never re-wraps. */}
           <div
+            // The letter is kept in the language it was written in.
+            lang="en"
             style={{ width: `${peekVw}vw` }}
             className="mx-auto max-w-full px-8 pb-24 pt-20 sm:px-16"
           >

@@ -173,7 +173,7 @@ export function PasswordGate({ children }: { children: ReactNode }) {
                 placeholder={t("placeholder")}
                 aria-label={t("placeholder")}
                 aria-invalid={failure === "wrong"}
-                className="text-body min-w-0 flex-1 rounded-none border-b border-hairline bg-transparent px-0 py-2 text-fg outline-none focus:border-fg"
+                className="text-body min-w-0 flex-1 rounded-none border-b border-control bg-transparent px-0 py-2 text-fg outline-none placeholder:text-fg-muted focus:border-fg"
               />
               {/* Same control as the Love letter CTA: a text link with a hairline
                   underline + the in-app forward arrow, not a filled pill. */}
@@ -187,7 +187,7 @@ export function PasswordGate({ children }: { children: ReactNode }) {
               </button>
             </form>
 
-            <p role="alert" className="text-note mt-2.5 min-h-[18px] text-[#c0392b]">
+            <p role="alert" className="text-note mt-2.5 min-h-[18px] text-danger">
               {failure ? t(failure) : ""}
             </p>
           </motion.div>

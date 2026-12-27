@@ -18,6 +18,9 @@ type Props = {
   fit?: "cover" | "contain";
   /** The box's colour behind a contained image (its own background). */
   background?: string;
+  /** An animated image only: whether it moves. By default, unless the device asks for
+   *  reduced motion. */
+  playing?: boolean;
 };
 
 /**
@@ -47,6 +50,7 @@ export function ProgressiveImage({
   priority,
   fit = "cover",
   background,
+  playing,
 }: Props) {
   // Start already loaded if this src rendered earlier this session — no crossfade.
   const [loaded, setLoaded] = useState(() => loadedSrcs.has(src));
@@ -70,10 +74,11 @@ export function ProgressiveImage({
   // resized without freezing it. So its first frame shows as a small still, and
   // the animation loads once the box is on screen, then crossfades in over it
   // (the still IS frame 1, so seamless). A static WebP takes the same path.
-  // Under reduced motion the still is all there is, so it comes at full size.
+  // When it is stopped the still is all there is, so it comes at full size.
   const isAnimated = /\.(gif|webp)($|\?)/i.test(src);
   if (isAnimated) {
-    const moving = near && !reduce;
+    const plays = playing ?? !reduce;
+    const moving = near && plays;
     return (
       <div
         ref={boxRef}
@@ -82,7 +87,7 @@ export function ProgressiveImage({
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- one small fixed size; next/image adds no value */}
         <img
-          src={mediaUrl(src, reduce ? 1920 : 750, true)}
+          src={mediaUrl(src, plays ? 750 : 1920, true)}
           alt={moving ? "" : alt}
           aria-hidden={moving}
           loading={priority ? "eager" : "lazy"}

@@ -21,7 +21,10 @@
     "theme": "테마",
     "themeDevice": "기기 테마",
     "themeLight": "라이트 테마",
-    "themeDark": "다크 테마"
+    "themeDark": "다크 테마",
+    "primary": "주요 메뉴",
+    "contents": "목차",
+    "sideMenu": "사이드 메뉴"
   },
   "Language": {
     "label": "언어"
@@ -50,7 +53,15 @@
     "play": "클릭하여 재생",
     "pause": "클릭하여 일시정지",
     "launchDemo": "인터랙티브 데모 실행",
-    "launchHint": "클릭하면 바로 실행됩니다"
+    "launchHint": "클릭하면 바로 실행됩니다",
+    "deviceSize": "미리보기 기기 크기",
+    "desktop": "데스크톱",
+    "tablet": "태블릿",
+    "mobile": "모바일",
+    "newTab": "새 탭에서 열기",
+    "demo": "인터랙티브 데모",
+    "paymentAmount": "결제 금액",
+    "zetoWriting": "Zeto AI가 작성 중입니다"
   },
   "Content": {
     "updated": "최종 수정"
@@ -83,7 +94,8 @@
   },
   "Letter": {
     "cta": "디자인에 보내는 러브레터",
-    "open": "디자인에 보내는 러브레터 열기"
+    "open": "디자인에 보내는 러브레터 열기",
+    "close": "편지 닫기"
   },
   "Resume": {
     "label": "이력서",
@@ -156,5 +168,10 @@
   "Meta": {
     "description": "안녕하세요, AI를 능숙하게 활용하는 디자이너이자 빌더 김대찬입니다. 최신 AI 도구로 리서치와 디자인, 출시까지 직접 진행합니다.",
     "work": "프로덕트 디자인, 서비스 디자인, AI 개발 분야에서 진행한 김대찬의 프로젝트와 실험입니다."
+  },
+  "Clip": {
+    "pause": "클립 일시정지",
+    "play": "클립 재생",
+    "embed": "삽입된 동영상"
   }
 }

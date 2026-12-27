@@ -150,7 +150,7 @@ recurring.
 |---|---|---|
 | `<MDXImage src alt width height />` | body images in MDX | **Always pass the image's real pixel `width`/`height`** so the aspect ratio is correct — don't let it default to 16:9. |
 | `<Gallery images={[…]} />` | image grids | square-cropped grid |
-| `<VideoPlayer type="video" src=… />` | video | src **must be `.mp4`** (Safari won't play `.webm`); host on Firebase |
+| `<VideoPlayer type="video" src=… />` | video | src **must be `.mp4`** (Safari won't play `.webm`); host on Firebase. Add a `poster`, and `alt` when there is no caption |
 | `SandboxEmbed` (frontmatter `embed`) | live demo + device facades | facade posters via `embedPosterDesktop/Tablet/Mobile` — also Firebase URLs |
 
 Images go through `/api/media`; videos and iframes use the remote `src` as it is.
