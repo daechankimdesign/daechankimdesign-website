@@ -3,7 +3,8 @@ import { LinkButton } from "@/components/LinkButton";
 import { Link } from "@/i18n/navigation";
 
 export const metadata: Metadata = {
-  title: "Styleguide — Design System",
+  title: "Styleguide",
+  robots: { index: false },
 };
 
 /* --- Token data (class names are static strings so Tailwind detects them) --- */

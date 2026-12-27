@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
+
+// Empty until the first post, so search engines are told to skip it.
+export const metadata: Metadata = {
+  title: "Blog",
+  robots: { index: false },
+};
 
 export default async function BlogIndexPage({
   params,

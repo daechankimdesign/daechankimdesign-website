@@ -140,6 +140,17 @@ The second point applies to every image on the site. Fixing it at the source
 (Cache-Control metadata on upload in `scripts/upload-media.mjs`) is an open
 follow-up.
 
+### The exception: share cards (`src/content/share/`)
+
+The pictures link previews show are committed JPEGs, 1200x630, imported in
+`src/lib/share-cards.ts`. The build bundles them under `/_next/static/media/`,
+which the deploy does serve, so the `public/` 404s do not apply. The originals
+stay on Storage: `node scripts/make-share-cards.mjs <slug>` reads the project's
+thumbnail and writes the card.
+
+A new project shows the default card until someone runs the script and adds the
+import. After a deploy, `curl` the page's `og:image` URL for `200`.
+
 ---
 
 ## Format & size
