@@ -105,18 +105,17 @@
 .pg-said blockquote { color: var(--sheet-ink); }
 .pg-said p { margin-block: 0; } .pg-said p + p { margin-top: 16px; }
 
-/* A sticky note keeps the shape of a real one: a 3 inch square, or 5 by 3 where the
-   column has room for the speaker beside it, on the page. The type is sized from the
-   note, so the words fill it the same way at any width. Longer text makes it taller. */
+/* A sticky note is always square, like a real one. The speaker is on the page beside
+   it, or below it where the column is too narrow. The type is sized from the note, so
+   the words fill it the same way at any width. Longer text makes it taller. */
 .pg-note { container-type: inline-size; }
-.pg-note-in { --note: min(100cqi + var(--hang) * 2, 400px); --size: 0.047; display: grid; gap: 16px; }
+.pg-note-in { --note: min(100cqi + var(--hang) * 2, 400px); display: grid; gap: 16px; }
 .pg-sheet .pg-note blockquote:not(figure *) { width: var(--note); max-width: none; aspect-ratio: 1; }
-.pg-note blockquote p { max-width: none; font-size: max(14px, var(--note) * var(--size)); line-height: 1.5; text-wrap: pretty; }
+.pg-note blockquote p { max-width: none; font-size: max(14px, var(--note) * 0.05); line-height: 1.5; text-wrap: pretty; }
 .pg-note-by { font-size: 14px; line-height: 1.5; text-wrap: balance; }
 .pg-note-by strong { display: block; color: var(--color-fg); }
-@container (min-width: 560px) {
-  .pg-note-in { --by: calc(var(--cell) * 5.5); --note: calc(100cqi + var(--hang) - var(--cell) - var(--by)); --size: 0.036; grid-template-columns: 1fr var(--by); gap: var(--cell); align-items: end; }
-  .pg-sheet .pg-note blockquote:not(figure *) { aspect-ratio: 5 / 3; }
+@container (min-width: 520px) {
+  .pg-note-in { grid-template-columns: calc(var(--note) - var(--hang)) 1fr; gap: var(--cell); align-items: end; }
 }
 
 /* ── The bio: a 5 by 3 index card; upright, 4 by 6, on a phone ───────────── */

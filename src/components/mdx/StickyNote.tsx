@@ -11,9 +11,8 @@ function speaker(children: ReactNode): ReactNode {
 
 /**
  * An MDX blockquote as a sticky note, with who said it on the page beside it. The
- * last paragraph is the speaker. The note is 5 by 3 with the speaker on its right,
- * and a square with the speaker below where the column is too narrow
- * (paper/pages.css).
+ * last paragraph is the speaker. The note is square, with the speaker on its right,
+ * or below it where the column is too narrow (paper/pages.css).
  */
 export function StickyNote({ children }: { children?: ReactNode }) {
   const parts = Children.toArray(children).filter(isValidElement<{ children?: ReactNode }>);
