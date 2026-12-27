@@ -132,6 +132,10 @@
     "previous": "Imagen anterior",
     "next": "Imagen siguiente"
   },
+  "Zoom": {
+    "label": "Ampliar imagen",
+    "hint": "Con la imagen ampliada, las flechas mueven la vista y Escape vuelve al tamaño original."
+  },
   "Footer": {
     "line1": "Daechan Kim puede",
     "line2": "investigar con usuarios,",
