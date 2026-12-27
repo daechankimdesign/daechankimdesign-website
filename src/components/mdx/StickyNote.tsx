@@ -1,5 +1,6 @@
 import { Children, isValidElement, type ReactNode } from "react";
 import { RevealBlock } from "./RevealBlock";
+import { StuckPaper } from "./StuckPaper";
 
 /** The text of `**Name**, role`. The two sit on lines of their own, so
  *  the comma between them goes. It stays in the content, where translations match. */
@@ -22,7 +23,9 @@ export function StickyNote({ children }: { children?: ReactNode }) {
       <RevealBlock as="div" className="my-6">
         <div className="pg-note-in">
           <div className="pg-said">
-            <blockquote>{parts}</blockquote>
+            <StuckPaper>
+              <blockquote>{parts}</blockquote>
+            </StuckPaper>
           </div>
           {by ? <p className="pg-note-by text-fg-muted">{speaker(by.props.children)}</p> : null}
         </div>

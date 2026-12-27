@@ -54,6 +54,9 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 - The quote on About lies on a square sticky note, with the speaker on the page to its
   right, or below it where the column is too narrow.
+- The note is stuck along its top edge and its free end lifts slightly. Fast scrolling
+  blows it up and it comes down slowly (`StuckPaper.tsx`). Reading speed does not move
+  it, and with reduced motion it stays still.
   The type is sized from the note, and longer text makes the note taller.
 - Every `>` quote in the content now looks like this (`StickyNote.tsx`): its last
   paragraph is the speaker. About has the only one. The text is unchanged, so saved
