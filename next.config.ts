@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -28,10 +29,51 @@ const SECURITY_HEADERS = [
   { key: "Strict-Transport-Security", value: "max-age=31536000" },
 ];
 
+const cacheControl = (value: string) => [{ key: "Cache-Control", value }];
+
+// How long the CDN keeps a page. The browser always asks again. For one address,
+// the last rule that matches wins.
+const PAGE_CACHE = [
+  // Same paths as the matcher in src/proxy.ts. English changes only with a release.
+  {
+    source: "/((?!api|_next|ingest|.*\\..*).*)",
+    headers: cacheControl("public, max-age=0, s-maxage=86400"),
+  },
+  // Korean and Spanish pages also change when a visitor translates one.
+  {
+    source: "/:locale(ko|es)/:path*",
+    headers: cacheControl("public, max-age=0, s-maxage=60"),
+  },
+  // The refresh after a translation must not get the older copy.
+  {
+    source: "/:locale(ko|es)/:path*",
+    has: [{ type: "header" as const, key: "rsc" }],
+    headers: cacheControl("private, no-store"),
+  },
+];
+
+// A project address that does not exist gets its 404 from the page itself, where
+// the rules above would keep it for a day. Next already keeps other 404s out.
+function missingProjectRule() {
+  const slugs = ["projects", "sandbox"]
+    .flatMap((dir) => readdirSync(`src/content/en/${dir}`))
+    .filter((file) => file.endsWith(".mdx"))
+    .map((file) => file.replace(/\.mdx$/, ""))
+    .join("|");
+  return {
+    source: `/((?:ko/|es/)?project/(?:case-study|play)/(?!(?:${slugs})/?$).*)`,
+    headers: cacheControl("private, no-store"),
+  };
+}
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      ...PAGE_CACHE,
+      missingProjectRule(),
+    ];
   },
   // This project lives under ~/Desktop, which is synced to iCloud. iCloud's file
   // provider races with Turbopack's rapid cache writes and corrupts them

@@ -40,6 +40,8 @@ export function useLanguageSwitch(): LanguageSwitch {
     if (next === locale) return;
     const { search, hash } = window.location;
     pendingHash = hash;
+    // Remember the choice, or detect.ts would send an English page back.
+    document.cookie = `NEXT_LOCALE=${next}; path=/; samesite=lax`;
     router.replace(`${pathname}${search}${hash}`, {
       locale: next,
       scroll: false,
