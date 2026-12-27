@@ -50,6 +50,15 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
+### 2026-12-27: The endorsement is a sticky note (awaiting owner review)
+
+- The quote on About lies on a wide 5 by 3 sticky note with the speaker on the right.
+  Where the column is too narrow for that, it is a square note with the speaker below.
+  The type is sized from the note, and longer text makes the note taller.
+- Every `>` quote in the content now looks like this (`StickyNote.tsx`): its last
+  paragraph is the speaker. About has the only one. The text is unchanged, so saved
+  translations still match.
+
 ### 2026-12-27: Paper look written into the rules and styleguide (issue 36, awaiting owner review)
 
 - `portfolio-project-rules.md` and `/styleguide` now describe the paper and cutting mat: which

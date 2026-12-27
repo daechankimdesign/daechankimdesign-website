@@ -14,6 +14,7 @@ import { Brief } from "./Brief";
 import { PaymentSlider } from "./PaymentSlider";
 import { ZetoChat } from "./ZetoChat";
 import { StepFlow } from "./diagrams/StepFlow";
+import { StickyNote } from "./StickyNote";
 import { PhaseFunnel } from "./diagrams/PhaseFunnel";
 import { CompareBars } from "./diagrams/CompareBars";
 import { PhotoGrid } from "./PhotoGrid";
@@ -194,15 +195,7 @@ export const mdxComponents: MDXComponents = {
     <RevealBlock as="ol" className="text-body my-4 list-decimal pl-6" {...props} />
   ),
   li: (props) => <li className="my-1" {...props} />,
-  blockquote: (props) => (
-    <div className={SAID}>
-      <RevealBlock
-        as="blockquote"
-        className="hairline-l text-body my-6 pl-6 text-fg-muted"
-        {...props}
-      />
-    </div>
-  ),
+  blockquote: (props) => <StickyNote {...props} />,
   a: (props) => <a className="link" {...props} />,
   // Explicit inline highlighter, if ever wanted in place of **…** for one phrase.
   Highlighter: (props) => <Highlighter {...props} />,
