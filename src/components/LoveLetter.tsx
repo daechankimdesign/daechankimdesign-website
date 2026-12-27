@@ -12,7 +12,7 @@ import {
 import posthog from "posthog-js";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
+import { MediaImage } from "./MediaImage";
 import { AnimatePresence, motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Xmark, ArrowRight, ArrowUpRight } from "iconoir-react";
@@ -770,7 +770,7 @@ function EnvelopeGraphic({ className }: { className?: string }) {
 export function LoveLetterPortrait({ className = "" }: { className?: string }) {
   return (
     <div className={`relative ${className}`}>
-      <Image
+      <MediaImage
         src={PORTRAIT_SRC}
         alt="Daechan Kim"
         width={520}

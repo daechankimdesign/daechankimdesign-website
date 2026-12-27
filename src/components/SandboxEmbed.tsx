@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { MediaImg } from "./MediaImage";
 
 type DeviceKey = "desktop" | "tablet" | "mobile";
 
@@ -149,9 +150,10 @@ export function SandboxEmbed({
               className="group absolute inset-0 block overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-fg"
             >
               {shot ? (
-                // eslint-disable-next-line @next/next/no-img-element -- static screenshot preview; next/image adds no value in the facade
-                <img
+                <MediaImg
                   src={shot}
+                  // The desktop frame is 1088px wide: over 1920 on a sharp screen.
+                  mediaWidth={3840}
                   alt=""
                   aria-hidden
                   className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"

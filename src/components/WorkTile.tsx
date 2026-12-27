@@ -4,6 +4,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Link } from "@/i18n/navigation";
 import { Bookmark, FlaskSolid } from "iconoir-react";
+import { LazyVideo } from "./LazyVideo";
 import { ProgressiveImage } from "./ProgressiveImage";
 import { drawHighlight } from "@/lib/highlight";
 import type { BoardItem, Span } from "@/lib/mdx";
@@ -12,9 +13,7 @@ import posthog from "posthog-js";
 const isVideo = (src: string) => /\.mp4($|\?)/i.test(src);
 
 // Fixed ratio + representative dims per span tier (Phase 1: rhythm from SIZE, not
-// per-item ratio). `sizes` is a best-effort hint — on the App Hosting deploy the
-// optimizer is off and files serve raw, so the real budget lever is source file
-// size, not this string (kept correct for local dev regardless).
+// per-item ratio). `sizes` decides which width /api/media sends.
 const TIER: Record<Span, { w: number; h: number; sizes: string }> = {
   standard: {
     w: 1200,
@@ -49,6 +48,7 @@ export function WorkTile({
   typeLabel,
   statusLabel,
   priority = false,
+  halfOnPhone = false,
   turn,
 }: {
   item: BoardItem;
@@ -58,6 +58,8 @@ export function WorkTile({
   statusLabel?: string;
   /** Eager-load this tile's image (use only for the first/LCP tile). */
   priority?: boolean;
+  /** The tile takes half the row on phones, so its image can be smaller. */
+  halfOnPhone?: boolean;
   /** On paper: the media is a print lying on the page at this angle (paper.css). */
   turn?: number;
 }) {
@@ -99,12 +101,6 @@ export function WorkTile({
   // upstream, so scanning images[] finds both.
   const still = images.find((s) => !isVideo(s)) ?? frontmatter.thumbnail;
   const video = images.find(isVideo);
-  // A gif thumbnail gets a lightweight static facade (same path, `-poster.jpg`)
-  // so the tile shows a still instantly while the heavy gif downloads.
-  const stillPoster =
-    still && /\.gif(\?|$)/i.test(still)
-      ? still.replace(/\.gif(\?|$)/i, "-poster.jpg$1")
-      : undefined;
 
   return (
     <Link
@@ -127,26 +123,23 @@ export function WorkTile({
         style={turn === undefined ? undefined : ({ "--r": turn } as CSSProperties)}
       >
         {video ? (
-          <video
+          <LazyVideo
             src={video}
             poster={still}
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="metadata"
-            aria-label={`${frontmatter.title} preview`}
+            // The poster already shows, so the video can wait until it is seen.
+            margin="0px"
+            label={`${frontmatter.title} preview`}
             className="w-full bg-surface-subtle object-cover"
             style={{ aspectRatio: ratio }}
           />
         ) : still ? (
           <ProgressiveImage
             src={still}
-            poster={stillPoster}
             alt={frontmatter.title}
             width={tier.w}
             height={tier.h}
-            sizes={tier.sizes}
+            // 55, not 50: a wide image is cropped to the tile.
+            sizes={halfOnPhone ? tier.sizes.replace("(max-width: 640px) 100vw", "(max-width: 640px) 55vw") : tier.sizes}
             priority={priority}
             fit={frontmatter.thumbnailFit}
             background={frontmatter.thumbnailFit === "contain" ? frontmatter.thumbnailBackground : undefined}

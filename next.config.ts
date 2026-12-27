@@ -21,6 +21,13 @@ const nextConfig: NextConfig = {
   // cache there. Production build keeps the default `.next` (App Hosting expects it).
   distDir: process.env.NODE_ENV === "development" ? ".next.nosync" : ".next",
   images: {
+    // Every next/image goes to /api/media through this loader. `loader` must be
+    // set as well as `loaderFile`: App Hosting turns image handling off when it
+    // is missing. The widths match MEDIA_WIDTHS in src/lib/media.ts.
+    loader: "custom",
+    loaderFile: "./src/lib/media-loader.ts",
+    deviceSizes: [750, 1280, 1920, 3840],
+    imageSizes: [480],
     remotePatterns: [
       { protocol: "https", hostname: "picsum.photos" },
       { protocol: "https", hostname: "fastly.picsum.photos" },
@@ -28,6 +35,12 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "*.firebasestorage.app" },
       { protocol: "https", hostname: "placehold.co" },
     ],
+  },
+  // sharp loads this library at run time, where Next's file tracing can't see it.
+  // Without it the deployed /api/media drops to sharp's slower WebAssembly build,
+  // or to sending the originals.
+  outputFileTracingIncludes: {
+    "/api/media/*": ["./node_modules/@img/sharp-libvips-*/lib/*"],
   },
   // PostHog reverse proxy — routes /ingest/* through Next.js to avoid ad blockers.
   // /ingest/static/* and /ingest/array/* serve the JS bundle from us-assets;

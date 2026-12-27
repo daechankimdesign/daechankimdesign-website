@@ -25,18 +25,20 @@ Break it → they 404 in one or both.
 
 | | Local dev (`next dev`) | Deployed (App Hosting) |
 |---|---|---|
-| `next/image` optimizer (`/_next/image`) | ✅ works | ❌ **404** (optimizer disabled) |
+| `next/image` optimizer (`/_next/image`) | not used (see `/api/media`) | ❌ **404** (optimizer disabled) |
+| `/api/media/…` (our own resizer) | ✅ works | ✅ works |
 | Local `public/…` path (`/sandbox/x.jpg`) | ✅ served | ❌ **404** (not served) |
 | Remote URL (`https://…`) | ✅ works | ✅ works (served raw) |
 
 Consequences:
 
-- On the deployed site, `next/image` emits a **raw `<img src="https://…">`** (no
-  optimization). The `src` must therefore be a reachable **absolute URL**.
+- App Hosting's own optimizer is off, so `next/image` goes through our loader to
+  **`/api/media`** (below), which reads the file from Storage. The `src` in the
+  content must therefore be a reachable **absolute Storage URL**.
 - A local path becomes `<img src="/sandbox/…">` → **404 on deploy**.
 - ⇒ **All content media must be remote (Firebase). Never local.**
 
-⚠️ Local dev is more forgiving (it optimizes and serves `public/`). So
+⚠️ Local dev is more forgiving (it serves `public/`). So
 **"it renders locally" does NOT mean "it renders deployed."** Always verify the
 remote URL (below).
 
@@ -85,6 +87,41 @@ https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorag
 
 ---
 
+## Resizing and caching: `/api/media`
+
+Content always holds the canonical Storage URL. At render time `mediaUrl()`
+(`src/lib/media.ts`) turns it into `/api/media/<path>?w=<width>`, and the route
+(`src/app/api/media/[...path]/route.ts`) reads the original from Storage, resizes
+it with `sharp`, and sends WebP the browser and the CDN may keep. Nothing extra to
+upload, and nothing to change in the content.
+
+- **Widths:** 480, 750, 1280, 1920, 3840 only. Never larger than the original, and
+  the original is sent when it is the smaller file, or is already that size and
+  under 60 KB. The list lives in
+  `src/lib/media.ts` **and** `images` in `next.config.ts`; change both.
+- **`sizes` matters now.** It decides which width is sent. If it says less than the
+  image is really drawn at, the image looks soft on a sharp screen.
+- **Animated GIF/WebP** are sent unchanged. Their first frame (`&still=1`) shows
+  first, so no `-poster.jpg` is needed for a tile.
+- **Videos** and other hosts are not touched. A video loads only when it is close
+  to the screen (`LazyVideo`).
+- **If the route fails**, the image falls back to the original Storage URL
+  (`MediaImage`, `MediaImg`). Use those two instead of `next/image` or `<img>` for
+  Storage images.
+- **Upgrading `sharp` or Next:** after a build, check that
+  `.next/server/app/api/media/[...path]/route.js.nft.json` still lists a
+  `libvips-cpp` file. Next's tracing misses it, so `outputFileTracingIncludes` in
+  `next.config.ts` adds it; without it the deploy runs a slower
+  WebAssembly build of `sharp`, or sends the originals.
+
+**Replacing a file: bump `?v=`.** A resized image is cached for a week, and may be
+shown once more after that while a new one is fetched. If you overwrite a file
+under the same name, add or raise `&v=` in the content
+(`…?alt=media&v=2`, digits only) and the new one shows at once. A new name works
+too.
+
+---
+
 ## Process — adding an image (in this order)
 
 1. **Produce the file**; put it in `media-src/<area>/<slug>/<NN>-<label>.<ext>`
@@ -116,8 +153,8 @@ recurring.
 | `<VideoPlayer type="video" src=… />` | video | src **must be `.mp4`** (Safari won't play `.webm`); host on Firebase |
 | `SandboxEmbed` (frontmatter `embed`) | live demo + device facades | facade posters via `embedPosterDesktop/Tablet/Mobile` — also Firebase URLs |
 
-All of these render as raw `<img>`/`<video>`/`<iframe>` with the remote `src` on
-deploy, so all obey the one rule.
+Images go through `/api/media`; videos and iframes use the remote `src` as it is.
+All of them read from Storage, so all obey the one rule.
 
 ### The exception: the home hero (`/api/hero-media/[file]`)
 
@@ -136,8 +173,9 @@ both verified with curl:
   `immutable` Cache-Control that the browser and the CDN honour, so object
   names must stay immutable: a changed image gets a new label.
 
-The second point applies to every image on the site. Fixing it at the source
-(Cache-Control metadata on upload in `scripts/upload-media.mjs`) is an open
+The second point applies to every file on the site. Images are covered by
+`/api/media` (above); videos still come from Storage uncached. Fixing it at the
+source (Cache-Control metadata on upload in `scripts/upload-media.mjs`) is an open
 follow-up.
 
 ---
@@ -146,8 +184,8 @@ follow-up.
 
 - **Static:** `.jpg` (photos/screenshots) or `.png` (UI w/ text or transparency).
 - **Video:** `.mp4` (H.264) — **not `.webm`** (no Safari). Convert before upload.
-- Keep files reasonable (screenshots ≤ ~1 MB) — they're served **raw** (no
-  optimization on deploy).
+- Upload images at full quality, up to 3840px wide: they are resized on the way
+  out. Keep animations and videos small, since those are served as they are.
 
 ---
 
@@ -177,7 +215,9 @@ already correct; they just 404 until the upload runs.
 - Use a local `public/…` path in **committed content** (404s on deploy).
 - Assume "renders locally" ⇒ "renders deployed" — always `curl` the URL.
 - Use `.webm` for `VideoPlayer` (Safari).
-- Rely on `/_next/image` / next-image optimization on the deploy.
+- Rely on `/_next/image` on the deploy, or remove `loader: "custom"` from
+  `next.config.ts` (App Hosting then switches resizing off).
+- Overwrite a file without bumping `?v=` (the old one stays cached for a week).
 
 ---
 
@@ -204,7 +244,10 @@ already correct; they just 404 until the upload runs.
 LIVE=https://daechankimdesign-website--daechankimdesign-2026.us-east4.hosted.app
 curl -s -o /dev/null -w "%{http_code}\n" "$LIVE/_next/image?url=%2Fnext.svg&w=64&q=75"  # 404 → optimizer off
 curl -s -o /dev/null -w "%{http_code}\n" "$LIVE/next.svg"                                # 404 → public/ not served
-curl -s "$LIVE/" | grep -c "/_next/image"                                               # 0   → raw srcs only
+curl -s "$LIVE/" | grep -c "/_next/image"                                               # 0   → optimizer never used
+curl -s "$LIVE/about" | grep -c "/api/media"                                            # 1+  → our loader is on
+curl -sI "$LIVE/api/media/about/portrait.png?w=480" | grep -iE "content-type|cache"     # image/webp; a second run: cdn hit
 ```
 
-_Verified 2026-07-04 against the live App Hosting deploy._
+_First three verified 2026-07-04 against the live App Hosting deploy. The two
+`/api/media` lines are still to be run after its first deploy._

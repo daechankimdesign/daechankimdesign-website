@@ -3,6 +3,7 @@
 import { useRef, type CSSProperties } from "react";
 import { motion, useInView, type Variants } from "framer-motion";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import { MediaImg } from "../MediaImage";
 import { ProgressiveImage } from "../ProgressiveImage";
 import { EASE_OUT, DURATION } from "@/lib/motion";
 
@@ -189,13 +190,23 @@ export function ImageFrame({
   const growStyle = (item: FrameItem) =>
     ({ "--frame-grow": String(item.width / item.height) }) as CSSProperties;
 
+  // How wide each card is drawn, so it loads sharp but no larger: its share of
+  // the row (720px is the panel's inside in the 800px column), by aspect as the
+  // row itself divides, or half of a grid.
+  const aspects = items.reduce((sum, item) => sum + item.width / item.height, 0);
+  const track = background ? foregroundWidth : Math.min(maxWidth ?? 720, 720);
+  const sizesFor = (item: FrameItem) => {
+    const share = columns ? 1 / columns : item.width / item.height / aspects;
+    return `(max-width: 640px) ${row ? Math.ceil(share * 100) : 100}vw, ${Math.ceil(track * share)}px`;
+  };
+
   const progressive = (item: FrameItem) => (
     <ProgressiveImage
       src={item.src}
       alt={item.alt}
       width={item.width}
       height={item.height}
-      sizes="(max-width: 640px) 100vw, 400px"
+      sizes={sizesFor(item)}
     />
   );
 
@@ -219,9 +230,9 @@ export function ImageFrame({
         <figure className="my-8">
           <div className="relative flex items-center justify-center overflow-hidden rounded-3xl p-8 sm:p-14">
             <div aria-hidden className="absolute inset-0">
-              {/* eslint-disable-next-line @next/next/no-img-element -- decorative blurred backdrop; the optimizer is off on deploy and next/image adds no value here */}
-              <img
+              <MediaImg
                 src={background.src}
+                mediaWidth={1920}
                 alt=""
                 className="h-full w-full scale-110 object-cover"
                 style={{ filter: BG_BLUR }}
@@ -256,13 +267,9 @@ export function ImageFrame({
           viewport={BG_VIEWPORT}
         >
           <div aria-hidden className="absolute inset-0">
-            {/* eslint-disable-next-line @next/next/no-img-element -- decorative blurred backdrop; the optimizer is off on deploy and next/image adds no value here */}
-            <motion.img
-              src={background.src}
-              alt=""
-              variants={BACKDROP_VARIANTS}
-              className="h-full w-full object-cover"
-            />
+            <motion.div variants={BACKDROP_VARIANTS} className="h-full w-full">
+              <MediaImg src={background.src} mediaWidth={1920} alt="" className="h-full w-full object-cover" />
+            </motion.div>
             {scrim}
           </div>
           <div className={foregroundClass} style={foregroundStyle}>

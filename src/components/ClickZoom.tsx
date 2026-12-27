@@ -59,11 +59,30 @@ export function ClickZoom({
     inner.style.transformOrigin = `${x}% ${y}%`;
   };
 
+  // Ask for the image at its zoomed size, or the zoom would only enlarge the
+  // copy that fits the page. It loads off to the side first: changing `sizes`
+  // straight away would blank the image until the larger one arrived.
+  const sharpen = (inner: HTMLDivElement) => {
+    const sizes = `${Math.ceil(inner.offsetWidth * zoomScale)}px`;
+    for (const img of inner.querySelectorAll<HTMLImageElement>("img[srcset]")) {
+      const large = new Image();
+      large.sizes = sizes;
+      large.srcset = img.srcset;
+      large.decode().then(
+        () => {
+          img.sizes = sizes;
+        },
+        () => {}, // keep the one already showing
+      );
+    }
+  };
+
   const handleClick = (e: React.MouseEvent) => {
     const next = !zoomed;
     // Focus the new zoom on the click point before scaling in.
     if (next) setOrigin(e.clientX, e.clientY);
     if (innerRef.current) {
+      if (next) sharpen(innerRef.current);
       innerRef.current.style.transform = next ? `scale(${zoomScale})` : "scale(1)";
     }
     setZoomed(next);

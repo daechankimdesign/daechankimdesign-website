@@ -1,3 +1,6 @@
+import { LazyVideo } from "../LazyVideo";
+import { MediaImg } from "../MediaImage";
+
 type VideoPlayerProps = {
   /** gif: a real .gif · video: CDN .mp4/.webm (autoplay loop muted) · embed: YouTube/Vimeo */
   type: "gif" | "video" | "embed";
@@ -20,19 +23,16 @@ export function VideoPlayer({
 
   if (type === "gif") {
     media = (
-      // eslint-disable-next-line @next/next/no-img-element -- animated GIFs aren't optimized by next/image
-      <img src={src} alt={caption ?? ""} loading="lazy" className="h-auto w-full" />
+      <MediaImg src={src} mediaWidth={1280} alt={caption ?? ""} loading="lazy" className="h-auto w-full" />
     );
   } else if (type === "video") {
     media = (
-      <video
+      <LazyVideo
         src={src}
         poster={poster}
-        autoPlay
-        loop
-        muted
-        playsInline
         className="h-auto w-full"
+        // Holds the space until the video loads; `auto` then uses its real shape.
+        style={{ aspectRatio: `auto ${width} / ${height}` }}
       />
     );
   } else {
