@@ -168,7 +168,7 @@ export function SideDocumentTab({
 
   return (
     <motion.nav
-      aria-label="Table of contents"
+      aria-label={t("contents")}
       className="flex flex-col gap-6"
       // Supporting chrome — settles in LAST, after header and body. Shared
       // tokens (see src/lib/motion.ts); inert under reduced motion. Opacity ONLY

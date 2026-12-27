@@ -21,7 +21,10 @@
     "theme": "Tema",
     "themeDevice": "Tema del dispositivo",
     "themeLight": "Tema claro",
-    "themeDark": "Tema oscuro"
+    "themeDark": "Tema oscuro",
+    "primary": "Menú principal",
+    "contents": "Índice",
+    "sideMenu": "Menú lateral"
   },
   "Language": {
     "label": "Idioma"
@@ -50,7 +53,15 @@
     "play": "Haz clic para reproducir",
     "pause": "Haz clic para pausar",
     "launchDemo": "Abrir la demo interactiva",
-    "launchHint": "Haz clic para ejecutarla"
+    "launchHint": "Haz clic para ejecutarla",
+    "deviceSize": "Tamaño del dispositivo en la vista previa",
+    "desktop": "Escritorio",
+    "tablet": "Tableta",
+    "mobile": "Móvil",
+    "newTab": "Abrir en otra pestaña",
+    "demo": "Demo interactiva",
+    "paymentAmount": "Importe del pago",
+    "zetoWriting": "Zeto AI está escribiendo"
   },
   "Content": {
     "updated": "Actualizado"
@@ -83,7 +94,8 @@
   },
   "Letter": {
     "cta": "Carta de amor al diseño",
-    "open": "Abrir la carta de amor al diseño"
+    "open": "Abrir la carta de amor al diseño",
+    "close": "Cerrar la carta"
   },
   "Resume": {
     "label": "Currículum",
@@ -156,5 +168,10 @@
   "Meta": {
     "description": "Hola, soy Daechan. Investigo, diseño y lanzo productos de principio a fin con las últimas herramientas de IA.",
     "work": "Proyectos y experimentos de Daechan Kim en diseño de producto, diseño de servicios y desarrollo con IA."
+  },
+  "Clip": {
+    "pause": "Pausar el clip",
+    "play": "Reproducir el clip",
+    "embed": "Video incrustado"
   }
 }

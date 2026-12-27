@@ -216,11 +216,11 @@ export function WorkBoardClient({
           here; the disciplines move to the bottom-left pill when FILTER_BUTTON. */}
       {/* The filters are part of the page and scroll away with it: a row above the
           grid, and at lg a column beside its top. */}
-      <aside className="lg:order-first lg:w-48 lg:shrink-0">
+      <aside aria-label={labels.filterBy} className="lg:order-first lg:w-48 lg:shrink-0">
         <motion.div
           key={motionKey(reduce)}
           role="group"
-          aria-label="Filter work"
+          aria-label={labels.filterBy}
           className={`flex flex-col ${paper ? "pp-filter" : ""}`}
           initial={reduce ? false : { opacity: 0, y: 8 }}
           animate={reduce ? undefined : { opacity: 1, y: 0 }}

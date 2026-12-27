@@ -101,7 +101,7 @@ function Placeholder({ lang, label }: { lang: ResumeLang; label?: string }) {
       className="flex w-full items-center justify-center"
       style={{ aspectRatio: `${w} / ${h}` }}
     >
-      {label ? <span className="text-note text-fg-subtle">{label}</span> : null}
+      {label ? <span className="text-note text-fg-muted">{label}</span> : null}
     </div>
   );
 }

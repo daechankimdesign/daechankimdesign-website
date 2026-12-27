@@ -2,13 +2,17 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
+import { ClipButton, useClip } from "../ClipButton";
 
 type Explanation = { title: string; paragraphs: string[]; sources: string[] };
 
 // Highlight colours from the Zeto chat screens.
 const MARK = { o: "#fdba8c", g: "#86e5a8" } as const;
 const GREEN = "#22c55e";
+// The same green, dark enough to read as text on the light screen.
+const GREEN_TEXT = "#15803d";
 
 /** "[[o:text]]" or "[[g:text]]" marks a figure, orange (cost) or green (saving). */
 const parse = (text: string) =>
@@ -29,7 +33,7 @@ const words = (paragraphs: string[]) =>
   );
 
 const Zt0 = () => (
-  <span className="font-black tracking-tight" style={{ color: GREEN }}>
+  <span className="font-black tracking-tight" style={{ color: GREEN_TEXT }}>
     zt0
   </span>
 );
@@ -46,7 +50,7 @@ type Phase = "idle" | "explain" | "typing" | "sent" | "thinking" | "answer" | "d
  * bubble, a short thinking beat, then the answer streaming in word by word with
  * its figures marked, ending in the action it recommends. The view keeps the
  * newest line in sight, as a chat does. It loops: the finished chat holds for a
- * few seconds, clears, and plays again while it stays in view. Light UI in both site themes. Reduced motion: the finished chat, still.
+ * few seconds, clears, and plays again while it stays in view. Light UI in both site themes. Reduced motion: the finished chat, still, until it is started.
  */
 export function ZetoChat({
   explanation,
@@ -63,7 +67,11 @@ export function ZetoChat({
   /** The button the answer ends in, e.g. "Update payment to $400". */
   action?: string;
 }) {
+  const t = useTranslations("Story");
   const reduce = useReducedMotion();
+  const { playing: on, chosen, toggle } = useClip();
+  // Reduced motion: the finished chat, until the reader starts it.
+  const still = reduce && !chosen;
   const ref = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.45 });
@@ -92,7 +100,7 @@ export function ZetoChat({
   // The script. Every state change runs from a timer, so a new run simply
   // replaces the old one when the chat re-enters view.
   useEffect(() => {
-    if (reduce || !inView) return;
+    if (!on || !inView) return;
     const timers: ReturnType<typeof setTimeout>[] = [];
     const at = (ms: number, fn: () => void) => timers.push(setTimeout(fn, ms));
     // A beat first, so the screen's entrance lands before the chat begins.
@@ -132,12 +140,12 @@ export function ZetoChat({
     });
     at(t + 450, () => setRun((n) => n + 1));
     return () => timers.forEach(clearTimeout);
-  }, [inView, reduce, question.length, total, run, answer.length]);
+  }, [inView, on, question.length, total, run, answer.length]);
 
-  const finished = reduce || phase === "done";
+  const finished = still || phase === "done";
   const show = (p: Phase) => {
     const order: Phase[] = ["idle", "explain", "typing", "sent", "thinking", "answer", "done"];
-    return reduce || order.indexOf(phase) >= order.indexOf(p);
+    return still || order.indexOf(phase) >= order.indexOf(p);
   };
   const visibleWords = finished ? total : shownWords;
 
@@ -190,11 +198,11 @@ export function ZetoChat({
         };
 
   return (
-    <div ref={ref} className="pg-plain my-10 flex justify-center px-4 py-8 sm:py-10">
+    <div ref={ref} className="pg-plain relative my-10 flex justify-center px-4 py-8 sm:py-10">
       <motion.div key={motionKey(reduce)} {...entrance} className="pg-screen flex flex-col">
         {/* Sheet header */}
         <div className="flex items-center justify-between px-5 pt-5 pb-2">
-          <p className="text-[16px] font-semibold" style={{ color: GREEN }}>
+          <p className="text-[16px] font-semibold" style={{ color: GREEN_TEXT }}>
             <Zt0 /> Zeto AI
           </p>
           <svg aria-hidden width="14" height="14" viewBox="0 0 12 12" stroke="#6f6f6f" strokeWidth="1.4" strokeLinecap="round">
@@ -223,7 +231,7 @@ export function ZetoChat({
                 </p>
               ))}
               <p className="mt-3 flex flex-wrap items-center gap-1.5 text-[10px] text-[#6f6f6f]">
-                Sources:
+                <span lang="en">Sources:</span>
                 {explanation.sources.map((s) => (
                   <span key={s} className="rounded-[2px] px-1 text-[#1e1e1e]" style={{ background: MARK.g }}>
                     {s}
@@ -246,14 +254,16 @@ export function ZetoChat({
               <p className="flex items-center gap-2 text-[11px] text-[#6f6f6f]">
                 <Zt0 /> {basedOn}
               </p>
-              {phase === "thinking" && !reduce ? (
-                <div className="mt-3 flex gap-1" aria-label="Zeto AI is writing">
+              {phase === "thinking" && !still ? (
+                <div className="mt-3 flex gap-1">
+                  {/* Text, so the live region above reads it out. */}
+                  <span className="sr-only">{t("zetoWriting")}</span>
                   {[0, 1, 2].map((d) => (
                     <motion.span
                       key={d}
                       className="h-1.5 w-1.5 rounded-full bg-[#9aa1a9]"
-                      animate={{ opacity: [0.3, 1, 0.3], y: [0, -2, 0] }}
-                      transition={{ duration: 0.9, repeat: Infinity, delay: d * 0.15 }}
+                      animate={on && !reduce ? { opacity: [0.3, 1, 0.3], y: [0, -2, 0] } : { opacity: 1, y: 0 }}
+                      transition={on && !reduce ? { duration: 0.9, repeat: Infinity, delay: d * 0.15 } : { duration: 0 }}
                     />
                   ))}
                 </div>
@@ -265,7 +275,7 @@ export function ZetoChat({
 
           {/* The action arrives once the highlights have swept in (each paragraph
               120ms apart, 500ms long), so the figures are read before the button. */}
-          {(reduce || cta) && action ? (
+          {(still || cta) && action ? (
             <motion.div {...fade()}>
               <div className="mt-5 flex h-10 items-center justify-center rounded-xl bg-[#1e1e1e] text-[13px] font-semibold text-white">
                 {action}
@@ -281,10 +291,10 @@ export function ZetoChat({
               {phase === "typing" ? (
                 <>
                   {question.slice(0, typed)}
-                  <span className="ml-px inline-block h-4 w-px translate-y-0.5 animate-pulse bg-[#1e1e1e]" />
+                  <span className={`ml-px inline-block h-4 w-px translate-y-0.5 bg-[#1e1e1e] ${on && !reduce ? "animate-pulse" : ""}`} />
                 </>
               ) : (
-                <span className="text-[#9aa1a9]">| Ask Zeto AI</span>
+                <span lang="en" className="text-[#6f6f6f]">| Ask Zeto AI</span>
               )}
             </p>
             <motion.span
@@ -299,9 +309,10 @@ export function ZetoChat({
               </svg>
             </motion.span>
           </div>
-          <p className="mt-2 text-center text-[9px] text-[#8a8a8a]">Zeto AI is an artificial intelligence and can make mistakes.</p>
+          <p lang="en" className="mt-2 text-center text-[9px] text-[#6f6f6f]">Zeto AI is an artificial intelligence and can make mistakes.</p>
         </div>
       </motion.div>
+      <ClipButton playing={on} onToggle={toggle} />
     </div>
   );
 }

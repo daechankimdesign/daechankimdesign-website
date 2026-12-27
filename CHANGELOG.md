@@ -50,6 +50,50 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
+### 2026-12-27: Readable text, pause buttons and translated labels (issue 97, awaiting owner review)
+
+- **Contrast.** Two new tokens, `danger` for error text and `control` for the line or dot
+  that shows a control. Every text that failed now passes 4.5:1, and every control 3:1:
+
+  | Item | Light before | Light after | Dark before | Dark after |
+  |---|---|---|---|---|
+  | Password error | 5.20 | 5.20 | 3.18 | 7.12 |
+  | Password hint | 3.24 | 4.80 | 4.40 | 6.80 |
+  | Password line | 1.35 | 3.30 | 1.44 | 3.66 |
+  | Collapsed nav dots | 1.23 | 3.30 | 1.24 | 3.66 |
+  | Footer time zone | 3.13 | 6.61 | 3.41 | 7.44 |
+  | Gallery photo count | 2.00 | 4.80 | 3.12 | 6.80 |
+  | Resume error | 2.00 | 4.80 | 3.12 | 6.80 |
+  | Demo size icons, not selected | 2.44 | 3.22 | over 3 | 4.38 |
+  | VendorPass "Tier 1" and "Tier 2" | 4.35 | 6.33 | 3.59 | 5.22 |
+  | VendorPass "Tier 3" | 4.31 | 6.32 | 3.55 | 5.20 |
+  | Zeto chat green text | 2.18 | 4.79 | 2.18 | 4.79 |
+  | Zeto chat field hint | 2.49 | 4.80 | 2.49 | 4.80 |
+  | Zeto chat small print | 3.30 | 4.80 | 3.30 | 4.80 |
+  | Zeto payment green text | 3.15 | 4.79 | 3.15 | 4.79 |
+
+  The Zeto screens are light in both themes. The gallery count and resume error are
+  computed from the colours, not read off the page. The "|" in the footer stays faint:
+  it is decoration.
+- **More contrast.** When the device asks for it, quiet text turns to full ink and
+  hairlines get darker.
+- **Pause buttons.** Every looping clip has a small button in its corner (`ClipButton.tsx`):
+  article videos, the VendorPass GIF, the research board, and the two Zeto screens. It
+  works by mouse, touch and keyboard. Under reduced motion clips start still and can be
+  started. A paused GIF shows its first frame.
+- **Work tiles.** The button lies beside the link, over the picture. With a mouse it shows
+  on hover or focus, and stays while the clip is stopped. On touch it always shows.
+- **Reduced motion.** The nav, theme control and photo gallery no longer slide.
+- **Labels.** The remaining English labels are in the message files. English that stays
+  (the letter, the words in the Zeto screens) is marked as English. The side columns have
+  names. The three trip calendar clips say what they show, with Korean and Spanish in
+  `translation-corrections.json`, so saved translations stay complete.
+- Checked on a production build in Chrome, at desktop and phone sizes, in both themes.
+  Not on an iPhone, in Safari or Firefox, or with a screen reader. Saved translations do
+  not load locally, so the Korean and Spanish clip texts were checked by `npm test` only.
+- For the owner: six clips have no poster (three on the trip calendar, three on Oria), and
+  `vendorpass/search.gif` would pause in place and be smaller as an `.mp4`.
+
 ### 2026-12-27: The endorsement is a sticky note (released)
 
 - The quote on About lies on a square sticky note, with the speaker on the page to its

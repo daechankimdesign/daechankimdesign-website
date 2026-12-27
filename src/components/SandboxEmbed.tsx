@@ -49,7 +49,7 @@ function withCacheBuster(src: string, cb: number): string {
  */
 export function SandboxEmbed({
   src,
-  title = "Interactive demo",
+  title: givenTitle,
   posters,
   poster,
   height = 680,
@@ -61,6 +61,7 @@ export function SandboxEmbed({
   // STALE copy of a just-redeployed demo. A unique query param bypasses that
   // HTTP cache (and any exact-URL service-worker precache) → always the latest.
   const t = useTranslations("Story");
+  const title = givenTitle ?? t("demo");
   const [launchCb, setLaunchCb] = useState(0);
   const anchored = useRef(false);
 
@@ -94,9 +95,9 @@ export function SandboxEmbed({
 
   // Same height for all; width = height × device aspect ratio. Desktop is 16:10.
   const DEVICES = [
-    { key: "desktop", label: "Desktop", ratio: 1.6, Icon: MonitorIcon, frame: "rounded-2xl", screen: "rounded-lg" },
-    { key: "tablet", label: "Tablet", ratio: 0.75, Icon: TabletIcon, frame: "rounded-[1.75rem]", screen: "rounded-xl" },
-    { key: "mobile", label: "Mobile", ratio: 0.5, Icon: PhoneIcon, frame: "rounded-[2.5rem]", screen: "rounded-[1.6rem]" },
+    { key: "desktop", label: t("desktop"), ratio: 1.6, Icon: MonitorIcon, frame: "rounded-2xl", screen: "rounded-lg" },
+    { key: "tablet", label: t("tablet"), ratio: 0.75, Icon: TabletIcon, frame: "rounded-[1.75rem]", screen: "rounded-xl" },
+    { key: "mobile", label: t("mobile"), ratio: 0.5, Icon: PhoneIcon, frame: "rounded-[2.5rem]", screen: "rounded-[1.6rem]" },
   ] as const;
 
   const current = DEVICES.find((d) => d.key === device) ?? DEVICES[0];
@@ -191,7 +192,7 @@ export function SandboxEmbed({
       >
         <div
           role="group"
-          aria-label="Preview device size"
+          aria-label={t("deviceSize")}
           className="hidden items-center gap-3 sm:flex"
         >
           {DEVICES.map((d) => {
@@ -207,7 +208,7 @@ export function SandboxEmbed({
                 // 34 x 44 px to press: as wide as the row allows. The negative margin
                 // keeps the icons where they were.
                 className={`-mx-1.5 -my-[11px] px-2.5 py-[15px] text-fg transition-opacity ${
-                  active ? "opacity-100" : "opacity-40 hover:opacity-70"
+                  active ? "opacity-100" : "opacity-50 hover:opacity-75"
                 }`}
               >
                 <d.Icon />
@@ -223,7 +224,7 @@ export function SandboxEmbed({
           // A taller target in the same place.
           className="text-note -my-3 inline-flex items-center gap-1 py-3 text-fg-muted transition-colors hover:text-fg"
         >
-          Open in new tab
+          {t("newTab")}
           <ArrowUpRight />
         </a>
       </div>

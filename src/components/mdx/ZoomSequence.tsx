@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useNear } from "@/lib/useNear";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import { ClipButton, useClip } from "../ClipButton";
 import { MediaImg } from "../MediaImage";
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -32,7 +33,9 @@ const INTRO_HOLD = 2000;
  *
  * It plays by itself while in view, looping. A timed pill in the corner shows
  * the step and fills over its time. A click pauses, and another plays again;
- * on hover a small line above the dots says which (the step label stays). Reduced motion: the last step, still.
+ * on hover a small line above the dots says which (the step label stays). The
+ * button in the other corner does the same, for the keyboard too. Reduced motion:
+ * the last step, still, until it is started.
  *
  * `intro` adds an intro step at the start of every loop: one image (the
  * interview calls) fades in over the empty board and fades out in place
@@ -68,15 +71,18 @@ export function ZoomSequence({
   const last = Math.max(0, steps.length - 1);
   const [step, setStep] = useState(0);
   const [inView, setInView] = useState(false);
-  const [held, setHeld] = useState(false);
+  const { playing: on, chosen, toggle } = useClip();
   const [hover, setHover] = useState(false);
   // Bumped on every step change, to restart the pill's fill.
   const [run, setRun] = useState(0);
   const [size, setSize] = useState({ w: 0, h: 0 });
   // The first frame is placed without a move; later ones animate.
   const [ready, setReady] = useState(false);
-  const shown = reduce ? last : step;
-  const playing = !reduce && inView && !held && steps.length > 1;
+  // Reduced motion: the last step, still, until the reader starts it. Then the steps
+  // change without the camera move.
+  const still = reduce && !chosen;
+  const shown = still ? last : step;
+  const playing = on && inView && steps.length > 1;
 
   useLayoutEffect(() => {
     const el = stage.current;
@@ -119,7 +125,7 @@ export function ZoomSequence({
   const animate = ready && !reduce;
   // The intro image shows on the intro step while the figure is in view. Coming
   // back around the loop, it waits for the last step's layers to fade out first.
-  const introOn = hasIntro && !reduce && ready && inView && shown === 0;
+  const introOn = hasIntro && !still && ready && inView && shown === 0;
   const introWait = run > 0 ? 0.7 : 0.15;
 
   return (
@@ -129,7 +135,7 @@ export function ZoomSequence({
         ref={stage}
         className="relative aspect-[16/10] cursor-pointer overflow-hidden"
         style={{ background }}
-        onClick={() => setHeld((h) => !h)}
+        onClick={toggle}
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
       >
@@ -207,9 +213,9 @@ export function ZoomSequence({
             <p
               aria-hidden
               className="text-[10px] leading-tight font-medium whitespace-nowrap text-[#6f6f6f] transition-opacity duration-[250ms]"
-              style={{ opacity: hover && !reduce ? 1 : 0 }}
+              style={{ opacity: hover ? 1 : 0 }}
             >
-              {t(held ? "play" : "pause")}
+              {t(on ? "pause" : "play")}
             </p>
             <div className="flex w-full gap-1" aria-hidden>
               {steps.map((s, n) => (
@@ -218,7 +224,7 @@ export function ZoomSequence({
                   className="relative h-2 shrink-0 basis-2 overflow-hidden rounded-full bg-[#d9d9d9] transition-[flex-grow] duration-[450ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
                   style={{ flexGrow: n === shown ? 1 : 0 }}
                 >
-                  {n === shown && !reduce ? (
+                  {n === shown && !still ? (
                     <i
                       key={run}
                       className="absolute inset-y-0 left-0 rounded-full bg-[#1e1e1e]"
@@ -250,6 +256,7 @@ export function ZoomSequence({
             </p>
           </div>
         ) : null}
+        {steps.length > 1 ? <ClipButton playing={on} onToggle={toggle} /> : null}
       </div>
       {caption ? <figcaption className="text-note mt-2 text-fg-muted">{caption}</figcaption> : null}
     </figure>

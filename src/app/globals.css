@@ -22,6 +22,8 @@
   --color-fg: #1e1e1e; /* primary text / ink */
   --color-fg-muted: #6f6f6f; /* secondary text, inactive nav, meta values */
   --color-fg-subtle: #b3b3b3; /* tertiary / disabled */
+  --color-danger: #c0392b; /* error text */
+  --color-control: #8a8a8a; /* the line or dot that shows a control: 3:1 */
   --color-hairline: #d9d9d9; /* hairline borders */
   --color-hairline-faint: #ececec; /* barely-there edge on floating pills */
   --color-surface: #e3e3e3; /* active pill / raised surface */
@@ -94,6 +96,8 @@
   --dark-fg: #e8e6e3;
   --dark-fg-muted: #a5a29d;
   --dark-fg-subtle: #6b6863;
+  --dark-danger: #f08a7e;
+  --dark-control: #76736e;
   --dark-hairline: #383633;
   --dark-hairline-faint: #2c2a28;
   --dark-surface: #2e2c29;
@@ -121,6 +125,8 @@
   --color-fg: var(--dark-fg);
   --color-fg-muted: var(--dark-fg-muted);
   --color-fg-subtle: var(--dark-fg-subtle);
+  --color-danger: var(--dark-danger);
+  --color-control: var(--dark-control);
   --color-hairline: var(--dark-hairline);
   --color-hairline-faint: var(--dark-hairline-faint);
   --color-surface: var(--dark-surface);
@@ -142,7 +148,9 @@
     --color-fg: var(--dark-fg);
     --color-fg-muted: var(--dark-fg-muted);
     --color-fg-subtle: var(--dark-fg-subtle);
-    --color-hairline: var(--dark-hairline);
+    --color-danger: var(--dark-danger);
+  --color-control: var(--dark-control);
+  --color-hairline: var(--dark-hairline);
     --color-hairline-faint: var(--dark-hairline-faint);
     --color-surface: var(--dark-surface);
     --color-surface-subtle: var(--dark-surface-subtle);
@@ -155,6 +163,19 @@
     --hl: var(--dark-hl);
     --glow: var(--dark-glow);
   }
+}
+/* The device asks for more contrast: quiet text becomes full ink, and lines that
+   were barely there become visible. The footer and the paper pieces set their own
+   colours, so they repeat this where they do. */
+@media (prefers-contrast: more) {
+  :root:root {
+    --color-fg-muted: var(--color-fg);
+    --color-control: var(--color-fg);
+    --color-hairline: #767676;
+    --color-hairline-faint: #767676;
+    --color-hairline-panel: #767676;
+  }
+  .surface-invert.surface-invert.surface-invert.surface-invert { --color-fg-muted: var(--color-fg); }
 }
 
 /* ============================================================================

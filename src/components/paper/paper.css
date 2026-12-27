@@ -73,7 +73,8 @@
 }
 .pp-print::after { content: ""; position: absolute; inset: var(--b); box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.12); pointer-events: none; }
 @media (hover: hover) {
-  a:hover > .pp-print { transform: translate(-2px, -6px) rotate(0deg) scale(1.012); box-shadow: var(--sh-held); }
+  /* The tile, not its link: the pause button lies beside the link. */
+  .group:hover > a > .pp-print { transform: translate(-2px, -6px) rotate(0deg) scale(1.012); box-shadow: var(--sh-held); }
 }
 a:active > .pp-print { transform: rotate(calc(var(--r) * 0.4deg)) scale(0.997); box-shadow: var(--sh-flat); transition-duration: 0.12s; }
 

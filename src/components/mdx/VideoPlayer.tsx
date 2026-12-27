@@ -1,5 +1,5 @@
-import { LazyVideo } from "../LazyVideo";
-import { MediaImg } from "../MediaImage";
+import { useTranslations } from "next-intl";
+import { Clip } from "./Clip";
 
 type VideoPlayerProps = {
   /** gif: a real .gif · video: CDN .mp4/.webm (autoplay loop muted) · embed: YouTube/Vimeo */
@@ -7,6 +7,8 @@ type VideoPlayerProps = {
   src: string;
   poster?: string;
   caption?: string;
+  /** What a silent clip shows, when no caption says it. */
+  alt?: string;
   width?: number;
   height?: number;
 };
@@ -16,24 +18,16 @@ export function VideoPlayer({
   src,
   poster,
   caption,
+  alt,
   width = 1600,
   height = 900,
 }: VideoPlayerProps) {
+  const t = useTranslations("Clip");
   let media: React.ReactNode;
 
-  if (type === "gif") {
+  if (type !== "embed") {
     media = (
-      <MediaImg src={src} mediaWidth={1280} alt={caption ?? ""} loading="lazy" className="h-auto w-full" />
-    );
-  } else if (type === "video") {
-    media = (
-      <LazyVideo
-        src={src}
-        poster={poster}
-        className="h-auto w-full"
-        // Holds the space until the video loads; `auto` then uses its real shape.
-        style={{ aspectRatio: `auto ${width} / ${height}` }}
-      />
+      <Clip type={type} src={src} poster={poster} label={alt ?? caption} width={width} height={height} />
     );
   } else {
     media = (
@@ -43,7 +37,7 @@ export function VideoPlayer({
       >
         <iframe
           src={src}
-          title={caption ?? "Embedded video"}
+          title={alt ?? caption ?? t("embed")}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
           loading="lazy"
