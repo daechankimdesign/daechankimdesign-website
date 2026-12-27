@@ -50,7 +50,7 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
-### 2026-12-27: Readable text, pause buttons and translated labels (issue 97, awaiting owner review)
+### 2026-12-27: Readable text, pause buttons and translated labels (issue 97, released)
 
 - **Contrast.** Two new tokens, `danger` for error text and `control` for the line or dot
   that shows a control. Every text that failed now passes 4.5:1, and every control 3:1:
