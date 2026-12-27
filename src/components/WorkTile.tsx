@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
-import { useReducedMotion } from "@/lib/useReducedMotion";
+import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
 import { Link } from "@/i18n/navigation";
 import { Bookmark, FlaskSolid } from "iconoir-react";
 import { LazyVideo } from "./LazyVideo";
 import { ProgressiveImage } from "./ProgressiveImage";
 import { drawHighlight } from "@/lib/highlight";
 import type { BoardItem, Span } from "@/lib/mdx";
-import posthog from "posthog-js";
+import posthog from "@/lib/analytics";
 
 const isVideo = (src: string) => /\.mp4($|\?)/i.test(src);
 
@@ -124,7 +124,10 @@ export function WorkTile({
       >
         {video ? (
           <LazyVideo
-            src={video}
+            // Reduced motion: the poster only. A new element, because taking the
+            // source away does not stop one that is already playing.
+            key={motionKey(reduce)}
+            src={reduce && still ? undefined : video}
             poster={still}
             // The poster already shows, so the video can wait until it is seen.
             margin="0px"

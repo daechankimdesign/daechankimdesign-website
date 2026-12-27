@@ -20,6 +20,7 @@
  *  7. No breeze: it settles still and stops rendering.
  */
 import * as THREE from "three";
+import { compileAhead } from "./compileAhead";
 import { seeded } from "./seeded";
 
 const CARD = [1.6, 2.25] as const;
@@ -209,7 +210,7 @@ const buildBandGeometry = (count: number) => {
 };
 
 // A small studio of emissive panels, baked to an environment map.
-const buildEnvironment = (renderer: THREE.WebGLRenderer) => {
+const createStudio = (renderer: THREE.WebGLRenderer) => {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0.035, 0.035, 0.04);
   const geometry = new THREE.PlaneGeometry(1, 1);
@@ -233,11 +234,14 @@ const buildEnvironment = (renderer: THREE.WebGLRenderer) => {
   panel(0.5, [0, -7, 1], [16, 6]);
   panel(0.9, [8, 0, -2], [4, 10]);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const target = pmrem.fromScene(scene, 0.035);
-  pmrem.dispose();
-  geometry.dispose();
-  materials.forEach((m) => m.dispose());
-  return target;
+  return {
+    bake: () => pmrem.fromScene(scene, 0.035),
+    dispose: () => {
+      pmrem.dispose();
+      geometry.dispose();
+      materials.forEach((m) => m.dispose());
+    },
+  };
 };
 
 // ── Textures ─────────────────────────────────────────────────────────────────
@@ -716,11 +720,11 @@ export async function createLanyard({
   renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.VSMShadowMap;
+  // Reading the shader error log makes the page wait for the GPU. Dev only.
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
 
   const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const scene = new THREE.Scene();
-  const environment = buildEnvironment(renderer);
-  scene.environment = environment.texture;
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
   const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
   keyLight.castShadow = true;
@@ -801,7 +805,6 @@ export async function createLanyard({
 
   const bandGeometry = buildBandGeometry(SAMPLES);
   const band = new THREE.Mesh(bandGeometry, bandMaterial);
-  band.frustumCulled = false;
   scene.add(band);
 
   const clampGroup = new THREE.Group();
@@ -812,6 +815,8 @@ export async function createLanyard({
   scene.add(clampGroup);
   const meshes = [bodyMesh, frontMesh, backMesh, ring, band, clampMesh, eyelet];
   meshes.forEach((m) => (m.castShadow = true));
+  // Always drawn, so the rehearsal below sees every one of them.
+  [...meshes, wallPlane].forEach((m) => (m.frustumCulled = false));
 
   const sim = createSimulation();
   const restAnchor = new THREE.Vector3();
@@ -1186,9 +1191,26 @@ export async function createLanyard({
     if (!parRaf) parRaf = requestAnimationFrame(parallax);
   };
 
-  // Compile every shader before the first frame (in parallel where the driver
-  // allows), so the hero's animation doesn't hitch when the card arrives.
+  // Compile every shader before the first frame, so the hero's animation doesn't
+  // hitch when the card arrives. nextTask lets the page draw between the steps.
+  const nextTask = () => new Promise((r) => setTimeout(r));
+  const studio = createStudio(renderer);
+  await nextTask();
+  try {
+    await compileAhead(renderer, scene, () => {
+      const draft = studio.bake();
+      scene.environment = draft.texture;
+      renderer.render(scene, camera);
+      draft.dispose();
+    });
+  } catch (err) {
+    console.warn("ID card: shaders compile on first use instead.", err);
+  }
+  const environment = studio.bake();
+  scene.environment = environment.texture;
+  studio.dispose();
   await renderer.compileAsync(scene, camera);
+  await nextTask();
 
   hero.addEventListener("pointerdown", onDown, true);
   hero.addEventListener("pointermove", onMove);

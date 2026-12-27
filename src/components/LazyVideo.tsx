@@ -17,7 +17,8 @@ export function LazyVideo({
   className,
   style,
 }: {
-  src: string;
+  /** Leave out to show only the poster. */
+  src?: string;
   poster?: string;
   /** How far from the viewport the video starts to load. */
   margin?: string;
@@ -28,19 +29,22 @@ export function LazyVideo({
   const ref = useRef<HTMLVideoElement>(null);
   const posterNear = useNear(ref, "100% 0px");
   const near = useNear(ref, margin);
+  const shared = { loop: true, muted: true, playsInline: true, "aria-label": label, className, style };
   return (
-    <video
-      ref={ref}
-      src={near ? src : undefined}
-      // `still`: a tile's poster can be its animated thumbnail.
-      poster={poster && posterNear ? mediaUrl(poster, 1280, true) : undefined}
-      autoPlay
-      loop
-      muted
-      playsInline
-      aria-label={label}
-      className={className}
-      style={style}
-    />
+    <>
+      <video
+        {...shared}
+        ref={ref}
+        src={near ? src : undefined}
+        // `still`: a tile's poster can be its animated thumbnail.
+        poster={poster && posterNear ? mediaUrl(poster, 1280, true) : undefined}
+        autoPlay
+      />
+      {/* Without scripts nothing can tell when it is near, so it loads at once. */}
+      <noscript>
+        <style>{`video:not([src]){display:none}`}</style>
+        <video {...shared} src={src} poster={poster && mediaUrl(poster, 1280, true)} autoPlay />
+      </noscript>
+    </>
   );
 }

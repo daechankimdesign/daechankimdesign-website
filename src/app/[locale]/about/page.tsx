@@ -1,10 +1,27 @@
-import { setRequestLocale } from "next-intl/server";
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getCompiledPage } from "@/lib/mdx";
+import { pageMetadata } from "@/lib/seo";
 import { ProfileStack } from "@/components/ProfileStack";
 import { TranslationNotice } from "@/components/TranslationNotice";
 import { RevealBlock } from "@/components/mdx/RevealBlock";
 import { PaperPage } from "@/components/paper/PaperPage";
 import { SideDocumentTab } from "@/components/SideDocumentTab";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta" });
+  return pageMetadata({
+    locale,
+    path: "/about",
+    title: (await getTranslations({ locale, namespace: "Nav" }))("about"),
+    description: t("description"),
+  });
+}
 
 export default async function AboutPage({
   params,
@@ -54,7 +71,7 @@ export default async function AboutPage({
         </aside>
 
         {/* Middle: profile image (sticky on desktop), between tab and content */}
-        <aside className="pg-portrait lg:w-56 lg:shrink-0">
+        <div className="pg-portrait lg:w-56 lg:shrink-0">
           {portrait ? (
             <div className="pg-photo mr-auto w-40 lg:mx-0 lg:w-auto lg:max-w-none lg:sticky lg:top-24">
               {/* Fades in with the card beside it (under it, on a phone). */}
@@ -67,7 +84,7 @@ export default async function AboutPage({
               </RevealBlock>
             </div>
           ) : null}
-        </aside>
+        </div>
 
         {/* Right: page content */}
         <div className="pg-main min-w-0 flex-1 content-column">

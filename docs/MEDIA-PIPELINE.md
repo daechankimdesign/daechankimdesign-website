@@ -178,6 +178,17 @@ The second point applies to every file on the site. Images are covered by
 source (Cache-Control metadata on upload in `scripts/upload-media.mjs`) is an open
 follow-up.
 
+### The exception: share cards (`src/content/share/`)
+
+The pictures link previews show are committed JPEGs, 1200x630, imported in
+`src/lib/share-cards.ts`. The build bundles them under `/_next/static/media/`,
+which the deploy does serve, so the `public/` 404s do not apply. The originals
+stay on Storage: `node scripts/make-share-cards.mjs <slug>` reads the project's
+thumbnail and writes the card.
+
+A new project shows the default card until someone runs the script and adds the
+import. After a deploy, `curl` the page's `og:image` URL for `200`.
+
 ---
 
 ## Format & size
@@ -242,8 +253,8 @@ already correct; they just 404 until the upload runs.
 
 ```bash
 LIVE=https://daechankimdesign-website--daechankimdesign-2026.us-east4.hosted.app
-curl -s -o /dev/null -w "%{http_code}\n" "$LIVE/_next/image?url=%2Fnext.svg&w=64&q=75"  # 404 → optimizer off
-curl -s -o /dev/null -w "%{http_code}\n" "$LIVE/next.svg"                                # 404 → public/ not served
+curl -s -o /dev/null -w "%{http_code}\n" "$LIVE/_next/image?url=%2Fabout%2FDaechanKim_ExperienceDesigner_07102026.pdf&w=64&q=75"  # 404 → optimizer off
+curl -s -o /dev/null -w "%{http_code}\n" "$LIVE/about/DaechanKim_ExperienceDesigner_07102026.pdf"  # 404 → public/ not served (200 on 2026-12-27)
 curl -s "$LIVE/" | grep -c "/_next/image"                                               # 0   → optimizer never used
 curl -s "$LIVE/about" | grep -c "/api/media"                                            # 1+  → our loader is on
 curl -sI "$LIVE/api/media/about/portrait.png?w=480" | grep -iE "content-type|cache"     # image/webp; a second run: cdn hit

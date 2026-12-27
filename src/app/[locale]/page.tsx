@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getWorkBoardItems } from "@/lib/mdx";
+import { pageMetadata } from "@/lib/seo";
 import { HeroHeadline, type HeroMedia } from "@/components/HeroHeadline";
 import { WorkBoard } from "@/components/WorkBoard";
 import { HeroDots } from "@/components/paper/HeroDots";
@@ -67,6 +69,20 @@ const heroMedia = (t: Awaited<ReturnType<typeof getTranslations<"Hero">>>): Hero
   },
 });
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta" });
+  return pageMetadata({
+    locale,
+    path: "/",
+    description: t("description"),
+  });
+}
+
 export default async function Home({
   params,
 }: {
@@ -79,7 +95,7 @@ export default async function Home({
 
   return (
     // The page is a sheet of paper; the home footer is the mat under it.
-    <div className="pp-sheet">
+    <main className="pp-sheet">
       <PaperSurfaces />
       <HeroDots until="hero-sentinel" />
       {/* Hero — header lines reveal step by step, then the sub text and CTAs,
@@ -99,6 +115,6 @@ export default async function Home({
       <section id="work" className="container-page scroll-mt-20 pb-16">
         <WorkBoard items={boardItems} showHeading={false} paper />
       </section>
-    </div>
+    </main>
   );
 }

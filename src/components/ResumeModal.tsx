@@ -13,9 +13,10 @@ import {
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
+import { useModalFocus } from "@/lib/useModalFocus";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Xmark, ArrowUpRight, Download } from "iconoir-react";
-import posthog from "posthog-js";
+import posthog from "@/lib/analytics";
 import { RESUME_URLS, resumeLangFor, type ResumeLang } from "@/lib/links";
 import "./resume-sheet.css";
 
@@ -73,6 +74,8 @@ function ResumeModal({ closing, onClose }: { closing: boolean; onClose: () => vo
   const [allPages, setAllPages] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
+  // Before the effects that move focus into the papers.
+  useModalFocus(stageRef, !closing);
   const sheets = useRef<Partial<Record<ResumeLang, HTMLElement | null>>>({});
   const scrollers = useRef<Partial<Record<ResumeLang, HTMLDivElement | null>>>({});
   const lastTop = useRef<Record<ResumeLang, number>>({ en: 0, ko: 0 });
@@ -320,7 +323,6 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
   const [sheet, setSheet] = useState<{ id: number; closing: boolean } | null>(null);
   const isOpen = sheet !== null && !sheet.closing;
   const isClosing = sheet?.closing ?? false;
-  const returnFocus = useRef<HTMLElement | null>(null);
 
   // Lock the PAGE while the sheet is up. This site scrolls on <html> (see
   // globals.css), so locking body overflow alone does not hold — lock
@@ -342,7 +344,6 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
   // Keep the papers mounted while they slide out.
   useEffect(() => {
     if (!isClosing) return;
-    returnFocus.current?.focus({ preventScroll: true });
     const id = setTimeout(() => setSheet(null), EXIT_MS);
     return () => clearTimeout(id);
   }, [isClosing]);
@@ -350,7 +351,6 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
   const close = useCallback(() => setSheet((s) => (s ? { ...s, closing: true } : s)), []);
   const open = useCallback((source: string) => {
     posthog.capture("resume_opened", { source });
-    returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setSheet((s) => ({ id: (s?.id ?? 0) + 1, closing: false }));
   }, []);
   const value = useMemo<ResumeAPI>(() => ({ open, close }), [open, close]);

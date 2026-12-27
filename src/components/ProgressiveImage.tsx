@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { mediaUrl } from "@/lib/media";
 import { useNear } from "@/lib/useNear";
 import { MediaImage } from "./MediaImage";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 type Props = {
   src: string;
@@ -52,6 +53,7 @@ export function ProgressiveImage({
   const imgRef = useRef<HTMLImageElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const near = useNear(boxRef);
+  const reduce = useReducedMotion();
 
   const markLoaded = () => {
     loadedSrcs.add(src);
@@ -68,8 +70,10 @@ export function ProgressiveImage({
   // resized without freezing it. So its first frame shows as a small still, and
   // the animation loads once the box is on screen, then crossfades in over it
   // (the still IS frame 1, so seamless). A static WebP takes the same path.
+  // Under reduced motion the still is all there is, so it comes at full size.
   const isAnimated = /\.(gif|webp)($|\?)/i.test(src);
   if (isAnimated) {
+    const moving = near && !reduce;
     return (
       <div
         ref={boxRef}
@@ -78,15 +82,15 @@ export function ProgressiveImage({
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- one small fixed size; next/image adds no value */}
         <img
-          src={mediaUrl(src, 750, true)}
-          alt={near ? "" : alt}
-          aria-hidden={near}
+          src={mediaUrl(src, reduce ? 1920 : 750, true)}
+          alt={moving ? "" : alt}
+          aria-hidden={moving}
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : undefined}
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover"
         />
-        {near ? (
+        {moving ? (
           <MediaImage
             ref={imgRef}
             src={src}
