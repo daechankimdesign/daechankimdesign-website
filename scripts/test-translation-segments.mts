@@ -8,6 +8,7 @@ import {
   applyTranslations,
   checkTranslation,
   extractSegments,
+  takeOpening,
   type Segment,
 } from "../src/lib/translate-segments.ts";
 
@@ -52,6 +53,14 @@ for (const file of files) {
       TEXT_KEYS.has(key) || NON_TEXT_KEYS.has(key),
       `${file}: add "${key}" to TEXT_KEYS or NON_TEXT_KEYS`,
     );
+  }
+  // A protected article's public opening is under half of it.
+  if (/^protected: true$/m.test(source)) {
+    const body = (doc: string) => doc.replace(/^---[\s\S]*?\n---/, "");
+    const opening = takeOpening(source, 0.33);
+    assert.ok(source.startsWith(opening), file);
+    const share = body(opening).length && extractSegments(body(opening)).length / extractSegments(body(source)).length;
+    assert.ok(share > 0 && share < 0.5, `${file}: opening is ${share}`);
   }
   console.log(`  ok - ${file} (${segments.length} texts)`);
 }
