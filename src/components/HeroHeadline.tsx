@@ -105,6 +105,8 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
   // Reveal steps: one per header line, then the sub text, then the buttons.
   const total = HEADLINE.length + 2;
   const [count, setCount] = useState(0);
+  // Scripts are running. Until then the buttons are not inert, so they work without.
+  const [ready, setReady] = useState(false);
   // How many of the four annotation marks have drawn in (0..4).
   const [markStep, setMarkStep] = useState(0);
   // The wall's element: the ID card frames itself off it.
@@ -114,6 +116,7 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
   const [ctaHover, setCtaHover] = useState<"letter" | "resume" | null>(null);
 
   useEffect(() => {
+    setReady(true);
     if (reduce) {
       setCount(total);
       return;
@@ -268,7 +271,7 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
           initial={false}
           animate={{ opacity: buttonsShown ? 1 : 0, y: buttonsShown ? 0 : 16 }}
           transition={reduce ? { duration: 0 } : { duration: 0.55, ease: EASE_OUT }}
-          inert={!buttonsShown}
+          inert={ready && !buttonsShown}
         >
           {/* Hovering this raises the page-wide envelope stage (see
               EnvelopeStage); clicking it continues the intro and opens the letter. */}

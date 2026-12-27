@@ -79,7 +79,7 @@ export default async function Home({
 
   return (
     // The page is a sheet of paper; the home footer is the mat under it.
-    <div className="pp-sheet">
+    <main className="pp-sheet">
       <PaperSurfaces />
       <HeroDots until="hero-sentinel" />
       {/* Hero — header lines reveal step by step, then the sub text and CTAs,
@@ -99,6 +99,6 @@ export default async function Home({
       <section id="work" className="container-page scroll-mt-20 pb-16">
         <WorkBoard items={boardItems} showHeading={false} paper />
       </section>
-    </div>
+    </main>
   );
 }

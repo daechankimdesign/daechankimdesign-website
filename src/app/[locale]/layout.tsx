@@ -2,10 +2,11 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { nanumPen, notoSans } from "../fonts";
 import { routing } from "@/i18n/routing";
 import { lastUpdated } from "@/lib/last-updated";
+import { STATIC_CSS, STATIC_FALLBACK_SCRIPT } from "@/lib/static-css";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { InlineScript } from "@/components/InlineScript";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -64,6 +65,7 @@ export default async function LocaleLayout({
 
   // Enable static rendering for this locale.
   setRequestLocale(locale);
+  const t = await getTranslations("Nav");
 
   return (
     <html
@@ -77,6 +79,12 @@ export default async function LocaleLayout({
             so arriving in dark never flashes white. suppressHydrationWarning on
             <html> covers the attribute this adds pre-hydration. */}
         <InlineScript html={THEME_INIT_SCRIPT} />
+        {/* Without scripts nothing would bring the content in, so it starts shown.
+            The script below reuses these styles when a script fails to load. */}
+        <noscript id="static-css">
+          <style>{STATIC_CSS}</style>
+        </noscript>
+        <InlineScript html={STATIC_FALLBACK_SCRIPT} />
       </head>
       <body className="flex min-h-full flex-col font-sans" suppressHydrationWarning>
         <ThemeProvider>
@@ -91,12 +99,23 @@ export default async function LocaleLayout({
             {/* ResumeProvider hosts the resume PDF modal (portal, z-50) for the
                 nav pill + hero CTA. */}
             <ResumeProvider>
+            {/* The first Tab stop, visible only while it has focus. */}
+            <a
+              href="#content"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:bg-canvas focus:px-3 focus:py-2"
+            >
+              {t("skip")}
+            </a>
             <GlobalNav />
             <UniversalNav />
             {/* The opaque page card: z-10 above the fixed reveal footer (z-0), and
                 `reveal-content` adds a margin-bottom of the footer's height so the
                 card can slide up to uncover the stationary footer at the bottom. */}
-            <div className="reveal-content relative z-10 flex flex-1 flex-col">
+            <div
+              id="content"
+              tabIndex={-1}
+              className="reveal-content relative z-10 flex flex-1 flex-col outline-none"
+            >
               <PageTransition>{children}</PageTransition>
             </div>
             {/* Pages on paper lie on a cutting mat; the others keep the dark footer. */}
