@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { nanumPen, notoSans } from "../fonts";
+import { LOCALE_SCRIPT } from "@/i18n/detect";
 import { routing } from "@/i18n/routing";
 import { lastUpdated } from "@/lib/last-updated";
 import { SITE_TITLE, SITE_URL, TITLE_TEMPLATE } from "@/lib/seo";
@@ -70,6 +71,8 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* Goes first: it may leave for /ko or /es before anything paints. */}
+        <InlineScript html={LOCALE_SCRIPT} />
         {/* Blocking theme init (Next 16 preventing-flash recipe): resolves the
             stored/device theme and stamps <html data-theme> BEFORE first paint,
             so arriving in dark never flashes white. suppressHydrationWarning on

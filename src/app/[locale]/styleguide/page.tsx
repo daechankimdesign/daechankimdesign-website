@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { LinkButton } from "@/components/LinkButton";
+import { PaperSurfaces } from "@/components/paper/PaperSurfaces";
 import { Link } from "@/i18n/navigation";
+import "@/components/paper/paper.css";
 
 export const metadata: Metadata = {
   title: "Styleguide",
@@ -25,7 +27,7 @@ const TYPE_LEVELS = [
 const COLORS = [
   { name: "fg", hex: "#1E1E1E · dark #E8E6E3", use: "Primary text / ink", swatch: "bg-fg" },
   { name: "fg-muted", hex: "#6F6F6F · dark #A5A29D", use: "Secondary text, inactive nav, meta values", swatch: "bg-fg-muted" },
-  { name: "fg-subtle", hex: "#B3B3B3 · dark #6B6863", use: "Tertiary / disabled", swatch: "bg-fg-subtle" },
+  { name: "fg-subtle", hex: "#B3B3B3 · dark #6B6863", use: "Lines, fills, disabled. Not for text", swatch: "bg-fg-subtle" },
   { name: "hairline", hex: "#D9D9D9 · dark #383633", use: "Hairline borders", swatch: "bg-hairline" },
   { name: "surface", hex: "#E3E3E3 · dark #2E2C29", use: "Active pill / raised surface", swatch: "bg-surface" },
   { name: "surface-subtle", hex: "#F5F5F5 · dark #232120", use: "Subtle background blocks", swatch: "bg-surface-subtle" },
@@ -50,6 +52,20 @@ const HAIRLINES = [
   { name: "hairline-r", cls: "hairline-r" },
 ] as const;
 
+// The colors of the paper look (components/paper/paper.css), light then dark.
+const MATERIALS = [
+  { name: "Loose paper", hex: "#FDFDFB · dark #E8E6E1", use: "Prints, index cards, the envelope, the resume", background: "var(--sheet) var(--pp-tooth, none) 0 0 / 320px" },
+  { name: "Yellow paper", hex: "#FDE769 · dark #DFCB5C", use: "Someone else's words", background: "var(--yellow) var(--pp-tooth, none) 0 0 / 320px" },
+  { name: "Blue tape", hex: "#4A97DA · dark #3F82BD", use: "Tape, and the rules on index cards", background: "var(--blue)" },
+  { name: "Cutting mat", hex: "#1A6A55 · dark #0E3A32", use: "The footer", background: "var(--mat) var(--pp-pebble, none) 0 0 / 256px" },
+] as const;
+
+const SHADOWS = [
+  { name: "--sh-flat", use: "Lying on the page" },
+  { name: "--sh-rest", use: "A thicker card" },
+  { name: "--sh-held", use: "Picked up" },
+] as const;
+
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <p className="text-caption text-fg-muted uppercase tracking-[0.08em] mb-6">
@@ -65,9 +81,9 @@ export default function Styleguide() {
         <h1 className="text-display">Design System</h1>
         <p className="text-body text-fg-muted mt-2 measure-lede">
           Phase 1 styleguide — every typography level, color, spacing token, and
-          the hairline border. Built strictly on the Figma Simple Design System
-          neutral palette. Resize the window to watch the fluid type resolve to
-          whole-integer pixels.
+          the hairline border. Built on the Figma Simple Design System neutral
+          palette, plus the few colors of the paper look. Resize the window to
+          watch the fluid type resolve to whole-integer pixels.
         </p>
       </header>
 
@@ -112,6 +128,42 @@ export default function Styleguide() {
             </div>
           ))}
         </div>
+      </section>
+
+      {/* Paper and cutting mat */}
+      <section className="mb-20">
+        <SectionLabel>Paper and cutting mat</SectionLabel>
+        <PaperSurfaces />
+        <div className="pp-sheet p-6 pb-28 sm:p-12 sm:pb-28">
+          <div className="grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-4">
+            {MATERIALS.map((m) => (
+              <div key={m.name}>
+                <div className="h-24 w-full" style={{ background: m.background, boxShadow: "var(--sh-flat)" }} />
+                <p className="text-body text-fg mt-3">{m.name}</p>
+                <p className="text-note text-fg-muted">
+                  {m.hex} · {m.use}
+                </p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-12 grid grid-cols-3 gap-8">
+            {SHADOWS.map((s) => (
+              <div key={s.name}>
+                <div className="h-16 w-full" style={{ background: "var(--sheet)", boxShadow: `var(${s.name})` }} />
+                <p className="text-note text-fg-muted mt-5">
+                  <code className="text-fg">{s.name}</code> · {s.use}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <p className="text-note text-fg-muted mt-6 measure-lede">
+          Home, About, the project pages and the 404 page are a sheet of dot-grid
+          paper, like this panel, lying on the green cutting mat in the footer.
+          The Work index and the blog stay flat. Light comes from the top left, so
+          shadows fall down and to the right. Ink on loose paper is{" "}
+          <code>#1E1E1E</code> in both themes.
+        </p>
       </section>
 
       {/* Spacing */}

@@ -20,8 +20,8 @@ Tailwind v4, next-intl v4, framer-motion, next-mdx-remote-client, Firebase
 (auto-rollout, ~1–2 min). Local prod builds work (rechecked
 2026-12-26), so run `npm run build` before a release. If it stops with "next/font/google
 queries have exactly one entry", run it again: it failed twice that day, then passed
-with no code change. Live URL:
-https://daechankimdesign-website--daechankimdesign-2026.us-east4.hosted.app
+with no code change. Live URL: https://daechan.kim (the same pages also answer at
+https://daechankimdesign-website--daechankimdesign-2026.us-east4.hosted.app)
 
 **Phases (per `portfolio-master-prompt.md`):**
 - ✅ Phase 0–4 — foundations, design system, i18n routing, MDX pipeline, motion.
@@ -49,6 +49,28 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 ---
 
 ## Log
+
+### 2026-12-27: Paper look written into the rules and styleguide (issue 36, awaiting owner review)
+
+- `portfolio-project-rules.md` and `/styleguide` now describe the paper and cutting mat: which
+  pages use them, the colors in both themes, the shadows, and what the owner has settled.
+- The "Set aside" labels in the research diagram (`PhaseFunnel`) and the "Updated" line on
+  project pages (`Colophon`) use `fg-muted`, because `fg-subtle` was too faint to read. New
+  rule: `fg-subtle` is not for text.
+
+### 2026-12-27: Search and link previews name daechan.kim (released)
+
+- Canonical links, the sitemap, `robots.txt` and link previews gave the `hosted.app` address
+  as the site's own. They now give `https://daechan.kim` (`SITE_URL` in `src/lib/seo.ts`).
+
+### 2026-12-27: Audit fixes and updates (released)
+
+- Pull requests #88 to #91 and #100 to #103: security headers, later loading of analytics and
+  Firebase, page titles and previews, a sitemap and 404 page, layout shift, access without
+  scripts and by keyboard, the 3D card's start, checks on every pull request, Next.js 16.5.3
+  and Firebase 12.19 with its server library 14.7.
+- Saved Korean and Spanish translations still load on the live site after the update.
+- A release clears the CDN: the stored resume copy was gone afterwards (needed for #92).
 
 ### 2026-12-27: The island shows how a translation is made (released)
 
