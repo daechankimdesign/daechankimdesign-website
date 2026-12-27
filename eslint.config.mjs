@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The dev server's cache (see distDir in next.config.ts) and the worktrees
+    // Claude Code keeps inside the repo.
+    ".next.nosync/**",
+    ".claude/**",
   ]),
 ]);
 
