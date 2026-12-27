@@ -50,6 +50,14 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
+### 2026-12-27: Paper look written into the rules and styleguide (issue 36, awaiting owner review)
+
+- `portfolio-project-rules.md` and `/styleguide` now describe the paper and cutting mat: which
+  pages use them, the colors in both themes, the shadows, and what the owner has settled.
+- The "Set aside" labels in the research diagram (`PhaseFunnel`) and the "Updated" line on
+  project pages (`Colophon`) use `fg-muted`, because `fg-subtle` was too faint to read. New
+  rule: `fg-subtle` is not for text.
+
 ### 2026-12-27: Search and link previews name daechan.kim (released)
 
 - Canonical links, the sitemap, `robots.txt` and link previews gave the `hosted.app` address

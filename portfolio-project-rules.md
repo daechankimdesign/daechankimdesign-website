@@ -12,11 +12,28 @@
 - **Repository & Deployment:** Source on GitHub. Deployed via **Firebase App Hosting**, auto-building from the GitHub live branch (SSR runs on Cloud Run underneath). Classic Firebase Hosting (static-only) is not used.
 
 ## 2. Design Tokens & Core System
-- **Color:** strictly the "Figma Simple Design System." Default body text `#1E1E1E`.
-  Exception: the home page's paper scene (`src/components/paper/paper.css`) adds three accents, yellow `#FDE769`, blue `#4A97DA`, and cutting-mat green `#1A6A55`, plus the red line on the index card. They stay on home.
+- **Color:** strictly the "Figma Simple Design System." Default body text `#1E1E1E`. The one exception is the paper look below, with its own few colors.
+- **Contrast:** text is 4.5:1 or better in both themes (3:1 from 24px, or from 18.66px bold). `fg-subtle` is for lines, fills and disabled controls, never for text that has to be read. Use `fg-muted` for quiet text.
 - **Spacing:** strict 4px baseline grid (4, 8, 12, 16, 24…) for all margins, padding, and gaps, unless an explicit override is requested.
 - **Borders:** hairline `#D9D9D9`. *Do not* use a literal `0.6px` border — sub-pixel borders render inconsistently across pixel densities. Render a 1px-equivalent hairline via a `transform: scale()` technique or a `device-pixel-ratio` media query.
 - **Icons:** Iconoir is primary. Lucide or Material Design Icons are secondary fallback libraries only.
+
+### Paper and cutting mat
+The site is a desk seen from above. Home, About, every project page and the 404 page are a sheet of paper that slides off a green cutting mat, which is the footer. The Work index (`/project`) and the blog stay flat, with the dark footer.
+
+| Material | Color, light and dark | Used for |
+|---|---|---|
+| Page | `canvas` `#F8FAFC`, `#161B22` | The page itself, with a faint 24px dot grid that runs behind the text |
+| Loose paper | `--sheet` `#FDFDFB`, `#E8E6E1` | Prints, index cards, the envelope, the resume. Ink stays `#1E1E1E` in both themes |
+| Yellow paper | `--yellow` `#FDE769`, `#DFCB5C` | Someone else's words |
+| Blue tape | `--blue` `#4A97DA`, `#3F82BD` | Tape, and the rules on index cards (their top line is red) |
+| Cutting mat | `--mat` `#1A6A55`, `#0E3A32` | The footer: grid, ruler ticks and numbers, with an iPad that holds the footer text |
+
+- **Where it lives:** colors, shadows and textures in `src/components/paper/paper.css`, and what each component is made of in `pages.css`. The styleguide shows the colors and shadows. Do not add another paper color.
+- **Light:** it comes from the top left, so every shadow falls down and to the right. Use the shared shadows (`--sh-flat`, `--sh-rest`, `--sh-held`).
+- **Textures:** painted in the browser or drawn in CSS, never image files.
+- **Lying flat:** in the reading column everything lies square. Only loose things are turned.
+- **Settled by the owner (27 December 2026), so do not reopen:** the faint dots behind text stay, the mat has no angle lines or cut marks, dark mode keeps its current palette, and the iPad belongs on the mat.
 
 ## 3. Typography (Noto family — units in px/rem, never pt)
 - **Global font:** Noto Sans via `next/font/google` is the default for all UI (robust, future-proof i18n). Use Noto Serif only when explicitly requested.

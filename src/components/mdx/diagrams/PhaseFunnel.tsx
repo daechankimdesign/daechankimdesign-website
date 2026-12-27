@@ -296,10 +296,10 @@ export function PhaseFunnel({
                 sketch
                   ? d.main
                     ? ghost ? "pl-2 sm:pl-3" : "pb-1.5"
-                    : "pl-2 text-fg-subtle"
+                    : "pl-2 text-fg-muted"
                   : d.main
                     ? `${ghost ? "pl-1 text-[11px] sm:pl-2 sm:text-note" : "pl-2 text-note"} font-medium text-fg`
-                    : "pl-2 text-[11px] text-fg-subtle"
+                    : "pl-2 text-[11px] text-fg-muted"
               }`}
               style={{
                 left: `${((above ? d.x : d.x + NODE_W) / W) * 100}%`,
@@ -332,7 +332,7 @@ export function PhaseFunnel({
                   ) : null}
                 </>
               ) : sketch ? (
-                <span className={`block ${HAND} text-[15px] text-fg-subtle sm:text-[17px]`}>{d.label}</span>
+                <span className={`block ${HAND} text-[15px] text-fg-muted sm:text-[17px]`}>{d.label}</span>
               ) : (
                 <>
                   {d.label}
