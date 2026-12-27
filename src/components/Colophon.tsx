@@ -54,7 +54,7 @@ export async function Colophon({
     // keeps just the meta line.
     <div className="mt-20 mb-10">
       {when || org ? (
-        <div className="text-note flex items-baseline justify-between gap-4 text-fg-subtle">
+        <div className="text-note flex items-baseline justify-between gap-4 text-fg-muted">
           <span>{when ? `${t("updated")} ${when}` : ""}</span>
           {org ? <span>@{org}</span> : null}
         </div>
