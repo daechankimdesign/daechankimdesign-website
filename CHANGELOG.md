@@ -50,7 +50,7 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
-### 2026-12-27: Keyboard focus stays in view (issue 96, awaiting owner review)
+### 2026-12-27: Keyboard focus stays in view (issue 96, released)
 
 - A footer control that takes focus from the keyboard slides the page off the footer
   first (`FocusInView.tsx`, both footers). Page controls that land under the top bar or
@@ -64,6 +64,25 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 - Checked with real Tab and Shift+Tab presses in Chromium on five pages, at desktop and
   phone sizes. Not in Safari or Firefox, or with a screen reader. The footer papers and
   the lanyard still cannot be dragged from the keyboard.
+
+### 2026-12-27: The server checks the project password (issue 93, released)
+
+- **Before the release, the owner has to create the secret** with a new password, since
+  the old one was public: `firebase apphosting:secrets:set project-password --project
+  daechankimdesign-2026`. `apphosting.yaml` refers to it, so a rollout without it fails.
+- A play page with `protected: true` contains only the opening of its article, cut at the
+  block end nearest to 33% of the text (`takeOpening`; 26% for the park map), with the
+  password block over it. The opening is public, readable in the page source under the
+  blur. The rest is not sent.
+- `/api/unlock` checks the password and sets a signed cookie, which lasts until the browser
+  closes, 12 hours at most. The article then comes from `<page>/open`, which is rendered
+  for each request and never cached. The rest of the page is a layout and stays in place.
+- 10 wrong passwords an hour from one address, or 100 from everyone, stop the checks for up to
+  an hour. The counts are in each server's memory (two at most).
+- Without scripts the opening shows without the password block.
+- Without the secret nothing opens. A new password ends access given with the old one.
+- Still public: the article and the old password in this repo and its history, and the
+  article's media at their Storage addresses.
 
 ### 2026-12-27: Paper look written into the rules and styleguide (issue 36, awaiting owner review)
 

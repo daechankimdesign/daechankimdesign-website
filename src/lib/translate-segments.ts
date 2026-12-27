@@ -160,6 +160,25 @@ export function extractSegments(source: string): Segment[] {
 }
 
 /**
+ * The document's opening: whole blocks from the top, up to the block end nearest to
+ * `share` of the readable text. Never ends on a heading, and never holds everything.
+ */
+export function takeOpening(source: string, share: number): string {
+  const fence = /^---\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/.exec(source)?.[0] ?? "";
+  const slots = findSlots(source).filter((s) => s.start >= fence.length);
+  const lengthTo = (at: number) =>
+    slots.reduce((sum, s) => (s.end <= at ? sum + s.text.length : sum), 0);
+  const target = lengthTo(source.length) * share;
+  const ends = (parse(source.slice(fence.length)).children ?? [])
+    .slice(0, -1)
+    .filter((block) => block.type !== "heading")
+    .map((block) => fence.length + offsets(block)[1]);
+  const distance = (at: number) => Math.abs(lengthTo(at) - target);
+  const cut = ends.reduce((a, b) => (distance(b) < distance(a) ? b : a), ends[0] ?? fence.length);
+  return source.slice(0, cut);
+}
+
+/**
  * The document with every known translation in place. Text without one stays in
  * English and is counted in `missing`.
  */

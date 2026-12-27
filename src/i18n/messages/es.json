@@ -77,7 +77,9 @@
     "subtitle": "Introduzca la contraseña para ver este proyecto.",
     "placeholder": "Contraseña",
     "unlock": "Desbloquear",
-    "error": "La contraseña no es correcta."
+    "wrong": "La contraseña no es correcta.",
+    "limited": "Demasiados intentos. Inténtelo de nuevo en una hora.",
+    "unavailable": "Este proyecto no se puede abrir en este momento. Inténtelo de nuevo más tarde."
   },
   "Letter": {
     "cta": "Carta de amor al diseño",

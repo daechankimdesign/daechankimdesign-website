@@ -6,7 +6,7 @@ import { getFrontmatter } from "next-mdx-remote-client/utils";
 import rehypeSlug from "rehype-slug";
 import rehypeUnwrapImages from "rehype-unwrap-images";
 import { mdxComponents, workMdxComponents } from "@/components/mdx";
-import { applyTranslations } from "@/lib/translate-segments";
+import { applyTranslations, takeOpening } from "@/lib/translate-segments";
 import { getCachedTranslation, withCorrections } from "@/lib/translations";
 import { routing } from "@/i18n/routing";
 import {
@@ -68,9 +68,8 @@ export type Frontmatter = {
   /** Optional explicit tile aspect ratio (e.g. "4/3"); falls back to the span
       tier default. EN-only, like `span`. */
   aspect?: string;
-  /** When true, the project body is behind a soft password gate (see
-      src/lib/protected.ts + ProtectedContent). Language-agnostic boolean —
-      preserved across translations, never translated. */
+  /** When true, only the opening of a play page's article is public. The rest
+      is sent after the password (see src/lib/protected.ts). Case study pages do not support it. Never translated. */
   protected?: boolean;
   [key: string]: unknown;
 };
@@ -178,14 +177,16 @@ export const getAllFrontmatter = cache(async (
         images.push(frontmatter.thumbnail);
       }
 
+      // A protected article's images stay out of the public listings.
+      const body = frontmatter.protected ? "" : loaded.mdx;
       const jsxRegex = /<MDXImage\s+[^>]*src=["']([^"']+)["']/g;
       let match;
-      while ((match = jsxRegex.exec(loaded.mdx)) !== null) {
+      while ((match = jsxRegex.exec(body)) !== null) {
         images.push(match[1]);
       }
 
       const mdRegex = /!\[.*?\]\((.*?)\)/g;
-      while ((match = mdRegex.exec(loaded.mdx)) !== null) {
+      while ((match = mdRegex.exec(body)) !== null) {
         images.push(match[1]);
       }
 
@@ -369,6 +370,18 @@ export const getWorkMeta = cache(async (
   };
 });
 
+/** A detail page's frontmatter and translation state, without its article. */
+export const getWorkHeader = cache(async (
+  type: ContentType,
+  slug: string,
+  locale: string = routing.defaultLocale,
+) => {
+  const loaded = await readSource(type, slug, locale);
+  if (loaded === null) return null;
+  const { frontmatter } = getFrontmatter<Frontmatter>(loaded.mdx);
+  return { frontmatter, translation: loaded.translation };
+});
+
 /** Full compile for a detail page. Returns null if the source is missing. */
 export const getCompiled = cache(async (
   type: ContentType,
@@ -388,6 +401,29 @@ export const getCompiled = cache(async (
   });
 
   return { content, frontmatter, error, translation: loaded.translation };
+});
+
+/** How much of a protected article everyone may read. */
+const OPENING_SHARE = 0.33;
+
+/**
+ * The public opening of a protected article. The rest is cut off before anything is
+ * compiled, and always from the English file, so every language stops at the same place.
+ */
+export const getOpening = cache(async (type: ContentType, slug: string, locale: string) => {
+  const source = await readDiskSource(type, slug);
+  if (source === null) return null;
+  const opening = takeOpening(source, OPENING_SHARE);
+  const entries =
+    locale === routing.defaultLocale ? null : await getCachedTranslation(slug, locale);
+  const { content, error } = await evaluate<Frontmatter>({
+    source: entries
+      ? applyTranslations(opening, withCorrections(entries, locale)).mdx
+      : opening,
+    options: MDX_OPTIONS,
+    components: workMdxComponents,
+  });
+  return error ? null : content;
 });
 
 /** Compile a standalone top-level page (e.g. `about.mdx`). */
