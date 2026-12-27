@@ -17,6 +17,9 @@ const LOCAL_TIME = new Intl.DateTimeFormat("en-US", {
   timeZoneName: "short",
 });
 
+// A long date, fixed so the server and the browser print the same.
+const STAND_IN = new Date(Date.UTC(2026, 8, 30));
+
 function localNow(locale: string) {
   const now = new Date();
   const t = LOCAL_TIME.formatToParts(now);
@@ -57,10 +60,10 @@ const BlinkingColon = memo(function BlinkingColon() {
  * The live "Today …" half of the footer's bottom line: the VISITOR'S current local
  * date and time (auto-detected zone, HH:MM 24-hour) with a blinking colon ticking
  * the seconds and the zone's own short label, then a "|" divider before the static
- * "Last Updated …". Renders nothing on the server and until mount (it's the live
- * wall clock in the viewer's zone — unknown at build, and a build value would
- * mismatch on hydration; the reveal footer isn't visible on load, so it's already
- * live by the time the reader scrolls to it). Updates every second.
+ * "Last Updated …". On the server and until mount it is an invisible stand-in of
+ * about the same width, so the line does not wrap differently once the clock
+ * starts (the time is the live wall clock in the viewer's zone, unknown at build,
+ * and a build value would mismatch on hydration). Updates every second.
  */
 export function LiveClock() {
   const t = useTranslations("Footer");
@@ -74,7 +77,20 @@ export function LiveClock() {
     return () => clearInterval(id);
   }, [locale]);
 
-  if (!now) return null;
+  if (!now) {
+    const date = STAND_IN.toLocaleDateString(locale, {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+    return (
+      <span aria-hidden className="invisible tabular-nums">
+        {`${t("today")} ${date} 00:00 EST`}
+        <span className="mx-2">|</span>
+      </span>
+    );
+  }
 
   return (
     <span className="tabular-nums">

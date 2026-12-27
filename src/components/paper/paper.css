@@ -59,7 +59,8 @@
    part around the cursor. The CSS ones carry on below. `color` is a dot at rest,
    `outline-color` a dot under the cursor. */
 .pp-dots { position: absolute; top: 0; left: 0; z-index: -1; width: 0; height: 0; pointer-events: none; color: var(--dot); outline-color: var(--color-fg-subtle); }
-.pp-sheet[data-lens]::before { top: var(--lens-h); }
+/* Clipped, not moved: the browser counts a moved box as the page jumping. */
+.pp-sheet[data-lens]::before { clip-path: inset(var(--lens-h) 0 0); }
 
 /* ── Work tiles: prints lying on the sheet ─────────────────────────────────
    The white border hangs outside the column, so the picture itself keeps the
@@ -99,6 +100,12 @@ a:active > .pp-print { transform: rotate(calc(var(--r) * 0.4deg)) scale(0.997); 
   position: fixed; inset: auto 0 0; z-index: 0; overflow: hidden; color: var(--mat-print); background: var(--mat);
 }
 .pp-mat[data-tall] { position: relative; }
+/* Hidden until mat.ts has sized it, or shown after 10s if the script never arrives.
+   The page covers it by then; this keeps its growth from counting as a jump. */
+@media (scripting: enabled) {
+  .pp-mat:not([data-laid]) { visibility: hidden; animation: pp-show 0s 10s forwards; }
+}
+@keyframes pp-show { to { visibility: visible; } }
 .pp-mat-face { position: absolute; inset: 0; background: var(--pp-pebble, none), radial-gradient(120% 130% at 18% 0%, var(--mat-lit), var(--mat) 46%, var(--mat-deep) 108%); background-size: 256px, auto; }
 .pp-print-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pp-print-lines text { fill: currentColor; fill-opacity: 0.78; font: 500 10px/1 var(--font-sans), sans-serif; letter-spacing: 0; }
