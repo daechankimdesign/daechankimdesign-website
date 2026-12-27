@@ -108,7 +108,9 @@ export function SandboxEmbed({
   // content column and centers here when it fits; on a narrower window it
   // scrolls sideways instead of shrinking or clipping.
   return (
-    <div className="mt-0 mb-8 overflow-x-auto">
+    // Its bottom padding holds the controls' hit areas, which would otherwise make it
+    // scroll; with the margin it adds up to the usual 2rem.
+    <div className="mt-0 mb-4 overflow-x-auto pb-4">
       {/* Device frame — thick, deep-dark, rounded bezel; width tracks the ratio */}
       <div
         // bg-[#1e1e1e], NOT bg-fg: this is device hardware (like MacbookMockUp's
@@ -202,7 +204,9 @@ export function SandboxEmbed({
                 aria-pressed={active}
                 aria-label={d.label}
                 title={d.label}
-                className={`p-1 text-fg transition-opacity ${
+                // 34 x 44 px to press: as wide as the row allows. The negative margin
+                // keeps the icons where they were.
+                className={`-mx-1.5 -my-[11px] px-2.5 py-[15px] text-fg transition-opacity ${
                   active ? "opacity-100" : "opacity-40 hover:opacity-70"
                 }`}
               >
@@ -216,8 +220,8 @@ export function SandboxEmbed({
           href={src}
           target="_blank"
           rel="noopener noreferrer"
-          // A taller target. Padding below would make the wrapper scroll on a phone.
-          className="text-note -mt-2 inline-flex items-center gap-1 pt-2 text-fg-muted transition-colors hover:text-fg"
+          // A taller target in the same place.
+          className="text-note -my-3 inline-flex items-center gap-1 py-3 text-fg-muted transition-colors hover:text-fg"
         >
           Open in new tab
           <ArrowUpRight />

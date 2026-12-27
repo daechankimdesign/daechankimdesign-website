@@ -161,7 +161,8 @@ export function SideDocumentTab({
         observer.disconnect();
       }
     };
-  }, [hidden, maxLevel]);
+    // pathname: a protected article arrives at a new address on the same page.
+  }, [hidden, maxLevel, pathname]);
 
   if (hidden || headings.length === 0) return null;
 

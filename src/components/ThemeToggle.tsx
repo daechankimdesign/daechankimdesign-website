@@ -1,5 +1,6 @@
 "use client";
 
+import type { KeyboardEvent } from "react";
 import { motion } from "framer-motion";
 import { AppleImac2021, HalfMoon, SunLight } from "iconoir-react";
 import { useTranslations } from "next-intl";
@@ -31,6 +32,8 @@ const OPTIONS: {
  * options: iMac (device) / Sun (light) / Moon (dark). A click selects and closes it
  * back to the resolved icon.
  *
+ * It is one Tab stop, like any radio group: the arrow keys move and select.
+ *
  * Hydration: useThemeMode / useResolvedTheme report 'device' / 'light' on the
  * server and the hydration render; the real values swap in right after (see
  * ThemeProvider), a pre-hydration cosmetic on the icon only.
@@ -51,9 +54,34 @@ export function ThemeToggle({
   // is the only option shown when device is active); expanded it shows the iMac.
   const ResolvedIcon = resolved === "dark" ? HalfMoon : SunLight;
 
+  const select = (key: ThemeMode) => {
+    setThemeMode(key);
+    posthog.capture("theme_changed", { mode: key });
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    groupProps.onKeyDown(e);
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const step =
+      e.key === "ArrowRight" || e.key === "ArrowDown"
+        ? 1
+        : e.key === "ArrowLeft" || e.key === "ArrowUp"
+          ? -1
+          : 0;
+    if (!step) return;
+    e.preventDefault(); // the page would scroll
+    const radios = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')];
+    const from = radios.indexOf(document.activeElement as HTMLElement);
+    const to = (from + step + OPTIONS.length) % OPTIONS.length;
+    onOpenChange(true); // Enter or Escape may have closed it
+    select(OPTIONS[to].key);
+    radios[to].focus();
+  };
+
   return (
     <div
       {...groupProps}
+      onKeyDown={onKeyDown}
       role="radiogroup"
       aria-label={t("theme")}
       className="flex items-center"
@@ -78,14 +106,12 @@ export function ThemeToggle({
               type="button"
               role="radio"
               aria-checked={isActive}
+              tabIndex={isActive ? 0 : -1}
               aria-label={t(labelKey)}
               // Selecting COMMITS AND COLLAPSES, even though the pointer/focus is
               // still inside; it re-opens only on a fresh hover-in, focus, or tap.
               onClick={() =>
-                press(() => {
-                  setThemeMode(key);
-                  posthog.capture("theme_changed", { mode: key });
-                })
+                press(() => select(key))
               }
               whileHover={hover}
               transition={spring}
