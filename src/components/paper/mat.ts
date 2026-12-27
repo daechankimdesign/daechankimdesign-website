@@ -498,6 +498,7 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
   }, { signal });
 
   relay();
+  mat.dataset.laid = ""; // paper.css shows it from here
   setPadOut();
   cast.forEach(setOut);
   if (reduce) for (const el of textEls) digital(el, true);
