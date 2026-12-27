@@ -77,7 +77,9 @@
     "subtitle": "Enter the password to view this project.",
     "placeholder": "Password",
     "unlock": "Unlock",
-    "error": "That password is not correct."
+    "wrong": "That password is not correct.",
+    "limited": "Too many attempts. Please try again in an hour.",
+    "unavailable": "This project cannot be opened right now. Please try again later."
   },
   "Letter": {
     "cta": "Love letter to design",
