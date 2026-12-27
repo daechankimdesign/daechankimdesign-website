@@ -13,10 +13,9 @@ import {
 import { shareImage } from "@/lib/share-cards";
 
 // Written out, not read from the environment: a missing or wrong value would point
-// every canonical link at the wrong site without any error. Change it here when the
-// site gets its own domain.
-export const SITE_URL =
-  "https://daechankimdesign-website--daechankimdesign-2026.us-east4.hosted.app";
+// every canonical link at the wrong site without any error. The hosted.app address
+// serves the same pages, and this tells search engines which one counts.
+export const SITE_URL = "https://daechan.kim";
 export const SITE_NAME = "Daechan Kim";
 export const SITE_TITLE = "Daechan Kim, Product Designer";
 export const TITLE_TEMPLATE = `%s · ${SITE_NAME}`;
