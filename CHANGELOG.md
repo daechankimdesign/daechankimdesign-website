@@ -50,6 +50,16 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
+### 2026-12-28: Browser translation no longer breaks the Zeto case study (issue 117, not released)
+
+- When a browser translated the page itself, the Zeto chat failed as its typed question was
+  replaced, and an error page took the place of the case study. The chat (`ZetoChat.tsx`)
+  is now marked `translate="no"`, so it stays in the language of the page. The rest of the
+  page can still be translated. No look or motion changes.
+- Checked on a production build with a script that wraps text in `<font>` elements, as
+  translators do. It crashes the page when it ignores the mark and not when it follows it.
+  Chrome's own translation was not tested.
+
 ### 2026-12-27: Readable text, pause buttons and translated labels (issue 97, released)
 
 - **Contrast.** Two new tokens, `danger` for error text and `control` for the line or dot
