@@ -197,8 +197,10 @@ export function ZetoChat({
           transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] as const, delay },
         };
 
+  // Kept out of the browser's own translation: it moves text into new elements,
+  // and React then fails to remove the typed question and the page goes down.
   return (
-    <div ref={ref} className="pg-plain relative my-10 flex justify-center px-4 py-8 sm:py-10">
+    <div ref={ref} translate="no" className="pg-plain relative my-10 flex justify-center px-4 py-8 sm:py-10">
       <motion.div key={motionKey(reduce)} {...entrance} className="pg-screen flex flex-col">
         {/* Sheet header */}
         <div className="flex items-center justify-between px-5 pt-5 pb-2">
