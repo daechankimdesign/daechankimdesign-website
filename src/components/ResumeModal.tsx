@@ -55,6 +55,7 @@ const CLOSE_AT_PX = 320; // over-scroll "pull down" past the top to close
 const PEEK_SWIPE_CLOSE_PX = 90; // a downward swipe that puts the peek away
 const DUCK_MS = 140; // matches .rs-duck
 const EXIT_MS = 420; // matches --rs-move, plus a frame
+const OPEN_GUARD_MS = 500; // clicks beside the papers do nothing this soon after opening
 
 // enter: below the screen, before the first slide up.
 type Phase = "enter" | "peek" | "full";
@@ -82,6 +83,7 @@ function ResumeModal({ closing, onClose }: { closing: boolean; onClose: () => vo
   // Until this time the gesture that opened the paper is absorbed, so a flick
   // never also scrolls the document.
   const pinnedUntil = useRef(0);
+  const openedAt = useRef(0);
 
   const grow = useCallback((lang: ResumeLang) => {
     setCurrent(lang);
@@ -107,6 +109,7 @@ function ResumeModal({ closing, onClose }: { closing: boolean; onClose: () => vo
 
   // First slide up: commit the starting position, then animate from it.
   useEffect(() => {
+    openedAt.current = performance.now();
     const stage = stageRef.current;
     stage?.focus({ preventScroll: true });
     void stage?.offsetHeight;
@@ -203,12 +206,18 @@ function ResumeModal({ closing, onClose }: { closing: boolean; onClose: () => vo
     };
   }, [phase, current, closing, grow, onClose]);
 
+  // Escape closes. So does Back or Forward: the layout that holds the papers stays
+  // when the page changes, so they would be left lying over the next page.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    window.addEventListener("popstate", onClose);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("popstate", onClose);
+    };
   }, [onClose]);
 
   const classFor = (lang: ResumeLang) => {
@@ -233,13 +242,18 @@ function ResumeModal({ closing, onClose }: { closing: boolean; onClose: () => vo
       data-phase={closing ? "closing" : phase}
       className="rs-stage"
     >
-      {/* Transparent click-to-close area — no dim overlay, same as the letter. */}
+      {/* Transparent click-to-close area — no dim overlay, same as the letter. It
+          covers the button that opened the papers, so the second half of a double
+          click lands here. timeStamp is when the click happened, even if the page
+          was too busy to handle it until later. */}
       <button
         type="button"
         tabIndex={-1}
         aria-label={t("close")}
         className="absolute inset-0 cursor-default bg-transparent"
-        onClick={onClose}
+        onClick={(e) => {
+          if (e.timeStamp - openedAt.current > OPEN_GUARD_MS) onClose();
+        }}
       />
 
       {LANGS.map((lang) => (

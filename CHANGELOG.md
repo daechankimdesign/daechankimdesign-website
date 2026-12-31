@@ -50,6 +50,14 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
+### 2027-01-01: The resume stays open on a double click and closes on Back (issue 122, not released)
+
+- A double click on "Resume" opened the papers and closed them again, because the second
+  click landed on the see-through close area. That area now ignores clicks for the first
+  500 ms (`OPEN_GUARD_MS` in `ResumeModal.tsx`). The X, Escape and the swipe are unchanged.
+- Back and Forward now close the papers, which used to stay open over the next page. Back
+  also goes to the previous page, as it does anywhere else.
+
 ### 2026-12-28: Browser translation no longer breaks the Zeto case study (issue 117, not released)
 
 - When a browser translated the page itself, the Zeto chat failed as its typed question was
