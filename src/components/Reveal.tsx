@@ -12,8 +12,7 @@ import { EASE_OUT, DURATION, STAGGER, DELAY } from "@/lib/motion";
  *
  * `Reveal` is the stagger container; wrap each line/block in a `RevealItem`. The
  * cascade reads as one cohesive entrance rather than N independent animations.
- * Shares the project's standard easing ([0.22, 1, 0.36, 1]) so it sits with the
- * existing DisplayHeading / page-transition motion.
+ * The easing and timings are the shared tokens in src/lib/motion.ts.
  *
  * Reduced-motion: the whole thing renders inert (content simply present).
  */

@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Daechan Kim's portfolio
 
-## Getting Started
+The source of [daechan.kim](https://daechan.kim), a product design portfolio in English,
+Korean and Spanish. Built with Next.js, React, TypeScript and Tailwind CSS, and hosted on
+Firebase App Hosting.
 
-First, run the development server:
+## Run it
+
+Needs Node 22.
 
 ```bash
+npm ci
+git config core.hooksPath .githooks
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The second command turns on the checks that run before each
+commit.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Pages work without any keys. To translate pages or open protected projects locally, copy
+`.env.example` to `.env.local` and fill in the values. Saved translations need access to
+Firestore, so they do not load locally without credentials.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Check it
 
-## Learn More
+| Command | What it does |
+|---|---|
+| `npm run lint` | ESLint |
+| `npm test` | Checks that translation finds every piece of text |
+| `npm run build` | Production build, which also checks types |
 
-To learn more about Next.js, take a look at the following resources:
+GitHub runs all three on every pull request.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Where things are
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Path | Contents |
+|---|---|
+| `src/app/[locale]/` | Pages |
+| `src/content/en/` | The case studies, play pages and About, as MDX |
+| `src/components/` | Components: `hero/` for home, `paper/` for the desk look, `mdx/` for articles |
+| `src/i18n/messages/` | Interface text in each language |
+| `src/lib/` | Content loading, translation, media and motion settings |
+| `scripts/` | Media upload, screenshots, share cards and the translation test |
 
-## Deploy on Vercel
+Images and videos are not in the repo. They are on Firebase Storage, and must be uploaded
+before a page refers to them. See `docs/MEDIA-PIPELINE.md`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Release
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`main` is the working branch. `live` is what visitors see: pushing to it starts a release.
+The steps are in `STATUS.md`.
+
+## Guides
+
+- `STATUS.md`: what is live, how to release, and what is next
+- `CHANGELOG.md`: what changed and why
+- `portfolio-project-rules.md`: design and language rules
+- `docs/MEDIA-PIPELINE.md`: images and video
+- `docs/STACK-NOTES-2026.md`: notes on the libraries
+- `portfolio-master-prompt.md`: the original build plan, kept for history
