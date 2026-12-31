@@ -50,6 +50,20 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
+### 2027-01-01: Visits sent on to Korean or Spanish keep their source (issue 120, not released)
+
+- When the browser moved a visitor from an English address to `/ko` or `/es`, PostHog
+  recorded our own English page as the source. `detect.ts` now keeps the real referrer in
+  `sessionStorage` for the next page, which puts it back in `document.referrer` and
+  removes the saved value. `analytics.ts` is unchanged.
+- It is not done in PostHog's `before_send`: PostHog would still save the wrong source, and
+  use it again after a reload.
+- If the consent decision (issue 113) limits what may be stored, this has to follow it.
+- Checked on a production build in Chrome, in English, Korean and Spanish: outside links,
+  typed addresses, reloads and new tabs are recorded the same way in all three. With
+  storage switched off the visitor still moves on, but the source is lost as before. Not
+  checked in Safari or Firefox.
+
 ### 2026-12-28: Browser translation no longer breaks the Zeto case study (issue 117, not released)
 
 - When a browser translated the page itself, the Zeto chat failed as its typed question was
