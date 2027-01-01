@@ -11,7 +11,7 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
 
 ## Log
 
-### 2027-01-01: Firebase 13 (issue 114, not released)
+### 2027-01-01: Firebase 13 (issue 114, released)
 
 - `firebase` goes from 12.19.0 to 13.5.1, which clears the four high-severity warnings in
   `npm audit --omit=dev`. They came from `@grpc/grpc-js`, which never reached visitors. No
@@ -22,10 +22,10 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
   prints engine warnings. They do not stop the install, and the site runs Firebase's
   browser code only in the browser.
 - Checked in Chrome on a production build with Google's answers simulated: pressing
-  Translate sends the App Check token and the sign-in token. A real translation can only be
-  checked on the live site, after a release.
+  Translate sends the App Check token and the sign-in token. A real translation on the live site
+  has not been checked yet.
 
-### 2027-01-01: Automatic test for browser translation (issue 117, not released)
+### 2027-01-01: Automatic test for browser translation (issue 117, released)
 
 - `npm run test:browser` opens every case study in English, Korean and Spanish on the
   production build and moves all text into `<font>` elements, as browser translators do.
@@ -44,7 +44,7 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
   own translation. The checks have no access to saved translations, so Korean and Spanish
   pages are tested with the English story.
 
-### 2027-01-01: The resume stays open on a double click and closes on Back (issue 122, not released)
+### 2027-01-01: The resume stays open on a double click and closes on Back (issue 122, released)
 
 - A double click on "Resume" opened the papers and closed them again, because the second
   click landed on the see-through close area. That area now ignores clicks for the first
@@ -52,7 +52,7 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
 - Back and Forward now close the papers, which used to stay open over the next page. Back
   also goes to the previous page, as it does anywhere else.
 
-### 2027-01-01: Visits sent on to Korean or Spanish keep their source (issue 120, not released)
+### 2027-01-01: Visits sent on to Korean or Spanish keep their source (issue 120, released)
 
 - When the browser moved a visitor from an English address to `/ko` or `/es`, PostHog
   recorded our own English page as the source. `detect.ts` now keeps the real referrer in
@@ -66,7 +66,7 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
   storage switched off the visitor still moves on, but the source is lost as before. Not
   checked in Safari or Firefox.
 
-### 2027-01-01: The 3D ID card is split into modules (issue 99, not released)
+### 2027-01-01: The 3D ID card is split into modules (issue 99, released)
 
 - `lanyard.ts` was 1,296 lines, with one function of about 600. It now starts the card and
   cleans up. The rest is in `src/components/hero/lanyard/`: sizes, geometry, textures, print,
@@ -75,7 +75,7 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
 - **Known weakness, older than this change:** if the hero wall has no size, as when it is
   hidden, the strap throws an error and the card stops drawing.
 
-### 2027-01-01: Repeated effects share one place (issue 99, not released)
+### 2027-01-01: Repeated effects share one place (issue 99, released)
 
 - `Reveal.tsx` now holds every fade-up: `RevealTile` and `RevealBlock` moved in, and share the
   rule that only what is on screen at load waits its turn.
@@ -85,7 +85,7 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
 - The Storage address is written once under `src`, in `lib/media.ts`.
 - No look or motion changes.
 
-### 2027-01-01: The hero's tape comes back after a hover (not released)
+### 2027-01-01: The hero's tape comes back after a hover (released)
 
 - After a hover, a paper's tape sometimes stayed invisible. The code looked up the finished
   peel with `getAnimations()` to cancel it, but Chromium can drop a finished animation from
@@ -94,7 +94,7 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
   hero reset.
 - **Rule:** keep a reference to any `fill: "forwards"` animation that must be cancelled later.
 
-### 2027-01-01: The hero wall's controller is split into modules (issue 99, not released)
+### 2027-01-01: The hero wall's controller is split into modules (issue 99, released)
 
 - `wall.ts` was one function of 535 lines. It now starts things up and tapes the papers in
   step with the hero. The rest is in `src/components/hero/wall/`: `arrange.ts`, `notes.ts`,
@@ -102,14 +102,14 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
   object from `parts.ts`.
 - No look or motion changes. The code was moved, not rewritten.
 
-### 2027-01-01: The mat's controller is split into modules (issue 99, not released)
+### 2027-01-01: The mat's controller is split into modules (issue 99, released)
 
 - `mat.ts` was one function of 522 lines. It now starts things up and handles scrolling. The
   rest is in `src/components/paper/mat/`: `layout.ts`, `printGrid.ts`, `turnPad.ts`,
   `textBlocks.ts`, `resizeHandles.ts` and `arrival.ts`. They share the object from `parts.ts`.
 - No look or motion changes. The code was moved, not rewritten.
 
-### 2027-01-01: Guides match the code (issue 99, not released)
+### 2027-01-01: Guides match the code (issue 99, released)
 
 - New `STATUS.md` holds the current state, taken out of this file. The `README` describes
   this project instead of the Next.js starter.
