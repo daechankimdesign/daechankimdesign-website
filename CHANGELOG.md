@@ -11,6 +11,25 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
 
 ## Log
 
+### 2027-01-01: Automatic test for browser translation (issue 117, not released)
+
+- `npm run test:browser` opens every case study in English, Korean and Spanish on the
+  production build and moves all text into `<font>` elements, as browser translators do.
+  It scrolls each page from top to bottom and fails if the page breaks. The
+  password-protected page is checked with its password block closed.
+- The demos that play by themselves (`ZetoChat`, `PaymentSlider`, `ZoomSequence`) each get
+  their own test, which waits until every step has been shown. **A new one must be added to
+  `DEMOS` and `watchDemos` in `tests/browser-translation.spec.ts`.** The test fails on a
+  demo with a pause button that it does not know, unless it contains an image or video.
+- It ignores `translate="no"` on purpose. The typed question in `ZetoChat.tsx` now sits in
+  its own `<span>`, so the page stays up even then. Without the span the test fails with
+  the same `removeChild` error that visitors had. No look or motion changes.
+- It runs on every pull request, with Playwright (a new development dependency) and the
+  Chrome already on the machine. Analytics, media and the translate button are blocked.
+- Not covered: what only changes after a tap, play pages without a password, and Chrome's
+  own translation. The checks have no access to saved translations, so Korean and Spanish
+  pages are tested with the English story.
+
 ### 2027-01-01: The resume stays open on a double click and closes on Back (issue 122, not released)
 
 - A double click on "Resume" opened the papers and closed them again, because the second
