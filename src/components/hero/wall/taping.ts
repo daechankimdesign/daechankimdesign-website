@@ -69,6 +69,8 @@ export function createTaping({ tilts, reduce }: Parts, { showNote, hideNote }: N
       t.s.x = t.s.to = 1;
       t.live = false;
       t.peeled = false;
+      t.tape?.cancel();
+      t.tape = null;
       t.layer.style.transform = "";
       delete el.dataset.lifted;
     }
