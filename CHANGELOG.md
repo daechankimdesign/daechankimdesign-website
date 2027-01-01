@@ -11,6 +11,14 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
 
 ## Log
 
+### 2027-01-01: The resume stays open on a double click and closes on Back (issue 122, not released)
+
+- A double click on "Resume" opened the papers and closed them again, because the second
+  click landed on the see-through close area. That area now ignores clicks for the first
+  500 ms (`OPEN_GUARD_MS` in `ResumeModal.tsx`). The X, Escape and the swipe are unchanged.
+- Back and Forward now close the papers, which used to stay open over the next page. Back
+  also goes to the previous page, as it does anywhere else.
+
 ### 2027-01-01: Visits sent on to Korean or Spanish keep their source (issue 120, not released)
 
 - When the browser moved a visitor from an English address to `/ko` or `/es`, PostHog
