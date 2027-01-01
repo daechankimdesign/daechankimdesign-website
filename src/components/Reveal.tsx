@@ -2,7 +2,7 @@
 
 import { createElement, useCallback, useRef, useState, type ReactNode } from "react";
 import { motion, type Variants } from "framer-motion";
-import { useReducedMotion } from "@/lib/useReducedMotion";
+import { useSkipEntrance } from "@/lib/languageSwitch";
 import { EASE_OUT, DURATION, STAGGER, DELAY, IN_VIEW } from "@/lib/motion";
 
 /**
@@ -48,8 +48,8 @@ export function Reveal({
   children: ReactNode;
   className?: string;
 }) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
+  const skip = useSkipEntrance();
+  if (skip) return <div className={className}>{children}</div>;
   return (
     <motion.div
       className={className}
@@ -84,8 +84,8 @@ export function RevealOnView({
   // hero when it's already in view on load (otherwise whileInView fires at once).
   delay?: number;
 }) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
+  const skip = useSkipEntrance();
+  if (skip) return <div className={className}>{children}</div>;
   return (
     <motion.div
       className={className}
@@ -150,9 +150,9 @@ function useFirstScreenDelay(first: number) {
  * tile plain and fully visible.
  */
 export function RevealTile({ index, children }: { index: number; children: ReactNode }) {
-  const reduce = useReducedMotion();
+  const skip = useSkipEntrance();
   const [delay, measure] = useFirstScreenDelay(index * STAGGER);
-  if (reduce) return <>{children}</>;
+  if (skip) return <>{children}</>;
   return (
     <motion.div
       ref={measure}
@@ -214,7 +214,7 @@ export function RevealBlock({
   as?: keyof typeof BLOCK_TAGS;
   children?: ReactNode;
 } & Record<string, unknown>) {
-  const reduce = useReducedMotion();
+  const skip = useSkipEntrance();
   const [delay, measure] = useFirstScreenDelay(DELAY.body);
 
   // Headings carry an inline `.hl-mark` wrapper around their text: the side
@@ -228,7 +228,7 @@ export function RevealBlock({
     children
   );
 
-  if (reduce) return createElement(as, rest, inner);
+  if (skip) return createElement(as, rest, inner);
 
   const M = BLOCK_TAGS[as];
   // Entrance (framer) sits on M; the position-based edge-fade dim sits on an

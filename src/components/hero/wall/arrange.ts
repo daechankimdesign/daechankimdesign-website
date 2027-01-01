@@ -2,6 +2,21 @@ import type { Slot } from "./parts";
 
 const SLOTS: Slot[] = ["s1", "s2", "s3", "s4", "s5"];
 
+/** What arrange() writes on a paper. */
+const PLACE = ["--r", "--tr", "--jx", "--jy"];
+export type Arrangement = { slot?: string; place: string[] }[];
+
+/** How the papers hang now, to hang them the same way on a rebuilt wall. */
+export const readArrangement = (items: HTMLElement[]): Arrangement =>
+  items.map((el) => ({ slot: el.dataset.slot, place: PLACE.map((p) => el.style.getPropertyValue(p)) }));
+
+export function arrangeAs(items: HTMLElement[], arrangement: Arrangement) {
+  items.forEach((el, i) => {
+    el.dataset.slot = arrangement[i].slot;
+    PLACE.forEach((p, k) => el.style.setProperty(p, arrangement[i].place[k]));
+  });
+}
+
 /**
  * A fresh shuffle of the five slots on every visit.
  * Tilts are dealt from spread-out bands (gentle to steep), so each

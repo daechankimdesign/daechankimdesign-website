@@ -9,10 +9,10 @@ const HELD_FILTER =
 /** Taping: pressed onto the wall, then the tape is laid across the top. */
 export function createTaping({ tilts, reduce }: Parts, { showNote, hideNote }: Notes) {
   const pinned = new Set<HTMLElement>();
-  const pin = (el: HTMLElement) => {
+  const pin = (el: HTMLElement, instant = reduce) => {
     if (pinned.has(el)) return;
     pinned.add(el);
-    if (reduce) {
+    if (instant) {
       el.dataset.pinned = "";
       showNote(el, true);
       return;

@@ -56,6 +56,7 @@ The site is a desk seen from above. Home, About, every project page and the 404 
 ## 5. Motion & Performance (Framer Motion)
 - **Page transitions (fade):** a curtain in the page color covers the old page, the route changes behind it, and the curtain fades out (`PageFade.tsx`). The nav stays in place. Back and forward, and reduced motion, skip the curtain.
 - **Entrance behavior:** content fades in and rises slightly, once. The header comes first, line by line, then the body, then the side tab. Blocks further down appear as they scroll into view, with no delay. The timings are in `src/lib/motion.ts`; use those instead of new values.
+- **Language switch:** Next builds the whole page again, but the reader should only see the words change. An entrance takes `useSkipEntrance` and anything the reader has changed on the page takes `useKeptState`, both from `src/lib/languageSwitch.ts`. The words change from the top of the screen down (`src/lib/textSweep.ts`): in each place the old ones are gone before the new ones appear, and the two never overlap.
 - **Reduced motion:** use `src/lib/useReducedMotion.ts`, never framer-motion's own hook, which breaks hydration.
 - **Performance:** animate only `transform` (x, y) and `opacity` to avoid layout thrashing. Motion must feel quick, light, and refined.
 

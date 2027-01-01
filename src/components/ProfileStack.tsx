@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import { useKeptState } from "@/lib/languageSwitch";
 import { EASE_OUT } from "@/lib/motion";
 import { MediaImage } from "./MediaImage";
 import { ProgressiveImage } from "./ProgressiveImage";
@@ -97,7 +98,7 @@ export function ProfileStack({
   // How many cards scroll has dealt so far (0..total). Updated from the scroll
   // handler — it starts at 0 (matching SSR) and the first scroll syncs it, so no
   // mount effect is needed. Reduced motion shows the whole pile at once.
-  const [scrollCount, setScrollCount] = useState(0);
+  const [scrollCount, setScrollCount] = useKeptState("profile-stack", 0);
   useMotionValueEvent(scrollYProgress, "change", (p) => {
     if (staticPile) return; // no deal to drive — skip the scroll re-renders
     const c = countFor(p);

@@ -10,7 +10,8 @@ const RING_TUBE = 0.0135;
 export const SAMPLES = 72;
 
 /** The printed faces and strap. `print` draws them again, as when the photo is in. */
-function createPrint(renderer: THREE.WebGLRenderer, labels: CardLabels, family: string) {
+function createPrint(renderer: THREE.WebGLRenderer, first: CardLabels, family: string) {
+  let labels = first;
   const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const frontCanvas = document.createElement("canvas");
   const backCanvas = document.createElement("canvas");
@@ -31,7 +32,8 @@ function createPrint(renderer: THREE.WebGLRenderer, labels: CardLabels, family: 
     /** The strap tile's length-to-width ratio. */
     size,
     textures: { front: frontTexture, back: backTexture, strap: strapTexture, grain, weave },
-    print(photo: HTMLImageElement | null) {
+    print(photo: HTMLImageElement | null, words = labels) {
+      labels = words;
       paintFront(frontCanvas, photo, labels, family);
       paintBack(backCanvas, labels, family);
       size.tileRatio = paintStrap(strapCanvas, labels.strap, family);

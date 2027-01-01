@@ -10,6 +10,7 @@ import {
 } from "react";
 import { motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import { useArrivedBySwitch } from "@/lib/languageSwitch";
 import { EASE_OUT } from "@/lib/motion";
 
 // Hero cadence — one line every STEP ms (mirrors HeroHeadline). Keep the item
@@ -48,9 +49,12 @@ export function SequenceReveal({
 }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const [count, setCount] = useState(0);
+  const arrived = useArrivedBySwitch();
+  const [count, setCount] = useState(arrived ? total : 0);
 
   useEffect(() => {
+    // After a language switch, a block already on screen stays as it was.
+    let shown = arrived;
     if (reduce) {
       // Reduced-motion: show everything at once (intentional one-shot sync set).
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -70,7 +74,7 @@ export function SequenceReveal({
     const play = () => {
       clearTimeout(t);
       // Someone tabbing through sees the whole block, never a hidden control.
-      if (el.querySelector(":focus-visible")) {
+      if (shown || el.querySelector(":focus-visible")) {
         setCount(total);
         return;
       }
@@ -118,6 +122,7 @@ export function SequenceReveal({
       window.addEventListener("scroll", onScroll, { passive: true });
       window.addEventListener("resize", onScroll);
       check();
+      shown = false;
       return () => {
         window.removeEventListener("scroll", onScroll);
         window.removeEventListener("resize", onScroll);
@@ -140,6 +145,7 @@ export function SequenceReveal({
           visible = false;
           reset();
         }
+        shown = false;
       },
       { threshold: 0 },
     );
@@ -148,7 +154,7 @@ export function SequenceReveal({
       observer.disconnect();
       clearTimeout(t);
     };
-  }, [reduce, total, step, trigger]);
+  }, [reduce, total, step, trigger, arrived]);
 
   return (
     <SeqContext.Provider value={{ count, reduce: !!reduce }}>

@@ -29,7 +29,7 @@ Firestore, Storage), `@google/genai`, PostHog.
 - Analytics (PostHog). Visitors in Europe are asked first, in the site menu. Elsewhere they
   are on until turned off in the footer.
 - One password-protected project, checked on the server.
-- Lint, tests, a build and a browser translation test on every pull request.
+- Lint, tests, a build and browser tests (translation, language switch) on every pull request.
 
 ## Next
 

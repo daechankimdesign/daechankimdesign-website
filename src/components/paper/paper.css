@@ -140,6 +140,8 @@ a:active > .pp-print { transform: rotate(calc(var(--r) * 0.4deg)) scale(0.997); 
 .pp-screen::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 0.45s ease-in-out;
   background: linear-gradient(90deg, var(--canvas-line) 1px, transparent 1px) var(--ox, var(--h)) 0 / var(--u) var(--u), linear-gradient(var(--canvas-line) 1px, transparent 1px) 0 var(--h) / var(--u) var(--u), linear-gradient(90deg, var(--canvas-half) 1px, transparent 1px) var(--ox, var(--h)) 0 / var(--h) var(--h), linear-gradient(var(--canvas-half) 1px, transparent 1px) 0 0 / var(--h) var(--h), var(--canvas); }
 .pp-desk[data-awake] .pp-screen::before { opacity: 1; }
+/* Set for a moment when a language switch puts the mat back as it was (mat.ts). */
+.pp-mat[data-still] *, .pp-mat[data-still] *::before { transition: none !important; }
 .pp-strips { display: flex; flex-direction: column; align-items: flex-start; font-size: clamp(18px, 16.6px + 0.375vw, 22px); }
 .pp-strips .pp-thing, .pp-desk .pp-inline { position: relative; }
 .pp-strip .pp-face, .pp-index .pp-face { position: relative; display: block; transition: color 0.26s; }
