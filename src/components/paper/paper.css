@@ -5,7 +5,7 @@
    of the few named below, so no other page changes. Light comes from the top left, so every shadow falls down and to the
    right. --pp-tooth and --pp-pebble are painted by surface.ts.
    ============================================================================ */
-.pp-sheet, .pp-mat, .pp-confetti {
+.pp-sheet, .pp-mat, .pp-party {
   --sheet: #fdfdfb;            /* loose paper, the same as the hero wall's */
   --sheet-ink: #1e1e1e;        /* ink on loose paper, the same in both themes */
   --yellow: #fde769;
@@ -25,7 +25,7 @@
   --out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 /* The same desk with the light off. */
-:root[data-theme="dark"] :is(.pp-sheet, .pp-mat, .pp-confetti) {
+:root[data-theme="dark"] :is(.pp-sheet, .pp-mat) {
   --sheet: #e8e6e1;
   --yellow: #dfcb5c;
   --blue: #3f82bd;
@@ -230,8 +230,8 @@ a:active > .pp-print { transform: rotate(calc(var(--r) * 0.4deg)) scale(0.997); 
   .pp-desk { --bz: 10px; }
   .pp-index .pp-go { column-gap: 18px; }
   .pp-print-lines text { font-size: 8px; }
-  .pp-legend { text-align: center; bottom: 5px; line-height: 1.3; font-size: 11px; }
-  .pp-legend [aria-hidden] { display: block; height: 0; overflow: hidden; }
+  .pp-legend { text-align: center; bottom: 5px; line-height: 1.3; font-size: 11px; letter-spacing: -0.02em; }
+  .pp-legend > span:first-child [aria-hidden] { display: block; height: 0; overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {

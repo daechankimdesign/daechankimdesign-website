@@ -3,6 +3,7 @@ import { SequenceReveal, SequenceItem } from "./SequenceReveal";
 import { LinkButton } from "./LinkButton";
 import { LoveLetterButton, LoveLetterPortrait } from "./LoveLetter";
 import { LiveClock } from "./LiveClock";
+import { AnalyticsStatus } from "./consent/AnalyticsStatus";
 import { lastUpdated } from "@/lib/last-updated";
 
 export function Footer() {
@@ -62,10 +63,12 @@ export function Footer() {
       {/* Bottom credit line, centered at the VERY bottom of the footer (below the
           docked universal nav pill): the live "Today …" clock in the visitor's own
           (auto-detected) timezone, a divider, then the static "Last Updated …"
-          build date (kept in Eastern — it marks when the site was deployed). */}
+          build date (kept in Eastern — it marks when the site was deployed), then
+          whether analytics are on. */}
       <p className="container-page pb-4 text-center text-note text-fg-muted">
         <LiveClock />
         {t("lastUpdated", { date: lastUpdated(locale) })}
+        <AnalyticsStatus />
       </p>
     </footer>
   );

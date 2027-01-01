@@ -27,26 +27,32 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
 
 ### 2027-01-01: Analytics ask for consent (issue 113, not released)
 
-- PostHog loads only after a visitor chooses "Full access". Until then nothing is sent,
-  queued or stored, and whatever PostHog left in the browser from earlier visits is
-  removed. The answer is kept in `localStorage` as `analytics-consent` (`lib/consent.ts`).
-- The question is a third control in the top bar, beside the language and theme
-  (`components/consent/AnalyticsToggle.tsx`). At rest it is an icon. Until it is answered it
-  widens to one line, "Allow analytics?", on each page load and folds away on a scroll or a
-  click elsewhere. Between 768 and 919 px it stays an icon, or it would cover the site menu.
-- Hover, focus or a tap opens "Full access" and "Necessary only". After a first "Necessary
-  only" it asks once more. Each yes gets confetti, drawn in the existing paper colors, and
-  none under reduced motion.
-- The same control changes the answer later. Choosing "Necessary only" there stops PostHog
-  and its replay at once and removes what it stored.
+- **Who is asked depends on where the visitor is.** In the EU, Iceland, Liechtenstein,
+  Norway, Switzerland and the UK, PostHog loads only after "Allow". Elsewhere it runs from
+  the start, and can be turned off in the footer. The browser's time zone decides
+  (`lib/consent.ts`), because pages are cached once for everyone. All of Europe is asked, and
+  so is a time zone that names no place. The answer is kept in `localStorage` as
+  `analytics-consent`.
+- **Before the release, check the rules for recording by default in Korea and elsewhere
+  outside Europe.** They have not been looked up.
+- The question is two more rows of the site menu (`components/consent/AnalyticsQuestion.tsx`,
+  `lib/consentQuestion.ts`), "Allow" and "Limited". The menu grows taller, never wider, and
+  upward at the bottom of the screen. It appears 1.2 seconds after the page loads, folds away
+  on a scroll and comes back at the end of a page. From 768 to 1279 px it waits for the end of
+  the page if the translation message is showing, which would cover it.
+- The pressed button closes into a green check, then a short message follows. "Allow" also
+  gets confetti, drawn in the existing paper colors. Under reduced motion there is none.
+- The footer's last line says whether analytics are on. That link reopens the question, and
+  "Details" says what is recorded. To keep the line short on phones, the Spanish "Última
+  actualización" is now "Actualizado".
+- Choosing "Limited" stops PostHog and its replay at once and removes what it stored.
 - Without a PostHog token, as in local development, PostHog is not started.
-- `maskAllInputs` is now set in the code, because the message promises that typed text is
-  hidden. **If what PostHog records changes, change the message in all three languages.**
-- **The visit source from issue 120 is now kept only for visitors who already chose full
-  access.** A first-time visitor sent on to `/ko` or `/es` shows our own page as the source,
-  since keeping the real one would store data before consent.
-- Checked on a production build in Chrome, with PostHog's answers simulated. Not checked on
-  a real phone, in Safari or in Firefox.
+- `maskAllInputs` is now set in the code, because the details promise that typed text is
+  hidden. **If what PostHog records changes, change the details in all three languages.**
+- **The visit source from issue 120 is kept only where analytics may run.** A first-time
+  visitor from Europe sent on to `/ko` or `/es` shows our own page as the source.
+- Checked on a production build in Chrome, with PostHog's answers simulated, as visitors from
+  Paris, New York and Seoul. Not checked on a real phone, in Safari or in Firefox.
 
 ### 2027-01-01: Firebase 13 (issue 114, not released)
 

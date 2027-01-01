@@ -1,9 +1,8 @@
 import type { PostHog } from "posthog-js";
-import { getConsent, onConsentChange } from "./consent";
+import { analyticsAllowed as allowed, onConsentChange } from "./consent";
 
-// Nothing is recorded, kept for later or loaded until the visitor has chosen full
-// access. What happened before that is never sent.
-const allowed = () => getConsent() === "full";
+// Nothing is recorded, kept for later or loaded while it is not allowed: before a yes
+// where visitors have to be asked, and after a no anywhere. That time is never sent.
 
 // PostHog is about 70 KB, so it loads after the page instead of with it. Until
 // it arrives, events wait here with the page and time they happened on.
@@ -74,7 +73,7 @@ async function load() {
     ui_host: "https://us.posthog.com",
     defaults: "2026-01-30",
     capture_exceptions: true,
-    // Typed text never leaves the browser. The consent message promises this.
+    // Typed text never leaves the browser. The consent details promise this.
     session_recording: { maskAllInputs: true },
     before_send: (event) => {
       if (event?.event === "$pageview") forgetDepth(ph);
