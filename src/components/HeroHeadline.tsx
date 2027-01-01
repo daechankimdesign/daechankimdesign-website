@@ -205,8 +205,6 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
     function Marked(chunks: ReactNode) {
       return (
         <Highlighter
-          action="highlight"
-          color={HL_COLOR}
           active={markStep > after}
           animationDuration={hlDuration}
           padding={HL_PAD}

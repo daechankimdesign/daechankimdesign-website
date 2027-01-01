@@ -17,9 +17,9 @@ import { AnimatePresence, motion, useIsPresent } from "framer-motion";
 import { useModalFocus } from "@/lib/useModalFocus";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Xmark, ArrowRight, ArrowUpRight } from "iconoir-react";
-import { EASE_OUT } from "@/lib/motion";
+import { EASE_OUT, EASE_SOFT } from "@/lib/motion";
 import { Highlighter } from "./Highlighter";
-import { HL_COLOR } from "@/lib/highlight";
+import { MEDIA_STORAGE } from "@/lib/media";
 
 /* ============================================================================
    Love letter to design — a bottom-sheet modal that slides up over everything
@@ -66,8 +66,7 @@ const PREVIEW_HIDE_MS = 500; // grace after mouse-leave before the envelope drop
 // (long enough to travel from the trigger to the risen envelope and click it)
 
 // Portrait from the About page (frontmatter `portrait`).
-export const PORTRAIT_SRC =
-  "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fabout%2Fportrait.png?alt=media";
+export const PORTRAIT_SRC = `${MEDIA_STORAGE}about%2Fportrait.png?alt=media`;
 
 const EMAIL = "daechankim.design@gmail.com";
 
@@ -111,13 +110,12 @@ function Mark({ children }: { children: ReactNode }) {
   const expanded = useContext(LetterFullContext);
   const reduce = useReducedMotion();
   // The SAME hand-drawn rough-notation marker as the About page / hero (shared
-  // HL_COLOR + HL_MARK character), drawn once its paragraph has settled — replaces
+  // HL_MARK), drawn once its paragraph has settled — replaces
   // the old flat CSS-gradient wipe so the letter's highlights read identically to
   // the rest of the site (texture, colour, and draw-in animation all aligned).
   return (
     <Highlighter
       active={settled && expanded}
-      color={HL_COLOR}
       animationDuration={reduce ? 0 : 700}
     >
       {children}
@@ -446,7 +444,7 @@ function LoveLetterModal({ onClose }: { onClose: () => void }) {
         }}
         exit={{ y: "100%", rotate: 3 }}
         transition={
-          reduce ? { duration: 0 } : { duration: 0.4, ease: [0.22, 1, 0.36, 1] }
+          reduce ? { duration: 0 } : { duration: 0.4, ease: EASE_SOFT }
         }
         // Highlights arm only once the letter has settled at full (see
         // LetterFullContext); fullRef.current is the live full/peek state.

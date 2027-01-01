@@ -1,16 +1,38 @@
 #!/usr/bin/env bash
 #
-# Guard against local /public image paths in code + content.
+# Two guards: files over 1 MB, and local /public image paths in code + content.
 #
+# 1. LARGE FILES. Git keeps every version of a file forever, so one recording slows
+# down every clone from then on. Media belongs on Firebase Storage.
+#
+# 2. LOCAL IMAGE PATHS.
 # Firebase App Hosting does NOT serve the Next.js public/ directory, so any
 # root-relative image path (e.g. src="/home/hero/x.jpg", thumbnail: /about/x.png)
 # renders in dev but 404s in production. Media must live on Firebase Storage
 # (media/…) and be referenced by its ?alt=media URL. See docs/MEDIA-PIPELINE.md.
 #
-# This blocks the commit if any staged src/ file introduces such a path.
+# This blocks the commit if a staged file is too large, or a src/ file has such a path.
 # Bypass once (rarely needed): git commit --no-verify
 #
 set -euo pipefail
+
+MAX_BYTES=1000000
+large=0
+while IFS= read -r -d '' f; do
+  # Not a file here, such as a submodule.
+  size=$(git cat-file -s ":0:$f" 2>/dev/null) || continue
+  if [ "$size" -gt "$MAX_BYTES" ]; then
+    [ "$large" -eq 0 ] && printf '\n\033[31m✖ File(s) over 1 MB. Git would keep them forever.\033[0m\n'
+    large=1
+    printf '  \033[1m%s\033[0m (%s KB)\n' "$f" "$((size / 1000))"
+  fi
+done < <(git diff --cached --name-only -z --no-renames --diff-filter=ACM)
+if [ "$large" -eq 1 ]; then
+  printf '\n  Put media on Firebase Storage (see docs/MEDIA-PIPELINE.md), or keep the file out of Git:\n'
+  printf '    git restore --staged <file>\n'
+  printf '  Bypass once with: git commit --no-verify\n\n'
+  exit 1
+fi
 
 # Match a root-relative image path only where it reads as a reference — right
 # after a quote / '(' / '=' / ',' / whitespace, or a YAML `key: /…` / `- /…`.
