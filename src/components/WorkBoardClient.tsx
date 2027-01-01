@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, type Variants } from "framer-motion";
 import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
+import { useArrivedBySwitch, useKeptState, useSkipEntrance } from "@/lib/languageSwitch";
 import posthog from "@/lib/analytics";
 import { WorkTile } from "./WorkTile";
 import { FilterSheet } from "./FilterSheet";
@@ -68,6 +69,19 @@ export type Active =
 /** URL slug for a discipline: "Product Design" → "product-design". */
 const discSlug = (d: string) => d.toLowerCase().replace(/\s+/g, "-");
 
+/** Disciplines at least one item has, in the registry's order: never reshuffled by
+    locale or data order. */
+const facetsOf = (items: BoardItem[]) =>
+  DISCIPLINES.filter((d) => items.some((it) => it.disciplines.includes(d)));
+
+/** The filter in the page's address (`?f=…`). */
+function filterInUrl(items: BoardItem[]): Active {
+  const f = new URLSearchParams(window.location.search).get("f");
+  if (f === "projects" || f === "sandbox") return { kind: "type", value: f };
+  const d = facetsOf(items).find((x) => discSlug(x) === f);
+  return d ? { kind: "disc", value: d } : { kind: "all" };
+}
+
 /** Shared option styling — disciplines read IDENTICALLY to the type tabs:
     muted, full-opacity + medium weight when active. */
 const optionClass = (isActive: boolean) =>
@@ -115,34 +129,28 @@ export function WorkBoardClient({
   paper?: boolean;
 }) {
   const reduce = useReducedMotion();
-  const [active, setActive] = useState<Active>({ kind: "all" });
-  const [discOpen, setDiscOpen] = useState(false);
+  const skip = useSkipEntrance();
+  const arrived = useArrivedBySwitch();
+  const [active, setActive] = useState<Active>(() =>
+    arrived ? filterInUrl(items) : { kind: "all" },
+  );
+  const [discOpen, setDiscOpen] = useKeptState("board-disciplines", false);
   // True once the initial URL has been read, so the writer below never clobbers a
   // shared link on first paint.
-  const [hydrated, setHydrated] = useState(false);
+  const [hydrated, setHydrated] = useState(arrived);
   // The fixed bottom-left pill shows only while the work grid is on screen, so it
   // never floats over the hero above the board or the footer below it.
   const contentRef = useRef<HTMLDivElement>(null);
   const [gridInView, setGridInView] = useState(false);
 
-  // Facets: the closed vocabulary, registry order, limited to disciplines
-  // actually present — a fixed spine, never reshuffled by locale or data order.
-  const facets = DISCIPLINES.filter((d) =>
-    items.some((it) => it.disciplines.includes(d)),
-  );
+  const facets = facetsOf(items);
 
   // Read the initial selection from the URL once (client-only; no useSearchParams).
   useEffect(() => {
-    const f = new URLSearchParams(window.location.search).get("f");
-    if (f === "projects" || f === "sandbox") {
-      setActive({ kind: "type", value: f });
-    } else if (f) {
-      const d = facets.find((x) => discSlug(x) === f);
-      if (d) {
-        setActive({ kind: "disc", value: d });
-        setDiscOpen(true);
-      }
-    }
+    if (arrived) return; // it was there from the first render
+    const initial = filterInUrl(items);
+    setActive(initial);
+    if (initial.kind === "disc") setDiscOpen(true);
     setHydrated(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -217,14 +225,14 @@ export function WorkBoardClient({
           grid, and at lg a column beside its top. */}
       <aside aria-label={labels.filterBy} className="lg:order-first lg:w-48 lg:shrink-0">
         <motion.div
-          key={motionKey(reduce)}
+          key={motionKey(skip)}
           role="group"
           aria-label={labels.filterBy}
           className={`flex flex-col ${paper ? "pp-filter" : ""}`}
-          initial={reduce ? false : { opacity: 0, y: 8 }}
-          animate={reduce ? undefined : { opacity: 1, y: 0 }}
+          initial={skip ? false : { opacity: 0, y: 8 }}
+          animate={skip ? undefined : { opacity: 1, y: 0 }}
           transition={
-            reduce
+            skip
               ? undefined
               : { duration: DURATION, ease: EASE_OUT, delay: DELAY.sideTab }
           }
@@ -283,7 +291,7 @@ export function WorkBoardClient({
                 <motion.div
                   className="pp-disc-list mt-3 flex flex-col items-start gap-3"
                   variants={DISC_LIST}
-                  initial={reduce ? false : "hidden"}
+                  initial={skip ? false : "hidden"}
                   animate="show"
                 >
                   {facets.map((d) => {

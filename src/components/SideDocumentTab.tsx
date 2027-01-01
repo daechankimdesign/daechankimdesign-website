@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import { useSkipEntrance } from "@/lib/languageSwitch";
 import { ArrowLeft } from "iconoir-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -57,6 +58,7 @@ export function SideDocumentTab({
   const pathname = usePathname();
   const router = useRouter();
   const reduce = useReducedMotion();
+  const skip = useSkipEntrance();
 
   // The "← Back" backlink only belongs on a case-study/play detail page; on
   // other pages (e.g. About) the tab is a plain scroll-spy outline.
@@ -174,10 +176,10 @@ export function SideDocumentTab({
       // tokens (see src/lib/motion.ts); inert under reduced motion. Opacity ONLY
       // (no y-rise): the tab sits in a sticky column, so any entrance transform
       // reads as vertical drift as you scroll while it settles over ~2s.
-      initial={reduce ? false : { opacity: 0 }}
-      animate={reduce ? undefined : { opacity: 1 }}
+      initial={skip ? false : { opacity: 0 }}
+      animate={skip ? undefined : { opacity: 1 }}
       transition={
-        reduce
+        skip
           ? undefined
           : { duration: DURATION, ease: EASE_OUT, delay: DELAY.sideTab }
       }

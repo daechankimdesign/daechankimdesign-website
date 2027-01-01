@@ -314,3 +314,11 @@ export const stepSimulation = (sim: Sim, dt: number) => {
   for (let i = 1; i < JOINTS; i++) energy += velocities[i].lengthSq() * 0.05;
   sim.calm = energy < 2e-4 ? sim.calm + dt : 0;
 };
+
+/** Carries everything that hangs along with its anchor, as it is, mid-swing or still. */
+export const shiftSimulation = (sim: Sim, by: THREE.Vector3) => {
+  // The first node is the anchor itself, which framing has already placed.
+  for (const points of [sim.nodes, sim.previous]) points.slice(1).forEach((p) => p.add(by));
+  sim.body.position.add(by);
+  sim.body.previous.add(by);
+};

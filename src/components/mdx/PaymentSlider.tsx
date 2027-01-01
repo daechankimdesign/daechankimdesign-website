@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useInView } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { EASE_OUT } from "@/lib/motion";
 import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
+import { useSkipEntrance } from "@/lib/languageSwitch";
 import { ClipButton, useClip } from "../ClipButton";
 
 type Alert = {
@@ -85,6 +86,7 @@ export function PaymentSlider({
 }) {
   const t = useTranslations("Story");
   const reduce = useReducedMotion();
+  const skip = useSkipEntrance();
   const { playing: on, toggle } = useClip();
   const ref = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -92,7 +94,7 @@ export function PaymentSlider({
   // The screen's own entrance: it rises in and comes into focus the first time
   // it reaches the viewport, before the run inside it starts.
   const appeared = useInView(ref, { amount: 0.15, once: true });
-  const entrance = reduce
+  const entrance = skip
     ? {}
     : {
         initial: { opacity: 0, y: 32, scale: 0.97, filter: "blur(4px)" },
@@ -165,7 +167,7 @@ export function PaymentSlider({
 
   return (
     <div ref={ref} className="pg-plain relative my-10 flex justify-center px-4 py-8 sm:py-10">
-      <motion.div key={motionKey(reduce)} {...entrance} className="pg-screen">
+      <motion.div key={motionKey(skip)} {...entrance} className="pg-screen">
         {/* Nav */}
         <div className="relative flex items-center justify-center px-5 pt-5 pb-3">
           <p lang="en" className="text-[14px] font-semibold">Make Payment</p>

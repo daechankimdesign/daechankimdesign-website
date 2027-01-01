@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useInView } from "framer-motion";
 import { annotate } from "rough-notation";
-import { useReducedMotion } from "@/lib/useReducedMotion";
+import { useSkipEntrance } from "@/lib/languageSwitch";
 import { drawHighlight, HL_MARK } from "@/lib/highlight";
 import { TRANSLATION_REVEAL_EVENT } from "@/lib/translationReveal";
 
@@ -22,7 +22,7 @@ export function Highlighter({
 }: {
   children: ReactNode;
   active: boolean;
-  /** In ms. 0 under reduced motion. */
+  /** In ms. 0 shows it drawn, as under reduced motion. */
   animationDuration: number;
   /** One number, or [vertical, horizontal]. A negative vertical value thins the band. */
   padding?: number | [number, number];
@@ -36,6 +36,7 @@ export function Highlighter({
     const annotation = annotate(element, {
       type: "highlight",
       multiline: true,
+      animate: animationDuration > 0, // it reads a duration of 0 as "not set"
       animationDuration,
       ...HL_MARK,
       padding,
@@ -82,7 +83,7 @@ export function Highlighter({
 export function HighlightOnView({ children }: { children: ReactNode }) {
   const hostRef = useRef<HTMLElement>(null);
   const markRef = useRef<HTMLSpanElement>(null);
-  const reduce = useReducedMotion();
+  const skip = useSkipEntrance();
   // Fire once, when the phrase is comfortably into view (its top past ~25% up
   // from the viewport bottom), so the mark draws as the text settles in.
   const inView = useInView(hostRef, {
@@ -93,7 +94,7 @@ export function HighlightOnView({ children }: { children: ReactNode }) {
   useEffect(() => {
     const mark = markRef.current;
     if (!inView || !mark) return;
-    const draw = () => drawHighlight(mark, { instant: !!reduce }).remove;
+    const draw = () => drawHighlight(mark, { instant: skip }).remove;
     let remove = draw();
     // The mark is measured once, so a translated phrase needs a new one.
     const redraw = () => {
@@ -105,7 +106,7 @@ export function HighlightOnView({ children }: { children: ReactNode }) {
       mark.removeEventListener(TRANSLATION_REVEAL_EVENT, redraw);
       remove();
     };
-  }, [inView, reduce]);
+  }, [inView, skip]);
 
   return (
     <strong ref={hostRef} className="hl-host">

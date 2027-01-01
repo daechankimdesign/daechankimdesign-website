@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -12,6 +13,7 @@ import {
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { recordPageview } from "@/lib/analytics";
+import { endLanguageSwitch, rememberPlace, restorePlace } from "@/lib/languageSwitch";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
 // Bridges the transition-aware Link / useRouter (src/i18n/navigation.tsx) to the
@@ -62,6 +64,7 @@ export function PageFadeProvider({ children }: { children: ReactNode }) {
 
   const run = useCallback(
     (navigate: () => void) => {
+      endLanguageSwitch(); // another page was chosen instead
       if (reduce) {
         navigate();
         return;
@@ -94,6 +97,14 @@ export function PageFadeProvider({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   useEffect(() => clearTimers, []);
+
+  // A language switch replaces this provider and all it holds. Its layout effects
+  // run around the whole new page, and its effect after every part has started.
+  useLayoutEffect(() => {
+    restorePlace();
+    return rememberPlace;
+  }, []);
+  useEffect(() => endLanguageSwitch(), [pathname]);
 
   return (
     <PageFadeContext.Provider value={{ run }}>

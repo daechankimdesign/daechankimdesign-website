@@ -13,11 +13,9 @@ import { TRANSLATION_MODEL, TRANSLATION_STEPS } from "@/lib/translationProgress"
 
 const spring = { type: "spring", stiffness: 420, damping: 36 } as const;
 
-// A language switch rebuilds the whole layout, nav included, so a keyboard
-// reader would lose their place. For a moment after a keyboard selection, a newly
-// mounted control takes focus back.
-const REFOCUS_MS = 3000;
-let refocusUntil = 0;
+// A language switch rebuilds the whole layout, nav included, so a keyboard reader
+// would lose their place. After a keyboard selection, the new control takes focus back.
+let refocus = false;
 
 /**
  * Language control in the top bar's right corner, beside ThemeToggle and built the
@@ -50,7 +48,8 @@ export function LanguageToggle({
   const activeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (Date.now() > refocusUntil) return;
+    if (!refocus) return;
+    refocus = false;
     activeRef.current?.focus({ preventScroll: true });
     // Focus opens the control; a selection has just closed it.
     onOpenChange(false);
@@ -96,7 +95,7 @@ export function LanguageToggle({
                 const byKeyboard = e.currentTarget.matches(":focus-visible");
                 press(() => {
                   if (isActive && notice) return onNoticeOpenChange(true);
-                  if (byKeyboard) refocusUntil = Date.now() + REFOCUS_MS;
+                  refocus = byKeyboard && l !== language.locale;
                   language.switchTo(l);
                 });
               }}

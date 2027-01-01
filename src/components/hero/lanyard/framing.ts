@@ -6,9 +6,12 @@ import { FOV, type Stage } from "./stage";
 const KEY_DIR = new THREE.Vector3(-2.5, 4, 6);
 const FILL_DIR = new THREE.Vector3(3, -1, 4);
 
+/** The elements the card hangs in front of. They are read on every `frame`. */
+export type Place = { hero: HTMLElement; wall: HTMLElement };
+
 /** Frames the scene so the card hangs where the layout wants it. Call the returned
  *  `frame` when the hero or the wall changes size. */
-export function createFraming(stage: Stage, sim: Sim, layout: Layout, { hero, wall }: { hero: HTMLElement; wall: HTMLElement }) {
+export function createFraming(stage: Stage, sim: Sim, layout: Layout, place: Place) {
   const { renderer, camera, keyLight, fillLight } = stage;
   const restAnchor = new THREE.Vector3();
   const view = { width: 1, height: 1 };
@@ -16,9 +19,9 @@ export function createFraming(stage: Stage, sim: Sim, layout: Layout, { hero, wa
 
   // Where the card should rest, read off the wall (CSS owns the layout).
   const measure = () => {
-    const h = hero.getBoundingClientRect();
-    const w = wall.getBoundingClientRect();
-    const cs = getComputedStyle(wall);
+    const h = place.hero.getBoundingClientRect();
+    const w = place.wall.getBoundingClientRect();
+    const cs = getComputedStyle(place.wall);
     target.cardPx = w.width * (parseFloat(cs.getPropertyValue("--card-h")) || 0.5);
     target.anchorX = w.left - h.left + w.width / 2;
     target.cardTop = w.top - h.top + w.height * (parseFloat(cs.getPropertyValue("--card-top")) || 0.15);
@@ -74,8 +77,8 @@ export function createFraming(stage: Stage, sim: Sim, layout: Layout, { hero, wa
   };
 
   const frame = () => {
-    view.width = Math.max(1, hero.clientWidth);
-    view.height = Math.max(1, hero.clientHeight);
+    view.width = Math.max(1, place.hero.clientWidth);
+    view.height = Math.max(1, place.hero.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(view.width, view.height, false);
     measure();

@@ -1,3 +1,4 @@
+import { isSwitchingLanguage } from "@/lib/languageSwitch";
 import { Thing } from "./thing";
 import { createArrival } from "./mat/arrival";
 import { createLayout } from "./mat/layout";
@@ -5,6 +6,13 @@ import { $, $$, findParts } from "./mat/parts";
 import { addResizeHandles } from "./mat/resizeHandles";
 import { createTextBlocks } from "./mat/textBlocks";
 import { createTurn } from "./mat/turnPad";
+
+/** How the papers lie, in the order of the page: where each was moved or resized to,
+ *  and whether it is digital. */
+type Lie = Pick<Thing, "x" | "y" | "r" | "w" | "h"> & { z: string; digital: boolean };
+type Mess = { lies: Lie[]; cell: number };
+// The mat a language switch took down, for the one that replaces it.
+let lastMat: Mess | null = null;
 
 /**
  * The cutting mat's controller: prints the grid to fit the window, sizes the
@@ -21,6 +29,8 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
   const { signal } = off;
   const parts = findParts(mat, { reduce, signal });
   const { desk, index, stripEls, textEls, things } = parts;
+  const before = isSwitchingLanguage() ? lastMat : null;
+  if (before) parts.cell = before.cell;
 
   const blocks = createTextBlocks(parts);
   const { inScreen, keepIn, toGrid, digital, onScreen, unschedule } = blocks;
@@ -43,7 +53,8 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
     room();
   };
 
-  for (const el of $$(".pp-thing", mat)) {
+  const landed: HTMLElement[] = [];
+  for (const [i, el] of $$(".pp-thing", mat).entries()) {
     const text = textEls.includes(el);
     const t: Thing = new Thing(el, {
       area: mat,
@@ -53,6 +64,12 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
       ...(text ? { hold: keepIn, snap: toGrid, onmove: () => { if (t.drag) onScreen(t); } } : {}),
     });
     things.set(el, t);
+    const lie = before?.lies[i];
+    if (!lie) continue;
+    Object.assign(t, { x: lie.x, y: lie.y, r: lie.r, w: lie.w, h: lie.h });
+    el.style.setProperty("--r", lie.r.toFixed(2));
+    el.style.zIndex = lie.z;
+    if (lie.digital) landed.push(el);
   }
 
   addResizeHandles(parts);
@@ -60,7 +77,8 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
 
   /* ── Scroll and resize ────────────────────────────────────────────────────── */
   const fine = window.matchMedia("(pointer: fine)");
-  let caught = false, lastShown = 0;
+  // After a language switch the mat was already uncovered this far.
+  let caught = false, lastShown = before ? Infinity : 0;
   function onScroll() {
     const shown = window.innerHeight - page.getBoundingClientRect().bottom;
     // Once a third of the mat shows, the page slides the rest of the way off it.
@@ -97,7 +115,14 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
 
   relay();
   mat.dataset.laid = ""; // paper.css shows it from here
-  arrival.setAllOut();
+  arrival.setAllOut(landed);
+  if (landed.length) {
+    // Already digital, so nothing fades from paper again.
+    mat.dataset.still = "";
+    for (const el of landed) digital(el, true);
+    void mat.offsetWidth; // takes the styles in before transitions are back
+    delete mat.dataset.still;
+  }
   if (reduce) for (const el of textEls) digital(el, true);
   // Text that changes size, as when its font or language arrives, is fitted again.
   const refit = new ResizeObserver(() => {
@@ -109,6 +134,13 @@ export function createMat(mat: HTMLElement, { reduce }: { reduce: boolean }) {
   onScroll();
 
   return () => {
+    if (isSwitchingLanguage())
+      lastMat = {
+        cell: parts.cell,
+        lies: [...things].map(([el, t]) => ({
+          x: t.x, y: t.y, r: t.r, w: t.w, h: t.h, z: el.style.zIndex, digital: "digital" in el.dataset,
+        })),
+      };
     off.abort();
     refit.disconnect();
     cancelAnimationFrame(frame);

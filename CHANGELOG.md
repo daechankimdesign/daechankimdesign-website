@@ -11,6 +11,32 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
 
 ## Log
 
+### 2027-01-01: A language switch changes only the words (issue 107, not released)
+
+- Switching between English, Korean and Spanish no longer replays entrances, restarts the
+  3D ID card, shuffles the hero's photos or puts back papers moved on the cutting mat. The
+  page is no longer covered by the curtain either: the language control shows the choice at
+  once, and the words change when the new page arrives.
+- **Words change from the top of the screen down**, in about 0.4 seconds
+  (`src/lib/textSweep.ts`). In each place the old words, which are copies laid where they
+  were, are gone before the new ones start to appear, so the two never overlap. Text that is the same in both languages stays still. The navs
+  fade in at once, and the handwriting only fades in. Reduced motion swaps the words at once.
+- **Next still builds the page again.** It identifies everything under `[locale]` by the
+  language, and the card is part of the page, so moving the nav and the footer above it
+  would not have kept the card. Instead `src/lib/languageSwitch.ts` tells the new page that
+  it replaces the same page: entrances start finished (`useSkipEntrance`), and state is
+  handed over (`useKeptState`, the wall's arrangement, the mat's papers). Routes, prebuilt
+  pages and `<html lang>` are unchanged.
+- **3D card:** the running scene and its canvas move from the old hero to the new one
+  (`moveTo` in `lanyard.ts`), and only the printed line is drawn again.
+- **Place on the page:** the block at the top of the screen holds still, because a text can
+  be longer in another language. At the end of the page, the footer does.
+- **Reduced motion:** the hero's highlights were still drawn over 0.8 seconds, because
+  `rough-notation` reads a duration of 0 as not set. They now appear at once.
+- The demos that play by themselves in the Zeto case study start over after a switch.
+- `tests/language-switch.spec.ts` checks all of this on the production build, for all six
+  pairs of languages. Not checked: Safari, Firefox and real phones.
+
 ### 2027-01-01: Firebase 13 (issue 114, not released)
 
 - `firebase` goes from 12.19.0 to 13.5.1, which clears the four high-severity warnings in

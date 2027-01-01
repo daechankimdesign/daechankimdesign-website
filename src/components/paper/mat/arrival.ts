@@ -120,10 +120,11 @@ export function createArrival(parts: Parts, { digital, digitalIn, scheduled }: T
 
   return {
     arrive,
-    /** Everything back to where it waits before the mat is uncovered. */
-    setAllOut() {
-      setPadOut();
-      cast.forEach(setOut);
+    /** Everything back to where it waits before the mat is uncovered, except the
+     *  papers that have already landed. */
+    setAllOut(landed: HTMLElement[] = []) {
+      if (!landed.length) setPadOut();
+      for (const c of cast) if (!landed.includes(c.el)) setOut(c);
     },
     stop() {
       for (const c of cast) c.a?.cancel();

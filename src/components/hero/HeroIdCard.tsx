@@ -1,10 +1,34 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { isSwitchingLanguage } from "@/lib/languageSwitch";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useRouter } from "@/i18n/navigation";
 import type { CardLabels, LanyardAPI } from "./lanyard";
+
+// A language switch takes the hero down and builds it again. The card is taken off
+// the old one, still running, and hung in front of the new one before anything is
+// drawn, so it never stops or loads twice.
+type HangingCard = { canvas: HTMLCanvasElement; api: LanyardAPI; reduce: boolean };
+let handedOver: HangingCard | null = null;
+
+function handOver(card: HangingCard) {
+  handedOver = card;
+  // Nobody took it: the switch ended on a page without a hero.
+  setTimeout(() => {
+    if (handedOver !== card) return;
+    handedOver = null;
+    card.api.destroy();
+  }, 1000);
+}
+
+function takeOver(reduce: boolean) {
+  if (handedOver?.reduce !== reduce) return null;
+  const card = handedOver;
+  handedOver = null;
+  return card;
+}
 
 /**
  * The hero's 3D ID card on a lanyard. Renders only a canvas that spans the hero
@@ -31,7 +55,7 @@ export function HeroIdCard({
 }) {
   const reduce = useReducedMotion();
   const router = useRouter();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const slotRef = useRef<HTMLDivElement>(null);
   const api = useRef<LanyardAPI | null>(null);
   const droppedRef = useRef(dropped);
   const routerRef = useRef(router);
@@ -47,11 +71,32 @@ export function HeroIdCard({
     else api.current?.reset();
   }, [dropped]);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !wall) return;
+  // A layout effect, so a card handed over is back before the page is drawn.
+  useLayoutEffect(() => {
+    const slot = slotRef.current;
+    if (!slot || !wall) return;
+    const onActivate = () => routerRef.current.push("/about");
+    const old = takeOver(reduce);
+    // A new canvas each time otherwise: two renderers sharing one corrupt each
+    // other's drawing.
+    const canvas = old?.canvas ?? document.createElement("canvas");
+    canvas.className = "hw-card-canvas";
+    slot.append(canvas);
     let alive = true;
     let instance: LanyardAPI | null = null;
+    const leave = () => {
+      alive = false;
+      api.current = null;
+      if (instance && isSwitchingLanguage()) handOver({ canvas, api: instance, reduce });
+      else instance?.destroy();
+      canvas.remove();
+    };
+    if (old) {
+      instance = api.current = old.api;
+      instance.moveTo({ wall, labels, onActivate });
+      if (droppedRef.current) instance.release();
+      return leave;
+    }
     // The printed text uses the site's own Noto Sans (next/font's family name).
     const family =
       getComputedStyle(document.documentElement).getPropertyValue("--font-noto-sans").trim() || "system-ui, sans-serif";
@@ -69,7 +114,7 @@ export function HeroIdCard({
               photo: src,
               labels,
               family,
-              onActivate: () => routerRef.current.push("/about"),
+              onActivate,
             })
           : null,
       )
@@ -85,28 +130,19 @@ export function HeroIdCard({
       })
       .catch((err) => {
         console.warn("ID card: WebGL unavailable, showing the flat card.", err);
-        if (alive) setFailed(true);
+        if (!alive) return;
+        canvas.hidden = true;
+        setFailed(true);
       });
-    return () => {
-      alive = false;
-      instance?.destroy();
-      api.current = null;
-    };
+    return leave;
     // labels/photo are static per page; rebuilding the scene for them is not wanted.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wall, reduce]);
 
   return (
     <>
-      {/* A new canvas when the motion setting switches: two renderers sharing one
-          canvas corrupt each other's drawing. */}
-      <canvas
-        key={reduce ? "still" : "moving"}
-        ref={canvasRef}
-        className="hw-card-canvas"
-        aria-hidden
-        hidden={failed}
-      />
+      {/* The canvas goes in here (by hand, since it can outlive this component). */}
+      <div ref={slotRef} className="contents" aria-hidden />
       {failed && wall
         ? createPortal(
             <div className="hw-card-fallback" aria-hidden>

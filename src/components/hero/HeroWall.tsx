@@ -1,7 +1,8 @@
 "use client";
 
 import "./hero-wall.css";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { isSwitchingLanguage } from "@/lib/languageSwitch";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useTranslations } from "next-intl";
 import { HeroGallery, type HeroStackItem } from "../HeroGallery";
@@ -9,6 +10,10 @@ import { useLoveLetter } from "../LoveLetter";
 import { useResume } from "../ResumeModal";
 import { EnvelopeArt, ResumeArt, Tape } from "./art";
 import { createWall, type WallController } from "./wall";
+import type { Arrangement } from "./wall/arrange";
+
+// The wall a language switch took down, for the one that replaces it.
+let lastWall: Arrangement | null = null;
 
 /** A photo on the wall: its lightbox entry plus the small square crops the
  *  polaroid shows (1x / 2x) and its handwritten caption. */
@@ -18,7 +23,7 @@ export type WallPhoto = HeroStackItem & { sq160: string; sq320: string; label: s
  * The hero's imaginary wall: three taped polaroids (each opens the lightbox),
  * the love letter's envelope and a folded resume (each opens the same sheet as
  * its hero CTA), and handwriting on the wall pointing at the two. Positions are
- * shuffled on every visit and the items tape in on the hero's reveal beats
+ * shuffled on every visit (a language switch keeps them) and the items tape in on the hero's reveal beats
  * (`step`, from HeroHeadline). All motion lives in wall.ts.
  *
  * The 3D ID card is NOT in here: it hangs in front of the wall from a canvas
@@ -56,13 +61,15 @@ export function HeroWall({
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const gallery = [...photos, portrait];
 
-  useEffect(() => {
+  // A layout effect, so a wall rebuilt by a language switch is up before it is seen.
+  useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const wall = createWall(root, { reduce });
+    const wall = createWall(root, { reduce, as: isSwitchingLanguage() ? lastWall : null });
     controller.current = wall;
     wall.setStep(stepRef.current);
     return () => {
+      if (isSwitchingLanguage()) lastWall = wall.arrangement();
       wall.destroy();
       controller.current = null;
     };

@@ -2,6 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 import { useInView } from "framer-motion";
+import { useArrivedBySwitch } from "@/lib/languageSwitch";
 import { IN_VIEW } from "@/lib/motion";
 import "./diagram.css";
 
@@ -15,7 +16,8 @@ import "./diagram.css";
  */
 export function DiagramFrame({ children, className = "my-10" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const shown = useInView(ref, IN_VIEW);
+  const inView = useInView(ref, IN_VIEW);
+  const shown = useArrivedBySwitch() || inView;
   return (
     <div ref={ref} className={`dg ${className}`} data-shown={shown ? "true" : "false"}>
       {children}
