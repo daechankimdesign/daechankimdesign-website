@@ -22,7 +22,7 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
 - **Naming note, moved from the old status:** commit `021988b` is labelled "Phase 5" but is
   the home page build. Phase 5 of the plan is the runtime translation (`4348eec`).
 
-### 2026-12-28: Browser translation no longer breaks the Zeto case study (issue 117, not released)
+### 2026-12-28: Browser translation no longer breaks the Zeto case study (issue 117, released)
 
 - When a browser translated the page itself, the Zeto chat failed as its typed question was
   replaced, and an error page took the place of the case study. The chat (`ZetoChat.tsx`)
