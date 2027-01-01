@@ -11,6 +11,20 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
 
 ## Log
 
+### 2027-01-01: Reading depth starts fresh on each page (issue 121, not released)
+
+- A page opened through the site's own links was recorded with the scroll depth of the page
+  before it, so "opened" and "read" could not be told apart. The fault is in `posthog-js`
+  1.404.1. `lib/analytics.ts` now clears the depth after each page view.
+- PostHog itself is not updated. The first version with its own fix, 1.430.1, is 29% larger
+  compressed, and 1.468.0 is 62% larger. **When `posthog-js` is updated, remove
+  `forgetDepth`.**
+- After 30 minutes without activity PostHog starts a new visit, and the page open at that
+  moment can still keep its old depth. Data from before the release stays as it is.
+- Checked on a production build in Chrome, with PostHog's answers simulated: About, seen only
+  at the top after a finished case study, went from 100% to 24%. Each page is counted once,
+  and an early tap still arrives.
+
 ### 2027-01-01: Firebase 13 (issue 114, not released)
 
 - `firebase` goes from 12.19.0 to 13.5.1, which clears the four high-severity warnings in
