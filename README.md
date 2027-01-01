@@ -28,8 +28,9 @@ Firestore, so they do not load locally without credentials.
 | `npm run lint` | ESLint |
 | `npm test` | Checks that translation finds every piece of text |
 | `npm run build` | Production build, which also checks types |
+| `npm run test:browser` | Checks that case studies survive browser translation. Needs a build and Chrome |
 
-GitHub runs all three on every pull request.
+GitHub runs all four on every pull request.
 
 ## Where things are
 

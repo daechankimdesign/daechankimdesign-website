@@ -198,8 +198,9 @@ export function ZetoChat({
           transition: { duration: 0.55, ease: EASE_OUT, delay },
         };
 
-  // Kept out of the browser's own translation: it moves text into new elements,
-  // and React then fails to remove the typed question and the page goes down.
+  // Kept out of the browser's own translation: it moves text into new elements, and
+  // React then fails to remove it and the page goes down. The typed question sits in
+  // its own span, so the page also survives a translator that ignores the mark.
   return (
     <div ref={ref} translate="no" className="pg-plain relative my-10 flex justify-center px-4 py-8 sm:py-10">
       <motion.div key={motionKey(reduce)} {...entrance} className="pg-screen flex flex-col">
@@ -293,7 +294,7 @@ export function ZetoChat({
             <p className="min-w-0 flex-1 truncate text-[13px]">
               {phase === "typing" ? (
                 <>
-                  {question.slice(0, typed)}
+                  <span>{question.slice(0, typed)}</span>
                   <span className={`ml-px inline-block h-4 w-px translate-y-0.5 bg-[#1e1e1e] ${on && !reduce ? "animate-pulse" : ""}`} />
                 </>
               ) : (
