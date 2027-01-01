@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CardTape } from "@/components/paper/CardTape";
-import { RevealBlock } from "./RevealBlock";
+import { RevealBlock } from "../Reveal";
 
 /**
  * The top of the About page: name, role, bio, and contact links on one taped

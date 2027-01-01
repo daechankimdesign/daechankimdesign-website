@@ -11,6 +11,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { Link, usePathname } from "@/i18n/navigation";
 import { RESUME_URLS, resumeLangFor } from "@/lib/links";
+import { EASE_SOFT } from "@/lib/motion";
 import { useResume } from "./ResumeModal";
 import {
   getNavHovered,
@@ -43,7 +44,6 @@ const HOVER_LEAVE_DELAY = 220;
 
 // The pill grows (animating width, never scale) over GROW seconds; the label
 // then fades in once the room exists.
-const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const GROW = 0.28;
 
 const spring = { type: "spring", stiffness: 420, damping: 36 } as const;
@@ -145,7 +145,7 @@ function NavItem({
         initial={false}
         animate={{ width: asDot ? 0 : labelWidth ?? "auto", opacity: asDot ? 0 : 1 }}
         transition={{
-          width: { duration: asDot ? 0.26 : GROW, ease: EASE },
+          width: { duration: asDot ? 0.26 : GROW, ease: EASE_SOFT },
           opacity: asDot ? { duration: 0.12 } : { duration: 0.2, delay: GROW },
         }}
       >
@@ -160,7 +160,7 @@ function NavItem({
             initial={{ opacity: 0, y: "100%" }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: "-100%" }}
-            transition={{ duration: 0.3, ease: EASE }}
+            transition={{ duration: 0.3, ease: EASE_SOFT }}
           >
             {label}
           </motion.span>
