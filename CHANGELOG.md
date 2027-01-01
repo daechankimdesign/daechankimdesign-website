@@ -25,6 +25,35 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
   at the top after a finished case study, went from 100% to 24%. Each page is counted once,
   and an early tap still arrives.
 
+### 2027-01-01: Analytics ask for consent (issue 113, not released)
+
+- **Who is asked depends on where the visitor is.** In the EU, Iceland, Liechtenstein,
+  Norway, Switzerland and the UK, PostHog loads only after "Allow". Elsewhere it runs from
+  the start, and can be turned off in the footer. The browser's time zone decides
+  (`lib/consent.ts`), because pages are cached once for everyone. All of Europe is asked, and
+  so is a time zone that names no place. The answer is kept in `localStorage` as
+  `analytics-consent`.
+- **Before the release, check the rules for recording by default in Korea and elsewhere
+  outside Europe.** They have not been looked up.
+- The question is two more rows of the site menu (`components/consent/AnalyticsQuestion.tsx`,
+  `lib/consentQuestion.ts`), "Allow" and "Limited". The menu grows taller, never wider, and
+  upward at the bottom of the screen. It appears 1.2 seconds after the page loads, folds away
+  on a scroll and comes back at the end of a page. From 768 to 1279 px it waits for the end of
+  the page if the translation message is showing, which would cover it.
+- The pressed button closes into a green check, then a short message follows. "Allow" also
+  gets confetti, drawn in the existing paper colors. Under reduced motion there is none.
+- The footer's last line says whether analytics are on. That link reopens the question, and
+  "Details" says what is recorded. To keep the line short on phones, the Spanish "Última
+  actualización" is now "Actualizado".
+- Choosing "Limited" stops PostHog and its replay at once and removes what it stored.
+- Without a PostHog token, as in local development, PostHog is not started.
+- `maskAllInputs` is now set in the code, because the details promise that typed text is
+  hidden. **If what PostHog records changes, change the details in all three languages.**
+- **The visit source from issue 120 is kept only where analytics may run.** A first-time
+  visitor from Europe sent on to `/ko` or `/es` shows our own page as the source.
+- Checked on a production build in Chrome, with PostHog's answers simulated, as visitors from
+  Paris, New York and Seoul. Not checked on a real phone, in Safari or in Firefox.
+
 ### 2027-01-01: Firebase 13 (issue 114, not released)
 
 - `firebase` goes from 12.19.0 to 13.5.1, which clears the four high-severity warnings in

@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { ArrowRight } from "iconoir-react";
 import { Link } from "@/i18n/navigation";
 import { EnvelopeArt, ResumeArt } from "../hero/art";
+import { AnalyticsStatus } from "../consent/AnalyticsStatus";
 import { LiveClock } from "../LiveClock";
 import { PORTRAIT_SRC, useLoveLetter } from "../LoveLetter";
 import { useResume } from "../ResumeModal";
@@ -139,6 +140,7 @@ export function MatFooter({ lastUpdated }: { lastUpdated: string }) {
       <p className="pp-legend text-note container-page">
         <LiveClock />
         {t("lastUpdated", { date: lastUpdated })}
+        <AnalyticsStatus />
       </p>
     </footer>
   );

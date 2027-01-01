@@ -13,6 +13,8 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { RESUME_URLS, resumeLangFor } from "@/lib/links";
 import { EASE_SOFT } from "@/lib/motion";
 import { useResume } from "./ResumeModal";
+import { AnalyticsQuestion } from "./consent/AnalyticsQuestion";
+import { useQuestion, watchQuestion } from "@/lib/consentQuestion";
 import {
   getNavHovered,
   navHoverEnter,
@@ -209,7 +211,8 @@ function NavItem({
 /**
  * The hairline-bordered pill. When `collapsed`, every item that isn't the
  * current page shrinks to an 8px gray dot and the pill shrinks to fit; otherwise
- * each label's width grows to make room, then fades in.
+ * each label's width grows to make room, then fades in. The analytics question adds
+ * rows to it, on the side away from the screen's edge.
  */
 function NavPill({
   collapsed = false,
@@ -265,51 +268,57 @@ function NavPill({
   const highlightedHref = hoveredItem ?? activeHref;
 
   return (
-    <nav
-      aria-label={t("primary")}
-      onMouseLeave={() => setHoveredItem(null)}
-      className="relative isolate flex items-center gap-1 rounded-full border border-hairline-faint bg-canvas p-1 drop-shadow-xl"
+    // The radius is half the resting height, so it is a pill until it grows.
+    <div
+      className={`relative isolate flex rounded-[21px] border border-hairline-faint bg-canvas p-1 drop-shadow-xl ${scope === "bottom" ? "flex-col-reverse" : "flex-col"}`}
     >
-      {NAV.map((item) => {
-        const active = isActive(item.href);
-        const asDot = collapsed && !active;
-        const highlighted = item.href === highlightedHref;
-        const { label, name } = labelFor(item);
-        return (
-          <NavItem
-            key={item.href}
-            href={item.href}
-            label={label}
-            name={name}
-            active={active}
-            asDot={asDot}
-            highlighted={highlighted}
-            scope={scope}
-            onMouseEnter={() => setHoveredItem(item.href)}
-          />
-        );
-      })}
-      {/* Resume — never active, so it collapses to a dot whenever the pill
-          collapses (like About), and takes the hover-slide highlight. It stays a
-          real <a href> to the PDF (so modifier / middle click, "copy link", and
-          a no-JS visit all still reach the file); a plain click is intercepted
-          and opens the viewer modal instead. */}
-      <NavItem
-        href={resumeUrl}
-        label={t("resume")}
-        active={false}
-        asDot={collapsed}
-        highlighted={resumeUrl === highlightedHref}
-        scope={scope}
-        external
-        onClick={(e) => {
-          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-          e.preventDefault();
-          resume?.open("nav");
-        }}
-        onMouseEnter={() => setHoveredItem(resumeUrl)}
-      />
-    </nav>
+      <nav
+        aria-label={t("primary")}
+        onMouseLeave={() => setHoveredItem(null)}
+        className="flex items-center gap-1"
+      >
+        {NAV.map((item) => {
+          const active = isActive(item.href);
+          const asDot = collapsed && !active;
+          const highlighted = item.href === highlightedHref;
+          const { label, name } = labelFor(item);
+          return (
+            <NavItem
+              key={item.href}
+              href={item.href}
+              label={label}
+              name={name}
+              active={active}
+              asDot={asDot}
+              highlighted={highlighted}
+              scope={scope}
+              onMouseEnter={() => setHoveredItem(item.href)}
+            />
+          );
+        })}
+        {/* Resume — never active, so it collapses to a dot whenever the pill
+            collapses (like About), and takes the hover-slide highlight. It stays a
+            real <a href> to the PDF (so modifier / middle click, "copy link", and
+            a no-JS visit all still reach the file); a plain click is intercepted
+            and opens the viewer modal instead. */}
+        <NavItem
+          href={resumeUrl}
+          label={t("resume")}
+          active={false}
+          asDot={collapsed}
+          highlighted={resumeUrl === highlightedHref}
+          scope={scope}
+          external
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            resume?.open("nav");
+          }}
+          onMouseEnter={() => setHoveredItem(resumeUrl)}
+        />
+      </nav>
+      <AnalyticsQuestion up={scope === "bottom"} />
+    </div>
   );
 }
 
@@ -381,11 +390,17 @@ export function UniversalNav() {
     hoverTimer.current = setTimeout(() => setHovered(next), delay);
   };
 
+  // The menu stays where it is, and keeps its labels, while it asks about analytics.
+  useEffect(watchQuestion, []);
+  const asking = useQuestion().open;
   // Hovering the top bar (or the risen pill) forces the pill up: it just
   // suppresses `docked`, so the existing top/bottom AnimatePresence swap moves it.
-  const docked = isMobile || (scrolled && !topBarHovered);
+  const wantsDock = scrolled && !topBarHovered;
+  const [dock, setDock] = useState(wantsDock);
+  if (!asking && dock !== wantsDock) setDock(wantsDock);
+  const docked = isMobile || (asking ? dock : wantsDock);
   // Dots only while collapsed AND not hovered; hovering expands the whole pill.
-  const showDots = collapsed && !hovered;
+  const showDots = collapsed && !hovered && !asking;
   const lifted = !showDots; // expanded labels ride higher
 
   // inset-x-0 + mx-auto + w-max centers horizontally without a transform, so

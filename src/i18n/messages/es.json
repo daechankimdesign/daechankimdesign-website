@@ -157,8 +157,26 @@
     "line4": "desarrollar productos con IA.",
     "lede": "Con más de 3 años en una startup B2B2C y en proyectos para clientes globales, diseño, desarrollo y lanzo productos con las últimas herramientas de IA, y uso el diseño para acercar la tecnología a las personas.",
     "today": "Hoy",
-    "lastUpdated": "Última actualización: {date}",
+    "lastUpdated": "Actualizado: {date}",
     "letterTag": "Carta de amor"
+  },
+  "Consent": {
+    "question": "¿Permitir analítica?",
+    "full": "Permitir",
+    "necessary": "Limitado",
+    "fullHint": "Analítica y grabaciones",
+    "necessaryHint": "Ajustes y acceso",
+    "fullInfo": "PostHog registra páginas, clics, errores, origen de la visita, dispositivo, ubicación aproximada y grabaciones de la visita con el texto escrito oculto. Los datos se guardan en Estados Unidos.",
+    "necessaryInfo": "Solo se guardan el idioma, el tema, el acceso a proyectos y esta elección.",
+    "more": "Leer más",
+    "less": "Minimizar",
+    "options": "Más opciones",
+    "close": "Cerrar",
+    "fullDone": "Gracias por ayudar a mejorar este sitio.",
+    "necessaryDone": "Preferencia guardada. Buen recorrido.",
+    "on": "Analítica: sí",
+    "off": "Analítica: no",
+    "details": "Detalles"
   },
   "NotFound": {
     "title": "Página no encontrada",

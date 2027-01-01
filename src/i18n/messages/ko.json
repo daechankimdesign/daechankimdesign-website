@@ -160,6 +160,24 @@
     "lastUpdated": "최종 업데이트 {date}",
     "letterTag": "러브레터"
   },
+  "Consent": {
+    "question": "분석 동의",
+    "full": "허용",
+    "necessary": "일부 허용",
+    "fullHint": "분석과 화면 기록",
+    "necessaryHint": "설정과 열람 상태",
+    "fullInfo": "PostHog가 페이지, 클릭, 오류, 유입 경로, 기기, 대략적인 위치, 화면 기록을 수집합니다. 입력한 글자는 가려지고, 데이터는 미국에 저장합니다.",
+    "necessaryInfo": "언어, 테마, 프로젝트 열람 상태, 이 선택만 저장합니다.",
+    "more": "더 보기",
+    "less": "최소화",
+    "options": "다른 선택",
+    "close": "닫기",
+    "fullDone": "개선을 도와주셔서 감사합니다.",
+    "necessaryDone": "선택하신 대로 설정했습니다.",
+    "on": "분석 켜짐",
+    "off": "분석 꺼짐",
+    "details": "자세히"
+  },
   "NotFound": {
     "title": "페이지를 찾을 수 없습니다",
     "body": "이 주소에 해당하는 페이지가 없습니다.",

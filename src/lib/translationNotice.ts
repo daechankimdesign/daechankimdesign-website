@@ -67,6 +67,9 @@ export function usePublishTranslationNotice(notice: Notice | null) {
   );
 }
 
+/** Whether the page has a message, which the island opens by itself. */
+export const hasTranslationNotice = () => current !== null;
+
 /** Island side. */
 export const useTranslationNotice = () =>
   useSyncExternalStore(subscribe, () => current, () => null);

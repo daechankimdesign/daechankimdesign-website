@@ -160,6 +160,24 @@
     "lastUpdated": "Last Updated {date}",
     "letterTag": "Love letter"
   },
+  "Consent": {
+    "question": "Allow analytics?",
+    "full": "Allow",
+    "necessary": "Limited",
+    "fullHint": "Analytics and replays",
+    "necessaryHint": "Settings and access",
+    "fullInfo": "PostHog records pages, clicks, errors, visit source, device, approximate location, and visit replays with typed text hidden. The data is stored in the United States.",
+    "necessaryInfo": "Only the language, theme, project access, and this choice are saved.",
+    "more": "Read more",
+    "less": "Minimize",
+    "options": "More options",
+    "close": "Close",
+    "fullDone": "Thank you for improving this site.",
+    "necessaryDone": "Preference saved. Enjoy the visit.",
+    "on": "Analytics on",
+    "off": "Analytics off",
+    "details": "Details"
+  },
   "NotFound": {
     "title": "Page not found",
     "body": "This address does not match a page on the site.",
