@@ -75,6 +75,8 @@ async function watch(page: Page, parts: string[]) {
   };
 }
 
+const wallIsUp = (page: Page) => expect(page.locator(".hw-item[data-pinned]")).toHaveCount(5, { timeout: 20_000 });
+
 const wall = (page: Page) =>
   page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>(".hw-item")].map((el) => [el.dataset.slot, el.style.getPropertyValue("--r")].join(" ")),
@@ -95,7 +97,13 @@ test.beforeEach(async ({ page }) => {
           made.add(canvas);
           window.scenes++;
         }
-        return Reflect.apply(get, canvas, args);
+        const context = Reflect.apply(get, canvas, args);
+        // GitHub's runners have no graphics card, and drawing the card there leaves the
+        // page 3 frames a second. The scene runs as always, but its pixels are not drawn.
+        if (args[0].startsWith("webgl") && context)
+          for (const draw of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"])
+            if (draw in context) Object.assign(context, { [draw]: () => {} });
+        return context;
       },
     });
   });
@@ -103,7 +111,7 @@ test.beforeEach(async ({ page }) => {
 
 test("home keeps its words, wall and ID card on screen", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".hw-item[data-pinned]")).toHaveCount(5);
+  await wallIsUp(page);
   await expect.poll(() => page.evaluate(() => window.scenes)).toBe(1);
   await page.locator(".hw-card-canvas").evaluate((el) => ((el as HTMLCanvasElement).first = true));
   const before = await wall(page);
@@ -141,7 +149,7 @@ test("a case study stays readable mid-page, and keeps its place", async ({ page 
 
 test("the words change from the top down, and old and new never overlap", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".hw-item[data-pinned]")).toHaveCount(5);
+  await wallIsUp(page);
   await page.evaluate(() => {
     window.fades = [];
     const animate = Element.prototype.animate;
@@ -179,7 +187,7 @@ test("the words change from the top down, and old and new never overlap", async 
 test("reduced motion swaps the words at once", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator(".hw-item[data-pinned]")).toHaveCount(5);
+  await wallIsUp(page);
   const done = await watch(page, ["h1 > span", ".hw-item"]);
   await pick(page, "en", "ko");
   await arrive(page, "ko");
@@ -262,7 +270,7 @@ test("a slow switch answers at once, and can be left for another page", async ({
   await expect(control(page, "en")).toHaveAttribute("aria-current", "true");
   // A page of its own, so it plays its entrance.
   expect(await page.locator(".hw-item[data-pinned]").count()).toBeLessThan(5);
-  await expect(page.locator(".hw-item[data-pinned]")).toHaveCount(5);
+  await wallIsUp(page);
 });
 
 test("other links still play the entrance", async ({ page }) => {
@@ -273,5 +281,5 @@ test("other links still play the entrance", async ({ page }) => {
   await expect(page).toHaveURL(/\/ko$/);
   // The wall is being taped up, so not everything is there yet.
   expect(await page.locator(".hw-item[data-pinned]").count()).toBeLessThan(5);
-  await expect(page.locator(".hw-item[data-pinned]")).toHaveCount(5);
+  await wallIsUp(page);
 });
