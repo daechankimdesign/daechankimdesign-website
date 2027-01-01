@@ -10,7 +10,7 @@
  * rest is in ./wall/.
  */
 
-import { arrange } from "./wall/arrange";
+import { arrange, arrangeAs, readArrangement, type Arrangement } from "./wall/arrange";
 import { createHover } from "./wall/hover";
 import { createNotes } from "./wall/notes";
 import { findParts } from "./wall/parts";
@@ -22,10 +22,15 @@ export type WallController = {
   setStep: (step: number) => void;
   /** Lift an item as if hovered: the hero CTAs point at their wall counterparts. */
   setHover: (kind: "letter" | "resume", hovered: boolean) => void;
+  arrangement: () => Arrangement;
   destroy: () => void;
 };
 
-export function createWall(root: HTMLElement, { reduce }: { reduce: boolean }): WallController {
+/** `as`: a finished wall to take over, every paper already up in its place. */
+export function createWall(
+  root: HTMLElement,
+  { reduce, as }: { reduce: boolean; as?: Arrangement | null },
+): WallController {
   const parts = findParts(root, { reduce });
   const { items, photos, letter, resume } = parts;
   const notes = createNotes(parts);
@@ -49,7 +54,7 @@ export function createWall(root: HTMLElement, { reduce }: { reduce: boolean }): 
       timers.clear();
       items.forEach(unpin);
     } else {
-      photos.slice(0, Math.min(next, photos.length)).forEach(pin);
+      photos.slice(0, Math.min(next, photos.length)).forEach((el) => pin(el));
       if (next >= 5) {
         if (letter) pin(letter);
         if (resume) {
@@ -63,8 +68,13 @@ export function createWall(root: HTMLElement, { reduce }: { reduce: boolean }): 
 
   const hover = createHover(parts);
 
-  arrange(items);
+  if (as?.length === items.length) arrangeAs(items, as);
+  else arrange(items);
   layoutNotes();
+  if (as) {
+    items.forEach((el) => pin(el, true));
+    step = 5;
+  }
   const ro = new ResizeObserver(layoutNotes);
   ro.observe(root);
   // Note widths change once the handwriting font arrives.
@@ -77,6 +87,7 @@ export function createWall(root: HTMLElement, { reduce }: { reduce: boolean }): 
       const h = el && hover.hovers.get(el);
       if (h) (hovered ? h.enter : h.leave)();
     },
+    arrangement: () => readArrangement(items),
     destroy: () => {
       timers.forEach(clearTimeout);
       hover.stop();

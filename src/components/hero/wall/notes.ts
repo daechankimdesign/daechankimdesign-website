@@ -27,6 +27,7 @@ export function createNotes(parts: Parts) {
     if (!n) return;
     n.label.dataset.on = "";
     if (instant) {
+      n.label.style.transition = "none";
       n.line.style.strokeDashoffset = "0";
       n.head.style.strokeDashoffset = "0";
       return;
@@ -40,6 +41,7 @@ export function createNotes(parts: Parts) {
     const n = notes.get(item);
     if (!n) return;
     delete n.label.dataset.on;
+    n.label.style.transition = "";
     n.drawing.forEach((a) => a.cancel());
     n.drawing = [];
     n.line.style.strokeDashoffset = n.head.style.strokeDashoffset = "1";

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { useReducedMotion } from "@/lib/useReducedMotion";
+import { useKeptState, useSkipEntrance } from "@/lib/languageSwitch";
 import { ArrowRight } from "iconoir-react";
 import { useTranslations } from "next-intl";
 import { EASE_OUT } from "@/lib/motion";
@@ -38,13 +38,13 @@ type Failure = "wrong" | "limited" | "unavailable";
 const FAILURES: Record<number, Failure> = { 400: "wrong", 401: "wrong", 429: "limited" };
 
 export function PasswordGate({ children }: { children: ReactNode }) {
-  const reduce = useReducedMotion();
+  const skip = useSkipEntrance();
   const t = useTranslations("Gate");
   const router = useRouter();
   const pathname = usePathname();
 
-  const [gated, setGated] = useState(false);
-  const [showPrompt, setShowPrompt] = useState(false);
+  const [gated, setGated] = useKeptState("gated", false);
+  const [showPrompt, setShowPrompt] = useKeptState("gate-prompt", false);
   const [value, setValue] = useState("");
   const [failure, setFailure] = useState<Failure | null>(null);
   const [attempt, setAttempt] = useState(0); // bump → replays the shake
@@ -74,7 +74,7 @@ export function PasswordGate({ children }: { children: ReactNode }) {
     if (!gated) return;
     const id = setTimeout(() => setShowPrompt(true), PROMPT_DELAY_MS);
     return () => clearTimeout(id);
-  }, [gated]);
+  }, [gated, setShowPrompt]);
 
   const fail = (reason: Failure) => {
     setFailure(reason);
@@ -129,7 +129,7 @@ export function PasswordGate({ children }: { children: ReactNode }) {
             maskComposite: "intersect",
             WebkitMaskComposite: "source-in",
           }}
-          initial={reduce ? false : { opacity: 0 }}
+          initial={skip ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1.2, ease: "easeOut" }}
         />
@@ -150,7 +150,7 @@ export function PasswordGate({ children }: { children: ReactNode }) {
             role="region"
             aria-labelledby="gate-title"
             className="pointer-events-auto sticky top-[max(5rem,calc(50svh-7rem))] w-[min(400px,100%)] border border-hairline bg-canvas p-7 shadow-[0_30px_80px_-24px_rgba(0,0,0,0.35)]"
-            initial={reduce ? false : { opacity: 0, y: 40 }}
+            initial={skip ? false : { opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0, x: attempt ? [0, -6, 6, -5, 5, 0] : 0 }}
             transition={{ duration: 1.0, ease: EASE_OUT, x: { duration: 0.4 } }}
           >

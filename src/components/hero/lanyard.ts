@@ -22,12 +22,12 @@
  * This file starts it all and cleans up. The rest is in ./lanyard/.
  */
 import { createCard } from "./lanyard/card";
-import { createFraming } from "./lanyard/framing";
+import { createFraming, type Place } from "./lanyard/framing";
 import { addInput } from "./lanyard/input";
 import { createLoop } from "./lanyard/loop";
 import { trailScroll, watchTheme } from "./lanyard/page";
 import { loadImage, type CardLabels } from "./lanyard/print";
-import { createSimulation } from "./lanyard/simulation";
+import { createSimulation, shiftSimulation } from "./lanyard/simulation";
 import { createStage } from "./lanyard/stage";
 import { createStrap } from "./lanyard/strap";
 import { lightAndCompile } from "./lanyard/studio";
@@ -39,6 +39,9 @@ export type LanyardAPI = {
   reset: () => void;
   /** Let it fall into place. */
   release: () => void;
+  /** Hang the same card, as it is now, in front of a rebuilt hero. Put the canvas in
+   *  that hero first. */
+  moveTo: (next: { wall: HTMLElement; labels: CardLabels; onActivate: () => void }) => void;
   destroy: () => void;
 };
 
@@ -67,12 +70,13 @@ export async function createLanyard({
   /** A click on the card: after the flick, take the visitor to About. */
   onActivate: () => void;
 }): Promise<LanyardAPI> {
-  const hero = (canvas.closest("section") as HTMLElement | null) ?? canvas.parentElement ?? document.body;
+  const findHero = () => (canvas.closest("section") as HTMLElement | null) ?? canvas.parentElement ?? document.body;
+  const place: Place = { hero: findHero(), wall };
   const stage = createStage(canvas);
   const { renderer, scene, camera, shadowMaterial, wallPlane } = stage;
   const card = createCard(stage, labels, family);
   const sim = createSimulation();
-  const { frame, restAnchor } = createFraming(stage, sim, card.layout, { hero, wall });
+  const { frame, restAnchor } = createFraming(stage, sim, card.layout, place);
   const updateBand = createStrap(card, sim, camera);
 
   const render = () => {
@@ -100,15 +104,24 @@ export async function createLanyard({
 
   const environment = await lightAndCompile(renderer, scene, camera);
 
-  const removeInput = addInput({ hero, canvas, camera, card, sim, loop, reduce, onActivate });
-  const resizeObserver = new ResizeObserver(resize);
-  resizeObserver.observe(hero);
-  resizeObserver.observe(wall);
-  const intersection = new IntersectionObserver(([entry]) => {
-    run.visible = entry.isIntersecting;
-    if (run.visible) start();
-  });
-  intersection.observe(hero);
+  // Everything that listens to the hero and the wall. Returns a function that stops it.
+  const watchPlace = (activate: () => void) => {
+    const removeInput = addInput({ hero: place.hero, canvas, camera, card, sim, loop, reduce, onActivate: activate });
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(place.hero);
+    resizeObserver.observe(place.wall);
+    const intersection = new IntersectionObserver(([entry]) => {
+      run.visible = entry.isIntersecting;
+      if (run.visible) start();
+    });
+    intersection.observe(place.hero);
+    return () => {
+      removeInput();
+      resizeObserver.disconnect();
+      intersection.disconnect();
+    };
+  };
+  let leavePlace = watchPlace(onActivate);
   const onVisibility = () => {
     if (!document.hidden) start();
   };
@@ -123,8 +136,10 @@ export async function createLanyard({
 
   // Paint the faces once the font and the photo are in.
   const ready = Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]);
+  let portrait: HTMLImageElement | null = null;
   Promise.all([ready, loadImage(photo)]).then(([, img]) => {
     if (!run.alive) return;
+    portrait = img;
     card.print(img);
     render();
   });
@@ -142,13 +157,25 @@ export async function createLanyard({
       run.held = false;
       start();
     },
+    moveTo(next) {
+      if (!run.alive) return;
+      leavePlace();
+      place.wall = next.wall;
+      place.hero = findHero();
+      const from = restAnchor.clone();
+      frame();
+      shiftSimulation(sim, from.subVectors(restAnchor, from));
+      if (run.held) placeIntro("drop");
+      card.print(portrait, next.labels);
+      leavePlace = watchPlace(next.onActivate);
+      render();
+      start();
+    },
     destroy() {
       run.alive = false;
       loop.stop();
       stopTrailing?.();
-      removeInput();
-      resizeObserver.disconnect();
-      intersection.disconnect();
+      leavePlace();
       stopTheme();
       document.removeEventListener("visibilitychange", onVisibility);
       card.dispose();

@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { motion } from "framer-motion";
-import { useReducedMotion } from "@/lib/useReducedMotion";
+import { useSkipEntrance } from "@/lib/languageSwitch";
 import { Shield, Clock, ShieldCheck } from "iconoir-react";
 import { EASE_OUT, DURATION, IN_VIEW } from "@/lib/motion";
 
@@ -47,7 +47,7 @@ export function TrustTiers({
   items?: TierItem[];
   caption?: string;
 }) {
-  const reduce = useReducedMotion();
+  const skip = useSkipEntrance();
   if (!items.length) return null;
 
   const cardClass =
@@ -92,7 +92,7 @@ export function TrustTiers({
             </>
           );
 
-          if (reduce) {
+          if (skip) {
             return (
               <div key={item.level} className={cardClass} style={cardStyle}>
                 {inner}

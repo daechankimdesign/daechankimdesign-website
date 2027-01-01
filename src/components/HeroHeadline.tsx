@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
+import { useArrivedBySwitch } from "@/lib/languageSwitch";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useLocale, useTranslations } from "next-intl";
 import { type HeroStackItem } from "./HeroGallery";
@@ -92,7 +93,7 @@ function MarkCircle({
  * counterparts, the envelope and the resume. The sequence plays ONCE per
  * viewport visit (IntersectionObserver replays on re-entry; plays on mount so it
  * never waits on the observer); it never loops. Reduced motion → everything
- * static.
+ * static. After a language switch it starts finished, until it leaves the screen.
  */
 export function HeroHeadline({ media }: { media: HeroMedia }) {
   const reduce = useReducedMotion();
@@ -104,11 +105,14 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
   const containerRef = useRef<HTMLDivElement>(null);
   // Reveal steps: one per header line, then the sub text, then the buttons.
   const total = HEADLINE.length + 2;
-  const [count, setCount] = useState(0);
+  const arrived = useArrivedBySwitch();
+  const [count, setCount] = useState(arrived ? total : 0);
   // Scripts are running. Until then the buttons are not inert, so they work without.
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(arrived);
   // How many of the four annotation marks have drawn in (0..4).
-  const [markStep, setMarkStep] = useState(0);
+  const [markStep, setMarkStep] = useState(arrived ? 4 : 0);
+  // Nothing plays while the sequence is still as the last page left it.
+  const [settled, setSettled] = useState(arrived);
   // The wall's element: the ID card frames itself off it.
   const [wall, setWall] = useState<HTMLDivElement | null>(null);
   // Hovering a CTA lifts its counterpart on the wall (instead of the page-wide
@@ -147,10 +151,12 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
       clearTimeout(t);
       n = 0;
       setCount(0);
+      setSettled(false);
     };
 
     // Play on mount, so the hero never stays blank waiting on the observer.
-    play();
+    if (arrived) setCount(total);
+    else play();
 
     // The observer only handles LEAVING (reset) and RE-ENTERING (replay).
     let visible = true;
@@ -173,7 +179,7 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
       observer.disconnect();
       clearTimeout(t);
     };
-  }, [reduce, total]);
+  }, [reduce, total, arrived]);
 
   const ledeShown = count > HEADLINE.length;
   const buttonsShown = count > HEADLINE.length + 1;
@@ -194,12 +200,12 @@ export function HeroHeadline({ media }: { media: HeroMedia }) {
     const base = 380; // let the sub-text fade settle before measuring
     const step = 220;
     [1, 2, 3, 4].forEach((n, i) => {
-      timers.push(setTimeout(() => setMarkStep(n), base + i * step));
+      timers.push(setTimeout(() => setMarkStep((m) => Math.max(m, n)), base + i * step));
     });
     return () => timers.forEach(clearTimeout);
   }, [ledeShown, reduce]);
 
-  const hlDuration = reduce ? 0 : 550;
+  const hlDuration = reduce || settled ? 0 : 550;
   // A highlighted phrase that draws once the mark sequence passes `after`.
   const marked = (after: number) =>
     function Marked(chunks: ReactNode) {

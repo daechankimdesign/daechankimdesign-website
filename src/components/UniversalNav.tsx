@@ -12,6 +12,7 @@ import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { Link, usePathname } from "@/i18n/navigation";
 import { RESUME_URLS, resumeLangFor } from "@/lib/links";
 import { EASE_SOFT } from "@/lib/motion";
+import { useArrivedBySwitch, useKeptState } from "@/lib/languageSwitch";
 import { useResume } from "./ResumeModal";
 import { AnalyticsQuestion } from "./consent/AnalyticsQuestion";
 import { useQuestion, watchQuestion } from "@/lib/consentQuestion";
@@ -332,11 +333,11 @@ function NavPill({
  * + lift — and a top-padded hover zone keeps the cursor inside as it rises.
  */
 export function UniversalNav() {
-  const [scrolled, setScrolled] = useState(false);
+  const [scrolled, setScrolled] = useKeptState("nav-scrolled", false);
   // On phones the top pill would crowd the logo and the controls, so the nav lives
   // at the bottom there (a tab-bar) regardless of scroll.
-  const [isMobile, setIsMobile] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [isMobile, setIsMobile] = useKeptState("nav-mobile", false);
+  const [collapsed, setCollapsed] = useKeptState("nav-collapsed", false);
   const [hovered, setHovered] = useState(false);
   // Set by hovering the top bar (GlobalNav) or this risen pill; while true the
   // pill is forced to the top (see the `docked` computation below).
@@ -345,6 +346,7 @@ export function UniversalNav() {
     getNavHovered,
     () => false,
   );
+  const arrived = useArrivedBySwitch();
   const lastY = useRef(0);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // True only for the first render, so the load delay applies to the top pill's
@@ -374,6 +376,8 @@ export function UniversalNav() {
       }
       lastY.current = y;
     };
+    // Arriving is not scrolling down, which would fold the labels away.
+    if (arrived) lastY.current = window.scrollY;
     onMq();
     onScroll();
     mq.addEventListener("change", onMq);
@@ -383,7 +387,8 @@ export function UniversalNav() {
       window.removeEventListener("scroll", onScroll);
       if (hoverTimer.current) clearTimeout(hoverTimer.current);
     };
-  }, []);
+    // None of these ever change.
+  }, [arrived, setScrolled, setIsMobile, setCollapsed]);
 
   const scheduleHover = (next: boolean, delay: number) => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current);
@@ -409,12 +414,13 @@ export function UniversalNav() {
   // No `initial={false}`: the pill plays its entrance on first mount, so on load
   // the top pill slides down into place (y: -56 → 0). This runs only on a full
   // page load — UniversalNav lives in the layout and persists across client
-  // navigations, so it never replays on route changes. Top↔bottom scroll swaps
+  // navigations, so it never replays on route changes (a language switch, which
+  // builds the layout again, skips it). Top↔bottom scroll swaps
   // are unaffected (AnimatePresence `initial` governs only the first mount).
   return (
     // Reduced motion: things fade and change width, but do not slide.
     <MotionConfig reducedMotion="user">
-      <AnimatePresence>
+      <AnimatePresence initial={!arrived}>
         {docked ? (
           <motion.div
             key="bottom"

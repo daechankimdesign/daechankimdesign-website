@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { LanguageToggle } from "./LanguageToggle";
 import { ThemeToggle } from "./ThemeToggle";
+import { useArrivedBySwitch } from "@/lib/languageSwitch";
 import { useLanguageSwitch } from "@/lib/useLanguageSwitch";
 import { navHoverEnter, navHoverLeave } from "@/lib/navHover";
 import { useTranslationNotice } from "@/lib/translationNotice";
@@ -54,7 +55,8 @@ export function GlobalNav() {
   // Plays the slide-down entrance ONCE on mount (from above the viewport into
   // place), then hands visibility control to the scroll/route logic below. Takes
   // precedence over `instant` so the bar always eases in on first paint.
-  const [mounted, setMounted] = useState(false);
+  const arrived = useArrivedBySwitch();
+  const [mounted, setMounted] = useState(arrived);
   useEffect(() => {
     const id = requestAnimationFrame(() => setMounted(true));
     return () => cancelAnimationFrame(id);
@@ -193,7 +195,7 @@ export function GlobalNav() {
             // Off screen it must not take keyboard focus. Only once scripts run:
             // without them it stays on screen, and has to work.
             inert={mounted && !shown}
-            initial={{ y: -64 }}
+            initial={arrived ? false : { y: -64 }}
             animate={{ y: shown ? 0 : -64 }}
             transition={
               reduce || (mounted && instant)
@@ -215,7 +217,7 @@ export function GlobalNav() {
         <motion.div
           key={motionKey(reduce)}
           className="container-page flex justify-end"
-          initial={{ y: -64 }}
+          initial={arrived ? false : { y: -64 }}
           animate={{ y: 0 }}
           transition={entrance}
         >

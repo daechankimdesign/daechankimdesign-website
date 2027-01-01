@@ -2,7 +2,7 @@
 
 import { useRef, type CSSProperties } from "react";
 import { motion, useInView, type Variants } from "framer-motion";
-import { useReducedMotion } from "@/lib/useReducedMotion";
+import { useSkipEntrance } from "@/lib/languageSwitch";
 import { MediaImg } from "../MediaImage";
 import { ProgressiveImage } from "../ProgressiveImage";
 import { EASE_OUT, DURATION, IN_VIEW } from "@/lib/motion";
@@ -171,7 +171,7 @@ export function ImageFrame({
   /** Default mode: a short note under the set title. */
   label?: string;
 }) {
-  const reduce = useReducedMotion();
+  const skip = useSkipEntrance();
   // Default-mode reveal: ONE trigger on the frame. `useInView` fires once when the
   // figure scrolls into view; each card then animates with a per-card delay, so
   // they cascade left→right (top→bottom when stacked). Ref is attached only in
@@ -222,7 +222,7 @@ export function ImageFrame({
       "relative z-10 flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8";
 
     // Reduced motion: the settled state, static — backdrop blurred, panel in place.
-    if (reduce) {
+    if (skip) {
       return (
         <figure className="my-8">
           <div className="relative flex items-center justify-center overflow-hidden rounded-3xl p-8 sm:p-14">
@@ -336,7 +336,7 @@ export function ImageFrame({
       ) : null}
       <div className={wrapped ? `${layout} mx-auto` : "contents"} style={maxWidth ? { maxWidth } : undefined}>
         {items.map((item, i) =>
-          reduce ? (
+          skip ? (
             <div key={item.src} style={growStyle(item)} className={outer(item)}>
               {cell(item)}
             </div>

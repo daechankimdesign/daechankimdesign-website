@@ -15,6 +15,10 @@ const useIntlRouter = intl.useRouter;
 
 type NavOptions = { locale?: Locale; scroll?: boolean };
 
+/** next-intl's own router, without the curtain: for a language switch, where the page
+ *  stays and only its words change. */
+export const useRouterInPlace = intl.useRouter;
+
 // Copied from next/link: let modified / non-primary clicks fall through to the
 // browser (open-in-new-tab, middle-click, etc.).
 function isModifiedEvent(e: MouseEvent<HTMLAnchorElement>) {

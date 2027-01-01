@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useInView } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { EASE_OUT } from "@/lib/motion";
 import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
+import { useSkipEntrance } from "@/lib/languageSwitch";
 import { ClipButton, useClip } from "../ClipButton";
 
 type Explanation = { title: string; paragraphs: string[]; sources: string[] };
@@ -70,6 +71,7 @@ export function ZetoChat({
 }) {
   const t = useTranslations("Story");
   const reduce = useReducedMotion();
+  const skip = useSkipEntrance();
   const { playing: on, chosen, toggle } = useClip();
   // Reduced motion: the finished chat, until the reader starts it.
   const still = reduce && !chosen;
@@ -79,7 +81,7 @@ export function ZetoChat({
   // The screen's own entrance: it rises in and comes into focus the first time
   // it reaches the viewport, before the run inside it starts.
   const appeared = useInView(ref, { amount: 0.15, once: true });
-  const entrance = reduce
+  const entrance = skip
     ? {}
     : {
         initial: { opacity: 0, y: 32, scale: 0.97, filter: "blur(4px)" },
@@ -203,7 +205,7 @@ export function ZetoChat({
   // its own span, so the page also survives a translator that ignores the mark.
   return (
     <div ref={ref} translate="no" className="pg-plain relative my-10 flex justify-center px-4 py-8 sm:py-10">
-      <motion.div key={motionKey(reduce)} {...entrance} className="pg-screen flex flex-col">
+      <motion.div key={motionKey(skip)} {...entrance} className="pg-screen flex flex-col">
         {/* Sheet header */}
         <div className="flex items-center justify-between px-5 pt-5 pb-2">
           <p className="text-[16px] font-semibold" style={{ color: GREEN_TEXT }}>
