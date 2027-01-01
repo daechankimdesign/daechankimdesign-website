@@ -11,6 +11,20 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
 
 ## Log
 
+### 2027-01-01: Firebase 13 (issue 114, not released)
+
+- `firebase` goes from 12.19.0 to 13.5.1, which clears the four high-severity warnings in
+  `npm audit --omit=dev`. They came from `@grpc/grpc-js`, which never reached visitors. No
+  code changes: the breaking changes in version 13 are in parts the site does not use.
+- Firebase still loads only when someone presses Translate. Its two files there are about
+  4.6 KB larger, compressed.
+- **Firebase 13 asks for Node 24.12 or later, and the site runs on Node 22**, so `npm ci`
+  prints engine warnings. They do not stop the install, and the site runs Firebase's
+  browser code only in the browser.
+- Checked in Chrome on a production build with Google's answers simulated: pressing
+  Translate sends the App Check token and the sign-in token. A real translation can only be
+  checked on the live site, after a release.
+
 ### 2027-01-01: Automatic test for browser translation (issue 117, not released)
 
 - `npm run test:browser` opens every case study in English, Korean and Spanish on the
