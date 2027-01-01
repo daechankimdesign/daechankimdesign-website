@@ -1,54 +1,26 @@
 # Changelog
 
-Running log of what's been built and what's next. **If you're an agent picking
-up this project, read the _Status_ section first, then skim the log.** Append an
-entry whenever you ship a meaningful change.
+Running log of what changed and why, newest first. **For the current state, how to
+release, and what is next, read `STATUS.md`.** Append an entry whenever you ship a
+meaningful change.
 
 Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-project-rules.md`
 (design system + i18n rules), `docs/STACK-NOTES-2026.md` (verified stack).
 
 ---
 
-## Status — as of 2026-06-21
-
-**Stack:** Next.js 16 (App Router, `proxy.ts` middleware), React 19, TypeScript,
-Tailwind v4, next-intl v4, framer-motion, next-mdx-remote-client, Firebase
-(App Hosting + Firestore), `@google/genai`.
-
-**Deploy model:** `main` = dev branch, `live` = App Hosting deploy branch
-(project `daechankimdesign-2026`, region `us-east4`). Releasing = `git push origin main:live`
-(auto-rollout, ~1–2 min). Local prod builds work (rechecked
-2026-12-26), so run `npm run build` before a release. If it stops with "next/font/google
-queries have exactly one entry", run it again: it failed twice that day, then passed
-with no code change. Live URL: https://daechan.kim (the same pages also answer at
-https://daechankimdesign-website--daechankimdesign-2026.us-east4.hosted.app)
-
-**Phases (per `portfolio-master-prompt.md`):**
-- ✅ Phase 0–4 — foundations, design system, i18n routing, MDX pipeline, motion.
-- ✅ Home page, shared Footer, placeholder content (2 projects + 5 sandbox stubs).
-- ✅ Phase 5 — visitor-triggered translation (projects, experiments, About), live
-  since 2026-12-26. About and the four case studies are saved in Korean and Spanish.
-- ⬜ Phase 6 — offline bulk pre-translation script (`scripts/translate-mdx.mjs`).
-  Not started; reuses the Phase 5 pipeline.
-
-**Next steps:**
-1. **Finish translation:** translate the Emerald Necklace map in ko, the only page left,
-   and read the Spanish pages.
-2. **Phase 6** — write `scripts/translate-mdx.mjs` (reuse `src/lib/gemini.ts` +
-   `src/lib/translations.ts`; skip slugs already `complete` in Firestore; use `sourceHash`).
-3. **Polish backlog** (non-blocking):
-   - Pre-existing ESLint errors in `src/app/[locale]/styleguide/page.tsx`
-     (`no-html-link-for-pages`) and `src/components/SideDocumentTab.tsx`
-     (`set-state-in-effect`).
-   - The transparent sticky header overlaps scrolling content; a `backdrop-blur`
-     would improve legibility without adding a solid background.
-
-**Naming note:** commit `021988b` is labelled "Phase 5" but is the Home-page
-build; roadmap Phase 5 is the runtime translation (`4348eec`).
-
----
-
 ## Log
+
+### 2027-01-01: Guides match the code (issue 99, not released)
+
+- New `STATUS.md` holds the current state, taken out of this file. The `README` describes
+  this project instead of the Next.js starter.
+- `portfolio-project-rules.md` now matches the code on page width, page transitions, entrance
+  motion, icons and image loading. Its type sizes still differ and wait for issue 98.
+- The pre-commit hook refuses files over 1 MB.
+- Removed `DisplayHeading.tsx`, which nothing used.
+- **Naming note, moved from the old status:** commit `021988b` is labelled "Phase 5" but is
+  the home page build. Phase 5 of the plan is the runtime translation (`4348eec`).
 
 ### 2026-12-28: Browser translation no longer breaks the Zeto case study (issue 117, released)
 
@@ -1614,7 +1586,7 @@ harmonize, don't replace the hero's signature stacking + fly-in sequence.**
   detail pages show an "untranslated" affordance; en/ko/es message keys added.
 - Also fixed a pre-existing `<figure>`-in-`<p>` hydration error via
   `rehype-unwrap-images` in the `evaluate()` pipeline.
-- **Dormant** until GCP provisioning (see _Status → Next steps_).
+- **Dormant** until GCP provisioning (see `STATUS.md`).
 
 ### 2026-06-20 — Placeholder content (`f4f1a9f`)
 
