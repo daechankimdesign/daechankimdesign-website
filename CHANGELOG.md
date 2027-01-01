@@ -11,6 +11,13 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
 
 ## Log
 
+### 2027-01-01: The mat's controller is split into modules (issue 99, not released)
+
+- `mat.ts` was one function of 522 lines. It now starts things up and handles scrolling. The
+  rest is in `src/components/paper/mat/`: `layout.ts`, `printGrid.ts`, `turnPad.ts`,
+  `textBlocks.ts`, `resizeHandles.ts` and `arrival.ts`. They share the object from `parts.ts`.
+- No look or motion changes. The code was moved, not rewritten.
+
 ### 2027-01-01: Guides match the code (issue 99, not released)
 
 - New `STATUS.md` holds the current state, taken out of this file. The `README` describes
