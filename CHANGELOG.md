@@ -64,7 +64,7 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
   storage switched off the visitor still moves on, but the source is lost as before. Not
   checked in Safari or Firefox.
 
-### 2026-12-28: Browser translation no longer breaks the Zeto case study (issue 117, not released)
+### 2026-12-28: Browser translation no longer breaks the Zeto case study (issue 117, released)
 
 - When a browser translated the page itself, the Zeto chat failed as its typed question was
   replaced, and an error page took the place of the case study. The chat (`ZetoChat.tsx`)
