@@ -19,6 +19,20 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
 - Back and Forward now close the papers, which used to stay open over the next page. Back
   also goes to the previous page, as it does anywhere else.
 
+### 2027-01-01: Visits sent on to Korean or Spanish keep their source (issue 120, not released)
+
+- When the browser moved a visitor from an English address to `/ko` or `/es`, PostHog
+  recorded our own English page as the source. `detect.ts` now keeps the real referrer in
+  `sessionStorage` for the next page, which puts it back in `document.referrer` and
+  removes the saved value. `analytics.ts` is unchanged.
+- It is not done in PostHog's `before_send`: PostHog would still save the wrong source, and
+  use it again after a reload.
+- If the consent decision (issue 113) limits what may be stored, this has to follow it.
+- Checked on a production build in Chrome, in English, Korean and Spanish: outside links,
+  typed addresses, reloads and new tabs are recorded the same way in all three. With
+  storage switched off the visitor still moves on, but the source is lost as before. Not
+  checked in Safari or Firefox.
+
 ### 2027-01-01: The 3D ID card is split into modules (issue 99, not released)
 
 - `lanyard.ts` was 1,296 lines, with one function of about 600. It now starts the card and
