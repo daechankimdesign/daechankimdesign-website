@@ -4,7 +4,7 @@ import { getCompiledPage } from "@/lib/mdx";
 import { pageMetadata } from "@/lib/seo";
 import { ProfileStack } from "@/components/ProfileStack";
 import { TranslationNotice } from "@/components/TranslationNotice";
-import { RevealBlock } from "@/components/mdx/RevealBlock";
+import { RevealBlock } from "@/components/Reveal";
 import { PaperPage } from "@/components/paper/PaperPage";
 import { SideDocumentTab } from "@/components/SideDocumentTab";
 

@@ -1,50 +1,11 @@
 # Changelog
 
-Running log of what's been built and what's next. **If you're an agent picking
-up this project, read the _Status_ section first, then skim the log.** Append an
-entry whenever you ship a meaningful change.
+Running log of what changed and why, newest first. **For the current state, how to
+release, and what is next, read `STATUS.md`.** Append an entry whenever you ship a
+meaningful change.
 
 Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-project-rules.md`
 (design system + i18n rules), `docs/STACK-NOTES-2026.md` (verified stack).
-
----
-
-## Status — as of 2026-06-21
-
-**Stack:** Next.js 16 (App Router, `proxy.ts` middleware), React 19, TypeScript,
-Tailwind v4, next-intl v4, framer-motion, next-mdx-remote-client, Firebase
-(App Hosting + Firestore), `@google/genai`.
-
-**Deploy model:** `main` = dev branch, `live` = App Hosting deploy branch
-(project `daechankimdesign-2026`, region `us-east4`). Releasing = `git push origin main:live`
-(auto-rollout, ~1–2 min). Local prod builds work (rechecked
-2026-12-26), so run `npm run build` before a release. If it stops with "next/font/google
-queries have exactly one entry", run it again: it failed twice that day, then passed
-with no code change. Live URL: https://daechan.kim (the same pages also answer at
-https://daechankimdesign-website--daechankimdesign-2026.us-east4.hosted.app)
-
-**Phases (per `portfolio-master-prompt.md`):**
-- ✅ Phase 0–4 — foundations, design system, i18n routing, MDX pipeline, motion.
-- ✅ Home page, shared Footer, placeholder content (2 projects + 5 sandbox stubs).
-- ✅ Phase 5 — visitor-triggered translation (projects, experiments, About), live
-  since 2026-12-26. About and the four case studies are saved in Korean and Spanish.
-- ⬜ Phase 6 — offline bulk pre-translation script (`scripts/translate-mdx.mjs`).
-  Not started; reuses the Phase 5 pipeline.
-
-**Next steps:**
-1. **Finish translation:** translate the Emerald Necklace map in ko, the only page left,
-   and read the Spanish pages.
-2. **Phase 6** — write `scripts/translate-mdx.mjs` (reuse `src/lib/gemini.ts` +
-   `src/lib/translations.ts`; skip slugs already `complete` in Firestore; use `sourceHash`).
-3. **Polish backlog** (non-blocking):
-   - Pre-existing ESLint errors in `src/app/[locale]/styleguide/page.tsx`
-     (`no-html-link-for-pages`) and `src/components/SideDocumentTab.tsx`
-     (`set-state-in-effect`).
-   - The transparent sticky header overlaps scrolling content; a `backdrop-blur`
-     would improve legibility without adding a solid background.
-
-**Naming note:** commit `021988b` is labelled "Phase 5" but is the Home-page
-build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ---
 
@@ -57,6 +18,60 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
   500 ms (`OPEN_GUARD_MS` in `ResumeModal.tsx`). The X, Escape and the swipe are unchanged.
 - Back and Forward now close the papers, which used to stay open over the next page. Back
   also goes to the previous page, as it does anywhere else.
+
+### 2027-01-01: The 3D ID card is split into modules (issue 99, not released)
+
+- `lanyard.ts` was 1,296 lines, with one function of about 600. It now starts the card and
+  cleans up. The rest is in `src/components/hero/lanyard/`: sizes, geometry, textures, print,
+  studio, stage, card, strap, framing, simulation, loop, input and page.
+- No look or motion changes. The code was moved, with a few small regroupings in `input.ts`.
+- **Known weakness, older than this change:** if the hero wall has no size, as when it is
+  hidden, the strap throws an error and the card stops drawing.
+
+### 2027-01-01: Repeated effects share one place (issue 99, not released)
+
+- `Reveal.tsx` now holds every fade-up: `RevealTile` and `RevealBlock` moved in, and share the
+  rule that only what is on screen at load waits its turn.
+- `Highlighter.tsx` holds both markers. The one that draws itself on scroll is now called
+  `HighlightOnView`; in MDX it is still `<Highlighter>`.
+- `motion.ts` has two more shared values: `EASE_SOFT` and `IN_VIEW`.
+- The Storage address is written once under `src`, in `lib/media.ts`.
+- No look or motion changes.
+
+### 2027-01-01: The hero's tape comes back after a hover (not released)
+
+- After a hover, a paper's tape sometimes stayed invisible. The code looked up the finished
+  peel with `getAnimations()` to cancel it, but Chromium can drop a finished animation from
+  that list while its last frame still holds. The wall now keeps each animation itself.
+- The two note arrows had the same fault: they stayed drawn on the empty wall while the
+  hero reset.
+- **Rule:** keep a reference to any `fill: "forwards"` animation that must be cancelled later.
+
+### 2027-01-01: The hero wall's controller is split into modules (issue 99, not released)
+
+- `wall.ts` was one function of 535 lines. It now starts things up and tapes the papers in
+  step with the hero. The rest is in `src/components/hero/wall/`: `arrange.ts`, `notes.ts`,
+  `placeNotes.ts`, `taping.ts`, `hover.ts`, `tilt.ts` and `stacking.ts`. They share the
+  object from `parts.ts`.
+- No look or motion changes. The code was moved, not rewritten.
+
+### 2027-01-01: The mat's controller is split into modules (issue 99, not released)
+
+- `mat.ts` was one function of 522 lines. It now starts things up and handles scrolling. The
+  rest is in `src/components/paper/mat/`: `layout.ts`, `printGrid.ts`, `turnPad.ts`,
+  `textBlocks.ts`, `resizeHandles.ts` and `arrival.ts`. They share the object from `parts.ts`.
+- No look or motion changes. The code was moved, not rewritten.
+
+### 2027-01-01: Guides match the code (issue 99, not released)
+
+- New `STATUS.md` holds the current state, taken out of this file. The `README` describes
+  this project instead of the Next.js starter.
+- `portfolio-project-rules.md` now matches the code on page width, page transitions, entrance
+  motion, icons and image loading. Its type sizes still differ and wait for issue 98.
+- The pre-commit hook refuses files over 1 MB.
+- Removed `DisplayHeading.tsx`, which nothing used.
+- **Naming note, moved from the old status:** commit `021988b` is labelled "Phase 5" but is
+  the home page build. Phase 5 of the plan is the runtime translation (`4348eec`).
 
 ### 2026-12-28: Browser translation no longer breaks the Zeto case study (issue 117, released)
 
@@ -1622,7 +1637,7 @@ harmonize, don't replace the hero's signature stacking + fly-in sequence.**
   detail pages show an "untranslated" affordance; en/ko/es message keys added.
 - Also fixed a pre-existing `<figure>`-in-`<p>` hydration error via
   `rehype-unwrap-images` in the `evaluate()` pipeline.
-- **Dormant** until GCP provisioning (see _Status → Next steps_).
+- **Dormant** until GCP provisioning (see `STATUS.md`).
 
 ### 2026-06-20 — Placeholder content (`f4f1a9f`)
 

@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import { useTranslations } from "next-intl";
+import { EASE_OUT } from "@/lib/motion";
 import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
 import { ClipButton, useClip } from "../ClipButton";
 
@@ -83,7 +84,7 @@ export function ZetoChat({
     : {
         initial: { opacity: 0, y: 32, scale: 0.97, filter: "blur(4px)" },
         animate: appeared ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" } : undefined,
-        transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1] as const },
+        transition: { duration: 0.9, ease: EASE_OUT },
       };
   const [phase, setPhase] = useState<Phase>("idle");
   const [typed, setTyped] = useState(0);
@@ -194,7 +195,7 @@ export function ZetoChat({
       : {
           initial: { opacity: 0, y: 10, filter: "blur(3px)" },
           animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-          transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] as const, delay },
+          transition: { duration: 0.55, ease: EASE_OUT, delay },
         };
 
   // Kept out of the browser's own translation: it moves text into new elements,

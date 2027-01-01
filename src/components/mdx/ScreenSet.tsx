@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
 import { ProgressiveImage } from "../ProgressiveImage";
-import { EASE_OUT, DURATION } from "@/lib/motion";
+import { EASE_OUT, DURATION, IN_VIEW } from "@/lib/motion";
 
 type Shot = {
   src: string;
@@ -18,9 +18,7 @@ type Shot = {
   label?: string;
 };
 
-// Same reveal timing as ImageFrame: settle just before fully on-screen, once,
-// with a beat between pieces long enough to read as "and then".
-const VIEWPORT = { once: true, margin: "0px 0px -10% 0px" } as const;
+// Same reveal timing as ImageFrame, with a beat between pieces long enough to read as "and then".
 const BEAT = 0.3;
 // The phone leads: the components start only once it is mostly in place.
 const PHONE_LEAD = 0.6;
@@ -57,7 +55,7 @@ export function ScreenSet({
 }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, VIEWPORT);
+  const inView = useInView(ref, IN_VIEW);
   const shown = reduce || inView;
 
   const enter = (i: number, from: "up" | "side") =>

@@ -1,3 +1,5 @@
+import { MEDIA_STORAGE } from "./media";
+
 // Shared external destinations, so the same link can't drift between the places
 // that render it (the top bar and the hero CTA previously disagreed).
 //
@@ -6,8 +8,7 @@
 // no public/ paths, so a local "/resume.pdf" 404s. See docs/MEDIA-PIPELINE.md.
 // Verify each with:
 //   curl -s -o /dev/null -w "%{http_code}\n" "<url>"   # must be 200
-const ABOUT_MEDIA =
-  "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fabout%2F";
+const ABOUT_MEDIA = `${MEDIA_STORAGE}about%2F`;
 
 export type ResumeLang = "en" | "ko";
 

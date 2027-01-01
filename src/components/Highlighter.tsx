@@ -1,61 +1,44 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { useInView } from "framer-motion";
 import { annotate } from "rough-notation";
-import type { RoughAnnotationType } from "rough-notation/lib/model";
+import { useReducedMotion } from "@/lib/useReducedMotion";
+import { drawHighlight, HL_MARK } from "@/lib/highlight";
+import { TRANSLATION_REVEAL_EVENT } from "@/lib/translationReveal";
 
 /**
- * Magic UI Highlighter — https://magicui.design/docs/components/highlighter
+ * The site's hand-drawn marker behind a phrase, drawn when the caller says so, and
+ * redrawn when the text or the page changes size. After Magic UI's Highlighter.
  *
- * A thin wrapper over rough-notation that draws a hand-sketched annotation
- * (highlight, underline, box, …) over its children and redraws it on resize.
- *
- * Deviation from the upstream `isView` prop: rough-notation measures the
- * element's box when it draws, so it MUST run after the target has settled (no
- * in-flight transform / opacity). We expose a controlled `active` gate instead,
- * so a caller can defer the draw until its own entrance animation has finished.
+ * rough-notation measures the phrase when it draws, so turn `active` on only once
+ * the phrase has settled, with no transform or fade still running.
  */
-export interface HighlighterProps {
-  children: ReactNode;
-  action?: RoughAnnotationType;
-  color?: string;
-  strokeWidth?: number;
-  animationDuration?: number;
-  iterations?: number;
-  // number, [vertical, horizontal], or [top, right, bottom, left]. Negative
-  // vertical values thin the highlight band (rough-notation fills box + padding).
-  padding?: number | [number, number] | [number, number, number, number];
-  multiline?: boolean;
-  /** Draw the annotation only once this is true (default: draw on mount). */
-  active?: boolean;
-}
-
 export function Highlighter({
   children,
-  action = "highlight",
-  color = "#ffd1dc",
-  strokeWidth = 1.5,
-  animationDuration = 600,
-  iterations = 2,
-  padding = 2,
-  multiline = true,
-  active = true,
-}: HighlighterProps) {
+  active,
+  animationDuration,
+  padding = HL_MARK.padding,
+}: {
+  children: ReactNode;
+  active: boolean;
+  /** In ms. 0 under reduced motion. */
+  animationDuration: number;
+  /** One number, or [vertical, horizontal]. A negative vertical value thins the band. */
+  padding?: number | [number, number];
+}) {
   const elementRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (!active) return;
     const element = elementRef.current;
-    if (!element) return;
+    if (!active || !element) return;
 
     const annotation = annotate(element, {
-      type: action,
-      color,
-      strokeWidth,
+      type: "highlight",
+      multiline: true,
       animationDuration,
-      iterations,
+      ...HL_MARK,
       padding,
-      multiline,
     });
     annotation.show();
 
@@ -73,20 +56,62 @@ export function Highlighter({
       resizeObserver.disconnect();
       annotation.remove();
     };
-  }, [
-    active,
-    action,
-    color,
-    strokeWidth,
-    animationDuration,
-    iterations,
-    padding,
-    multiline,
-  ]);
+  }, [active, animationDuration, padding]);
 
   return (
     <span ref={elementRef} className="relative inline-block bg-transparent">
       {children}
     </span>
+  );
+}
+
+/**
+ * Bold text with the site's hand-drawn highlighter behind it — the SAME mark as
+ * the work-tile hover and the hero. Instead of hover, the mark SKETCHES IN once,
+ * the moment the phrase scrolls into view, and then stays.
+ *
+ * Structure mirrors WorkTile: `.hl-host` (position:relative) anchors
+ * rough-notation's absolutely-positioned SVG to THIS phrase — not a transformed
+ * ancestor like a RevealBlock, whose transform would otherwise become the SVG's
+ * containing block and shift the mark. `.hl-mark` carries `z-index:1` (globals)
+ * so the text always sits ABOVE the translucent marker and stays crisp.
+ *
+ * Reduced motion draws the mark instantly (no sketch). The annotation is removed
+ * on unmount so nothing leaks across client navigations.
+ */
+export function HighlightOnView({ children }: { children: ReactNode }) {
+  const hostRef = useRef<HTMLElement>(null);
+  const markRef = useRef<HTMLSpanElement>(null);
+  const reduce = useReducedMotion();
+  // Fire once, when the phrase is comfortably into view (its top past ~25% up
+  // from the viewport bottom), so the mark draws as the text settles in.
+  const inView = useInView(hostRef, {
+    once: true,
+    margin: "0px 0px -25% 0px",
+  });
+
+  useEffect(() => {
+    const mark = markRef.current;
+    if (!inView || !mark) return;
+    const draw = () => drawHighlight(mark, { instant: !!reduce }).remove;
+    let remove = draw();
+    // The mark is measured once, so a translated phrase needs a new one.
+    const redraw = () => {
+      remove();
+      remove = draw();
+    };
+    mark.addEventListener(TRANSLATION_REVEAL_EVENT, redraw);
+    return () => {
+      mark.removeEventListener(TRANSLATION_REVEAL_EVENT, redraw);
+      remove();
+    };
+  }, [inView, reduce]);
+
+  return (
+    <strong ref={hostRef} className="hl-host">
+      <span ref={markRef} className="hl-mark">
+        {children}
+      </span>
+    </strong>
   );
 }

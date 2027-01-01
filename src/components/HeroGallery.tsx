@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { motion, MotionConfig } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { NavArrowLeft, NavArrowRight, Xmark } from "iconoir-react";
+import { EASE_SOFT } from "@/lib/motion";
 
 // One lightbox slide. `full` is the image shown here (empty → a placeholder
 // slide); `src` is a small version of the same photo. `w`/`h` are its natural
@@ -19,7 +20,6 @@ export type HeroStackItem = {
   h?: number;
 };
 
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
  * Lightbox gallery for the hero image stack. Portals to <body> at z-[60] (above
@@ -125,7 +125,7 @@ export function HeroGallery({
           onClick={onClose}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.3, ease: EASE }}
+          transition={{ duration: 0.3, ease: EASE_SOFT }}
         />
 
         {/* Controls */}
@@ -164,7 +164,7 @@ export function HeroGallery({
             className="overflow-hidden bg-canvas shadow-md"
             initial={{ opacity: 0, y: 18, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.45, ease: EASE, delay: 0.28 }}
+            transition={{ duration: 0.45, ease: EASE_SOFT, delay: 0.28 }}
           >
             {item.full ? (
               // Plain <img>: full-res, natural aspect, no optimizer dependency.
@@ -191,7 +191,7 @@ export function HeroGallery({
             className="grid w-full grid-cols-1 items-start gap-x-10 gap-y-4 sm:grid-cols-2"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: EASE, delay: 0.5 }}
+            transition={{ duration: 0.4, ease: EASE_SOFT, delay: 0.5 }}
           >
             {/* Left — main line, h2 style (system ink, not pure black). */}
             {item.headline ? (
