@@ -12,6 +12,10 @@
  */
 export const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
+/** A softer ease-out (easeOutQuint) for interface motion: the nav, the photo
+ *  viewer and the love letter's sheet. */
+export const EASE_SOFT = [0.22, 1, 0.36, 1] as const;
+
 /** Every entrance animation runs for 2 seconds. */
 export const DURATION = 2;
 
@@ -29,3 +33,6 @@ export const DELAY = {
   body: 0.8,
   sideTab: 1.2,
 } as const;
+
+/** When a part plays as it scrolls in: once, a little after it enters the screen. */
+export const IN_VIEW = { once: true, margin: "0px 0px -10% 0px" } as const;

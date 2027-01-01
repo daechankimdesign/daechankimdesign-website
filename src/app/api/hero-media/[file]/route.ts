@@ -1,3 +1,5 @@
+import { MEDIA_STORAGE } from "@/lib/media";
+
 /**
  * Same-origin, edge-cached proxy for the home hero's images.
  *
@@ -22,8 +24,7 @@
  * locale-rewritten.
  */
 
-const STORAGE =
-  "https://firebasestorage.googleapis.com/v0/b/daechankimdesign-2026.firebasestorage.app/o/media%2Fhome%2Fhero%2F";
+const STORAGE = `${MEDIA_STORAGE}home%2Fhero%2F`;
 
 const FILES: Record<string, string> = {
   // Wall photos (square crops): 1x / 2x.

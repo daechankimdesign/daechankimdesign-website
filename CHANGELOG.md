@@ -11,6 +11,16 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
 
 ## Log
 
+### 2027-01-01: Repeated effects share one place (issue 99, not released)
+
+- `Reveal.tsx` now holds every fade-up: `RevealTile` and `RevealBlock` moved in, and share the
+  rule that only what is on screen at load waits its turn.
+- `Highlighter.tsx` holds both markers. The one that draws itself on scroll is now called
+  `HighlightOnView`; in MDX it is still `<Highlighter>`.
+- `motion.ts` has two more shared values: `EASE_SOFT` and `IN_VIEW`.
+- The Storage address is written once under `src`, in `lib/media.ts`.
+- No look or motion changes.
+
 ### 2027-01-01: The hero's tape comes back after a hover (not released)
 
 - After a hover, a paper's tape sometimes stayed invisible. The code looked up the finished

@@ -5,7 +5,7 @@ import { motion, useInView, type Variants } from "framer-motion";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { MediaImg } from "../MediaImage";
 import { ProgressiveImage } from "../ProgressiveImage";
-import { EASE_OUT, DURATION } from "@/lib/motion";
+import { EASE_OUT, DURATION, IN_VIEW } from "@/lib/motion";
 
 type Entrance = "bottom" | "top" | "left" | "right";
 
@@ -61,9 +61,6 @@ const OFFSET: Record<Entrance, { x?: number; y?: number }> = {
   left: { x: -24 },
   right: { x: 24 },
 };
-
-// Mirrors RevealBlock: settle just before the block is fully on-screen, once (default mode).
-const VIEWPORT = { once: true, margin: "0px 0px -10% 0px" } as const;
 
 // Beat between cards. Deliberately longer than the header's line cascade
 // (STAGGER, 0.15) so a sequence reads as "and then" rather than "at the same
@@ -180,7 +177,7 @@ export function ImageFrame({
   // they cascade left→right (top→bottom when stacked). Ref is attached only in
   // default mode; harmless (stays false) in background mode.
   const frameRef = useRef<HTMLElement>(null);
-  const frameInView = useInView(frameRef, VIEWPORT);
+  const frameInView = useInView(frameRef, IN_VIEW);
   if (!items.length) return null;
 
   const captionEl = caption ? (

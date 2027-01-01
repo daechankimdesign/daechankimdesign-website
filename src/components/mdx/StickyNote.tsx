@@ -1,5 +1,5 @@
 import { Children, isValidElement, type ReactNode } from "react";
-import { RevealBlock } from "./RevealBlock";
+import { RevealBlock } from "../Reveal";
 import { StuckPaper } from "./StuckPaper";
 
 /** The text of `**Name**, role`. The two sit on lines of their own, so

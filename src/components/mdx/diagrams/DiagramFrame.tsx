@@ -2,11 +2,8 @@
 
 import { useRef, type ReactNode } from "react";
 import { useInView } from "framer-motion";
+import { IN_VIEW } from "@/lib/motion";
 import "./diagram.css";
-
-// Same trigger as ImageFrame / ScreenSet: settle just before the block is fully
-// on-screen, once.
-const VIEWPORT = { once: true, margin: "0px 0px -10% 0px" } as const;
 
 /**
  * The shared frame for MDX diagrams, and the `data-shown` switch that starts
@@ -18,7 +15,7 @@ const VIEWPORT = { once: true, margin: "0px 0px -10% 0px" } as const;
  */
 export function DiagramFrame({ children, className = "my-10" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const shown = useInView(ref, VIEWPORT);
+  const shown = useInView(ref, IN_VIEW);
   return (
     <div ref={ref} className={`dg ${className}`} data-shown={shown ? "true" : "false"}>
       {children}

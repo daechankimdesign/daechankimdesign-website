@@ -6,8 +6,7 @@ import {
   type WorkType,
 } from "@/lib/mdx";
 import { LinkButton } from "./LinkButton";
-import { RevealOnView } from "./Reveal";
-import { RevealTile } from "./RevealTile";
+import { RevealOnView, RevealTile } from "./Reveal";
 import { WorkTile } from "./WorkTile";
 
 // Three tiles: one full-width case study over two half-width play pieces, which

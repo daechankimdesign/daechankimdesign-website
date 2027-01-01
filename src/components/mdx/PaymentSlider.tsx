@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import { useTranslations } from "next-intl";
+import { EASE_OUT } from "@/lib/motion";
 import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
 import { ClipButton, useClip } from "../ClipButton";
 
@@ -96,7 +97,7 @@ export function PaymentSlider({
     : {
         initial: { opacity: 0, y: 32, scale: 0.97, filter: "blur(4px)" },
         animate: appeared ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" } : undefined,
-        transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1] as const },
+        transition: { duration: 0.9, ease: EASE_OUT },
       };
   const [i, setI] = useState(0);
   const [shown, setShown] = useState(stops[0]?.amount ?? 0);
@@ -250,7 +251,7 @@ export function PaymentSlider({
                 <motion.div
                   key={a.kind}
                   initial={reduce ? false : { opacity: 0, y: 16, scale: 0.97, filter: "blur(4px)" }}
-                  animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.1 + k * 0.14 } }}
+                  animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transition: { duration: 0.7, ease: EASE_OUT, delay: 0.1 + k * 0.14 } }}
                   style={{ transformOrigin: "50% 0%" }}
                 >
                   <div className="mb-3 rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(15,23,42,0.05),0_1px_2px_rgba(15,23,42,0.05)]">

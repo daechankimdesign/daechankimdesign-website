@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import { motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Shield, Clock, ShieldCheck } from "iconoir-react";
-import { EASE_OUT, DURATION } from "@/lib/motion";
+import { EASE_OUT, DURATION, IN_VIEW } from "@/lib/motion";
 
 type TierLevel = 1 | 2 | 3;
 
@@ -39,7 +39,6 @@ const TIERS: Record<
 
 // Beat between cards — a quiet "and then", shorter than ImageFrame's photo cadence.
 const BEAT = 0.12;
-const VIEWPORT = { once: true, margin: "0px 0px -10% 0px" } as const;
 
 export function TrustTiers({
   items = [],
@@ -107,7 +106,7 @@ export function TrustTiers({
               style={cardStyle}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={VIEWPORT}
+              viewport={IN_VIEW}
               transition={{ duration: DURATION, ease: EASE_OUT, delay: i * BEAT }}
             >
               {inner}

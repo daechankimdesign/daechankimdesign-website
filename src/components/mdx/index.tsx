@@ -20,13 +20,13 @@ import { CompareBars } from "./diagrams/CompareBars";
 import { PhotoGrid } from "./PhotoGrid";
 import { MacbookFrame } from "./MacbookFrame";
 import { QuoteCarousel } from "./QuoteCarousel";
-import { Highlighter } from "./Highlighter";
+import { HighlightOnView } from "../Highlighter";
 import { ProjectMeta } from "./ProjectMeta";
 import { Gallery } from "./Gallery";
 import { ExperienceItem } from "./ExperienceItem";
 import { AwardItem } from "./AwardItem";
 import { BioCard, ContactItem } from "./BioCard";
-import { RevealBlock } from "./RevealBlock";
+import { RevealBlock } from "../Reveal";
 
 // What each figure is made of on the paper pages; see paper/pages.css. Off those
 // pages the class names do nothing.
@@ -198,7 +198,7 @@ export const mdxComponents: MDXComponents = {
   blockquote: (props) => <StickyNote {...props} />,
   a: (props) => <a className="link" {...props} />,
   // Explicit inline highlighter, if ever wanted in place of **…** for one phrase.
-  Highlighter: (props) => <Highlighter {...props} />,
+  Highlighter: (props) => <HighlightOnView {...props} />,
   hr: () => <RevealBlock as="hr" className="hairline-b my-12 border-0" />,
 };
 
@@ -211,5 +211,5 @@ export const mdxComponents: MDXComponents = {
  */
 export const workMdxComponents: MDXComponents = {
   ...mdxComponents,
-  strong: ({ children }) => <Highlighter>{children}</Highlighter>,
+  strong: ({ children }) => <HighlightOnView>{children}</HighlightOnView>,
 };
