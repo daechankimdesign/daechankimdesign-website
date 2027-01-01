@@ -11,6 +11,16 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
 
 ## Log
 
+### 2027-01-01: The hero wall's controller is split into modules (issue 99, not released)
+
+- `wall.ts` was one function of 535 lines. It now starts things up and tapes the papers in
+  step with the hero. The rest is in `src/components/hero/wall/`: `arrange.ts`, `notes.ts`,
+  `placeNotes.ts`, `taping.ts`, `hover.ts`, `tilt.ts` and `stacking.ts`. They share the
+  object from `parts.ts`.
+- No look or motion changes. The code was moved, not rewritten.
+- **Known bug, older than this change:** after a hover, a paper's tape sometimes stays
+  invisible.
+
 ### 2027-01-01: The mat's controller is split into modules (issue 99, not released)
 
 - `mat.ts` was one function of 522 lines. It now starts things up and handles scrolling. The
