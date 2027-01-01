@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { ArrowLeft } from "iconoir-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { EASE_OUT, DURATION, DELAY } from "@/lib/motion";
 import { flashHighlight } from "@/lib/highlight";
@@ -54,6 +54,7 @@ export function SideDocumentTab({
   const [headings, setHeadings] = useState<Heading[]>([]);
   const [activeId, setActiveId] = useState("");
   const t = useTranslations("Nav");
+  const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
   const reduce = useReducedMotion();
@@ -161,7 +162,7 @@ export function SideDocumentTab({
         observer.disconnect();
       }
     };
-  }, [hidden, maxLevel]);
+  }, [hidden, maxLevel, locale]);
 
   if (hidden || headings.length === 0) return null;
 

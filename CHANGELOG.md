@@ -50,6 +50,20 @@ build; roadmap Phase 5 is the runtime translation (`4348eec`).
 
 ## Log
 
+### 2026-12-27: A language switch keeps the page in place
+
+- Switching EN, KO, or ES used to rebuild the whole page. The 3D card, videos, demos, images,
+  nav, and footer now stay as they are, and only the text changes. The fade to a blank page
+  is gone from the switch. It remains between pages.
+- Next gives each route segment a React key made from its value, so a new locale meant a new
+  page. `scripts/patch-next.mjs` gives `[locale]` one fixed key. It runs after `npm install`
+  and before `npm run build`. After a Next upgrade, check the build log for `patch-next`: if
+  the line has moved it warns, and a switch rebuilds the page as before.
+- **A component now lives through a language switch.** Anything that measures or copies text
+  once has to do it again when `useLocale()` changes. The highlighter marks, the side menu,
+  the summary card's folds, and the 3D card's print do. State that belongs to one language
+  needs `key={locale}`, as `TranslationNotice` has.
+
 ### 2026-12-27: The island shows how a translation is made (released)
 
 - One short message names the model, Gemini 3.8 Flash, and stays the same throughout. Only a

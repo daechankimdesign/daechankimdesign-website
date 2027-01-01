@@ -7,10 +7,12 @@
   },
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/patch-next.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "screenshots": "node scripts/screenshot-embeds.mjs"
+    "screenshots": "node scripts/screenshot-embeds.mjs",
+    "postinstall": "node scripts/patch-next.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.9.0",

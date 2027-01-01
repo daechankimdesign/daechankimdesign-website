@@ -53,6 +53,7 @@ export default async function PlayDetailPage({
   return (
     <PaperPage className="pg-case pt-32 pb-16">
       <TranslationNotice
+        key={locale}
         type="sandbox"
         slug={slug}
         locale={locale}

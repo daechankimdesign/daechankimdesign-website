@@ -47,6 +47,7 @@ export default async function CaseStudyDetailPage({
   return (
     <PaperPage className="pg-case pt-32 pb-16">
       <TranslationNotice
+        key={locale}
         type="projects"
         slug={slug}
         locale={locale}

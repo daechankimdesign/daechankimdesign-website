@@ -13,9 +13,9 @@ import { TRANSLATION_MODEL, TRANSLATION_STEPS } from "@/lib/translationProgress"
 
 const spring = { type: "spring", stiffness: 420, damping: 36 } as const;
 
-// A language switch rebuilds the whole layout, nav included, so a keyboard
-// reader would lose their place. For a moment after a keyboard selection, a newly
-// mounted control takes focus back.
+// A language switch keeps this control in place (scripts/patch-next.mjs). If that
+// patch ever stops applying, the switch rebuilds the nav and a keyboard reader would
+// lose their place, so a control mounted just after a selection takes focus back.
 const REFOCUS_MS = 3000;
 let refocusUntil = 0;
 

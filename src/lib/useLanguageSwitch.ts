@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useLocale } from "next-intl";
-import { useRouter, usePathname } from "@/i18n/navigation";
+import { useRouterInPlace, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
 // The router does not carry a hash across languages reliably: the redirect behind
@@ -18,11 +18,12 @@ export type LanguageSwitch = {
 
 /**
  * Switches the page's language in place: same path, query, hash, and scroll
- * position. Translating a page's content is separate; see TranslationNotice.
+ * position. Everything but the text stays mounted (scripts/patch-next.mjs), so videos,
+ * demos, and the 3D card carry on. Translating a page's content is separate; see TranslationNotice.
  */
 export function useLanguageSwitch(): LanguageSwitch {
   const locale = useLocale() as Locale;
-  const router = useRouter();
+  const router = useRouterInPlace();
   const pathname = usePathname();
 
   useEffect(() => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { useLocale } from "next-intl";
 import { annotate } from "rough-notation";
 import type { RoughAnnotationType } from "rough-notation/lib/model";
 
@@ -42,6 +43,7 @@ export function Highlighter({
   active = true,
 }: HighlighterProps) {
   const elementRef = useRef<HTMLSpanElement>(null);
+  const locale = useLocale(); // other words, another place
 
   useEffect(() => {
     if (!active) return;
@@ -82,6 +84,7 @@ export function Highlighter({
     iterations,
     padding,
     multiline,
+    locale,
   ]);
 
   return (

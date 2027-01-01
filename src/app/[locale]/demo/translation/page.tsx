@@ -46,6 +46,7 @@ export default async function TranslationDemoPage({
   return (
     <main className="container-page pt-32 pb-16">
       <TranslationDemo
+        key={locale}
         english={await render(source, [])}
         // The opening paragraph counts as edited, so it alone is in English.
         outdated={texts && (await render(source, texts.filter((_, i) => i !== 1)))}

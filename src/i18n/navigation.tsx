@@ -12,6 +12,8 @@ const intl = createNavigation(routing);
 export const usePathname = intl.usePathname;
 const IntlLink = intl.Link;
 const useIntlRouter = intl.useRouter;
+/** Without the curtain: for a language switch, where the page stays in place. */
+export const useRouterInPlace = intl.useRouter;
 
 type NavOptions = { locale?: Locale; scroll?: boolean };
 

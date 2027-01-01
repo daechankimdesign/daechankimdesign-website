@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLocale } from "next-intl";
 import { TranslationReveal } from "@/components/TranslationReveal";
 import {
   usePublishTranslationNotice,
@@ -36,6 +37,7 @@ export function TranslationDemo({
   translated: ReactNode | null;
   textCount: number;
 }) {
+  const locale = useLocale();
   const [scenario, setScenario] = useState<Scenario>("new");
   const [status, setStatus] = useState<NoticeStatus>("idle");
   const [progress, setProgress] = useState<TranslationProgress | null>(null);
@@ -87,7 +89,7 @@ export function TranslationDemo({
   usePublishTranslationNotice(
     canTranslate && !done
       ? {
-          id: `demo:${run}`,
+          id: `demo:${locale}:${run}`,
           state: scenario === "outdated" ? "partial" : "none",
           status,
           progress,

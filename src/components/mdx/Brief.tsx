@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { CardTape } from "@/components/paper/CardTape";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { LABEL } from "./diagrams/styles";
@@ -62,6 +62,7 @@ function buildFlaps(host: HTMLElement, content: HTMLElement, height: number, cre
  */
 export function Brief({ summary, items = [] }: { summary: string; items?: Line[] }) {
   const t = useTranslations("Story");
+  const locale = useLocale(); // the folds are copies, so other words need new ones
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
   const id = useId();
@@ -118,7 +119,7 @@ export function Brief({ summary, items = [] }: { summary: string; items?: Line[]
     const observer = new ResizeObserver(measure);
     observer.observe(body);
     return () => observer.disconnect();
-  }, [items.length]);
+  }, [items.length, locale]);
 
   useEffect(() => {
     const from = position.current;

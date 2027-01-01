@@ -40,6 +40,7 @@ export default async function AboutPage({
   return (
     <PaperPage className="pg-about pt-16 pb-24 lg:pt-40">
       <TranslationNotice
+        key={locale}
         type="pages"
         slug="about"
         locale={locale}

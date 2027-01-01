@@ -35,11 +35,22 @@ export function HeroIdCard({
   const api = useRef<LanyardAPI | null>(null);
   const droppedRef = useRef(dropped);
   const routerRef = useRef(router);
+  const labelsRef = useRef(labels);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     routerRef.current = router;
   }, [router]);
+
+  // A language switch keeps the scene and prints the new words on it.
+  const words = `${labels.name}|${labels.role}|${labels.cta}|${labels.strap}`;
+  useEffect(() => {
+    if (labelsRef.current === labels) return;
+    labelsRef.current = labels;
+    api.current?.setLabels(labels);
+    // `labels` is a new object on every render; only its words matter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [words]);
 
   useEffect(() => {
     droppedRef.current = dropped;
@@ -52,6 +63,7 @@ export function HeroIdCard({
     if (!canvas || !wall) return;
     let alive = true;
     let instance: LanyardAPI | null = null;
+    const started = labelsRef.current;
     // The printed text uses the site's own Noto Sans (next/font's family name).
     const family =
       getComputedStyle(document.documentElement).getPropertyValue("--font-noto-sans").trim() || "system-ui, sans-serif";
@@ -65,7 +77,7 @@ export function HeroIdCard({
           wall,
           reduce,
           photo: src,
-          labels,
+          labels: labelsRef.current,
           family,
           onActivate: () => routerRef.current.push("/about"),
         }),
@@ -77,6 +89,7 @@ export function HeroIdCard({
         }
         instance = created;
         api.current = created;
+        if (labelsRef.current !== started) created.setLabels(labelsRef.current);
         if (droppedRef.current) created.release();
       })
       .catch((err) => {
@@ -88,7 +101,7 @@ export function HeroIdCard({
       instance?.destroy();
       api.current = null;
     };
-    // labels/photo are static per page; rebuilding the scene for them is not wanted.
+    // The photo is static, and new labels are printed on the running scene.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wall, reduce]);
 

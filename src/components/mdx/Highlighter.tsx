@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { useInView } from "framer-motion";
+import { useLocale } from "next-intl";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { drawHighlight } from "@/lib/highlight";
 import { TRANSLATION_REVEAL_EVENT } from "@/lib/translationReveal";
@@ -24,6 +25,7 @@ export function Highlighter({ children }: { children: ReactNode }) {
   const hostRef = useRef<HTMLElement>(null);
   const markRef = useRef<HTMLSpanElement>(null);
   const reduce = useReducedMotion();
+  const locale = useLocale(); // other words, another mark
   // Fire once, when the phrase is comfortably into view (its top past ~25% up
   // from the viewport bottom), so the mark draws as the text settles in.
   const inView = useInView(hostRef, {
@@ -46,7 +48,7 @@ export function Highlighter({ children }: { children: ReactNode }) {
       mark.removeEventListener(TRANSLATION_REVEAL_EVENT, redraw);
       remove();
     };
-  }, [inView, reduce]);
+  }, [inView, reduce, locale]);
 
   return (
     <strong ref={hostRef} className="hl-host">

@@ -680,6 +680,8 @@ export type LanyardAPI = {
   reset: () => void;
   /** Let it fall into place. */
   release: () => void;
+  /** Print other words on the card and the strap. */
+  setLabels: (labels: CardLabels) => void;
   destroy: () => void;
 };
 
@@ -1218,21 +1220,33 @@ export async function createLanyard({
   setDark();
   resize();
 
-  // Paint the faces once the font and the photo are in.
-  const ready = Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]);
-  Promise.all([ready, loadImage(photo)]).then(([, img]) => {
-    if (!alive) return;
-    paintFront(frontCanvas, img, labels, family);
+  let printed: HTMLImageElement | null = null;
+  const print = () => {
+    paintFront(frontCanvas, printed, labels, family);
     paintBack(backCanvas, labels, family);
     tileRatio = paintStrap(strapCanvas, labels.strap, family);
     weave.repeat.set(2, 2 * tileRatio);
+    // The strap's size follows its words, so its texture is allocated again.
+    strapTexture.dispose();
     frontTexture.needsUpdate = true;
     backTexture.needsUpdate = true;
     strapTexture.needsUpdate = true;
     render();
+  };
+  // Paint the faces once the font and the photo are in.
+  const ready = Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]);
+  Promise.all([ready, loadImage(photo)]).then(([, img]) => {
+    if (!alive) return;
+    printed = img;
+    print();
   });
 
   return {
+    setLabels(next) {
+      if (!alive) return;
+      labels = next;
+      print();
+    },
     reset() {
       if (reduce || !alive) return;
       held = true;
