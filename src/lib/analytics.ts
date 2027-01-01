@@ -40,6 +40,14 @@ function recordError(event: ErrorEvent | PromiseRejectionEvent) {
   waiting.push((ph) => ph.captureException(error, page));
 }
 
+// PostHog 1.404 starts each page with the scroll depth of the one before it. By the
+// time a page view is sent, that depth is already in the event, so it can be cleared.
+// Versions from 1.430.1 do this themselves: remove this when updating (issue 121).
+function forgetDepth(ph: PostHog) {
+  const depth = ph.scrollManager.getContext();
+  for (const key in depth) delete depth[key as keyof typeof depth];
+}
+
 async function load() {
   if (loading) return;
   loading = true;
@@ -53,6 +61,10 @@ async function load() {
     ui_host: "https://us.posthog.com",
     defaults: "2026-01-30",
     capture_exceptions: true,
+    before_send: (event) => {
+      if (event?.event === "$pageview") forgetDepth(ph);
+      return event;
+    },
     debug: process.env.NODE_ENV === "development",
     // The first page is already waiting above, so PostHog must not send its own.
     // It has to start with page tracking on, or it never watches the URL.
