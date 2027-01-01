@@ -11,6 +11,14 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
 
 ## Log
 
+### 2027-01-01: The resume stays open on a double click and closes on Back (issue 122, not released)
+
+- A double click on "Resume" opened the papers and closed them again, because the second
+  click landed on the see-through close area. That area now ignores clicks for the first
+  500 ms (`OPEN_GUARD_MS` in `ResumeModal.tsx`). The X, Escape and the swipe are unchanged.
+- Back and Forward now close the papers, which used to stay open over the next page. Back
+  also goes to the previous page, as it does anywhere else.
+
 ### 2027-01-01: The 3D ID card is split into modules (issue 99, not released)
 
 - `lanyard.ts` was 1,296 lines, with one function of about 600. It now starts the card and
