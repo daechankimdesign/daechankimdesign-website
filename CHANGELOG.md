@@ -11,6 +11,15 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
 
 ## Log
 
+### 2027-01-01: The 3D ID card is split into modules (issue 99, not released)
+
+- `lanyard.ts` was 1,296 lines, with one function of about 600. It now starts the card and
+  cleans up. The rest is in `src/components/hero/lanyard/`: sizes, geometry, textures, print,
+  studio, stage, card, strap, framing, simulation, loop, input and page.
+- No look or motion changes. The code was moved, with a few small regroupings in `input.ts`.
+- **Known weakness, older than this change:** if the hero wall has no size, as when it is
+  hidden, the strap throws an error and the card stops drawing.
+
 ### 2027-01-01: Repeated effects share one place (issue 99, not released)
 
 - `Reveal.tsx` now holds every fade-up: `RevealTile` and `RevealBlock` moved in, and share the
