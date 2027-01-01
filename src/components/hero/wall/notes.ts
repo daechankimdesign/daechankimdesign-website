@@ -13,7 +13,7 @@ export function createNotes(parts: Parts) {
     const label = root.querySelector<HTMLElement>(`[data-note="${key}"]`);
     const line = root.querySelector<SVGPathElement>(`[data-arrow="${key}"]`);
     const head = root.querySelector<SVGPathElement>(`[data-arrow-head="${key}"]`);
-    if (item && label && line && head) notes.set(item, { label, line, head });
+    if (item && label && line && head) notes.set(item, { label, line, head, drawing: [] });
   }
 
   const layoutNotes = () => {
@@ -31,17 +31,18 @@ export function createNotes(parts: Parts) {
       n.head.style.strokeDashoffset = "0";
       return;
     }
-    n.line.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 420, delay: 120, easing: "cubic-bezier(0.3, 0.6, 0.3, 1)", fill: "forwards" });
-    n.head.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 150, delay: 540, easing: "ease-out", fill: "forwards" });
+    n.drawing = [
+      n.line.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 420, delay: 120, easing: "cubic-bezier(0.3, 0.6, 0.3, 1)", fill: "forwards" }),
+      n.head.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 150, delay: 540, easing: "ease-out", fill: "forwards" }),
+    ];
   };
   const hideNote = (item: HTMLElement) => {
     const n = notes.get(item);
     if (!n) return;
     delete n.label.dataset.on;
-    [n.line, n.head].forEach((p) => {
-      p.getAnimations().forEach((a) => a.cancel());
-      p.style.strokeDashoffset = "1";
-    });
+    n.drawing.forEach((a) => a.cancel());
+    n.drawing = [];
+    n.line.style.strokeDashoffset = n.head.style.strokeDashoffset = "1";
   };
 
   return { layoutNotes, showNote, hideNote };

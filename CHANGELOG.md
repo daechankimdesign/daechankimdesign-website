@@ -11,6 +11,15 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
 
 ## Log
 
+### 2027-01-01: The hero's tape comes back after a hover (not released)
+
+- After a hover, a paper's tape sometimes stayed invisible. The code looked up the finished
+  peel with `getAnimations()` to cancel it, but Chromium can drop a finished animation from
+  that list while its last frame still holds. The wall now keeps each animation itself.
+- The two note arrows had the same fault: they stayed drawn on the empty wall while the
+  hero reset.
+- **Rule:** keep a reference to any `fill: "forwards"` animation that must be cancelled later.
+
 ### 2027-01-01: The hero wall's controller is split into modules (issue 99, not released)
 
 - `wall.ts` was one function of 535 lines. It now starts things up and tapes the papers in
@@ -18,8 +27,6 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
   `placeNotes.ts`, `taping.ts`, `hover.ts`, `tilt.ts` and `stacking.ts`. They share the
   object from `parts.ts`.
 - No look or motion changes. The code was moved, not rewritten.
-- **Known bug, older than this change:** after a hover, a paper's tape sometimes stays
-  invisible.
 
 ### 2027-01-01: The mat's controller is split into modules (issue 99, not released)
 

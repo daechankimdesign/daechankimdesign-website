@@ -1,6 +1,7 @@
 import type { Parts, Slot } from "./parts";
 
-export type Note = { label: HTMLElement; line: SVGPathElement; head: SVGPathElement };
+/** `drawing` is the arrow drawing itself in, kept to be cancelled (see Tilt in parts.ts). */
+export type Note = { label: HTMLElement; line: SVGPathElement; head: SVGPathElement; drawing: Animation[] };
 
 type Box = { left: number; top: number; right: number; bottom: number };
 const area = (a: Box, b: Box) =>

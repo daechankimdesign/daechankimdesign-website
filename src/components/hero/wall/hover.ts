@@ -40,7 +40,7 @@ export function createHover(parts: Parts) {
     const tape = el.querySelector<HTMLElement>(".hw-tape");
     if (!layer) return;
     const z = () => ({ x: 0, v: 0, to: 0 });
-    const t: Tilt = { layer, rx: z(), ry: z(), s: { x: 1, v: 0, to: 1 }, tx: z(), ty: z(), rz: z(), live: false, peeled: false };
+    const t: Tilt = { layer, rx: z(), ry: z(), s: { x: 1, v: 0, to: 1 }, tx: z(), ty: z(), rz: z(), live: false, peeled: false, tape: null };
     tilts.set(el, t);
     const usable = (e: PointerEvent) => !reduce && e.pointerType === "mouse" && el.hasAttribute("data-pinned");
     const rest = () => {
@@ -68,8 +68,8 @@ export function createHover(parts: Parts) {
       if (t.peeled || !tape) return;
       t.peeled = true;
       const b = tapeBase(el);
-      tape.getAnimations().forEach((a) => a.cancel());
-      tape.animate(
+      t.tape?.cancel();
+      t.tape = tape.animate(
         [
           { transform: b, clipPath: "inset(0 0 0 0)", opacity: 1 },
           { transform: `${b} translateY(-7px) rotate(6deg) scale(1.05)`, clipPath: "inset(0 0 0 55%)", opacity: 1, offset: 0.6 },
@@ -82,8 +82,8 @@ export function createHover(parts: Parts) {
       if (!t.peeled || !tape) return;
       t.peeled = false;
       const b = tapeBase(el);
-      tape.getAnimations().forEach((a) => a.cancel());
-      tape.animate(
+      t.tape?.cancel();
+      t.tape = tape.animate(
         [
           { transform: `${b} translateY(-5px) scale(1.06)`, clipPath: "inset(0 100% 0 0)", opacity: 0 },
           { transform: `${b} scale(1.01)`, clipPath: "inset(0 30% 0 0)", opacity: 1, offset: 0.45 },
@@ -130,6 +130,7 @@ export function createHover(parts: Parts) {
     stop() {
       stop();
       cleanups.forEach((fn) => fn());
+      tilts.forEach((t) => t.tape?.cancel());
     },
   };
 }

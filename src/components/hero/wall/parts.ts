@@ -1,7 +1,10 @@
 type Kind = "photo" | "letter" | "resume";
 export type Slot = "s1" | "s2" | "s3" | "s4" | "s5";
 export type Spring = { x: number; v: number; to: number };
-export type Tilt = { layer: HTMLElement; rx: Spring; ry: Spring; s: Spring; tx: Spring; ty: Spring; rz: Spring; live: boolean; peeled: boolean };
+/** `tape` is the tape's own peel or relay. It is kept here to be cancelled:
+ *  Chromium can drop a finished animation from getAnimations() while its last
+ *  frame still holds, which left the tape invisible. */
+export type Tilt = { layer: HTMLElement; rx: Spring; ry: Spring; s: Spring; tx: Spring; ty: Spring; rz: Spring; live: boolean; peeled: boolean; tape: Animation | null };
 
 /** How the tape is laid, the first time and again after a hover. */
 export const EASE_TAPE = "cubic-bezier(0.25, 0.8, 0.25, 1)";
