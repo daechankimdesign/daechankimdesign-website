@@ -160,6 +160,28 @@
     "lastUpdated": "Última actualización: {date}",
     "letterTag": "Carta de amor"
   },
+  "Consent": {
+    "link": "Opciones de analítica",
+    "more": "Leer más",
+    "less": "Minimizar",
+    "close": "Cerrar",
+    "ask": "¿Usar analítica?",
+    "necessary": "Solo necesario",
+    "necessaryHint": "Ajustes y acceso",
+    "full": "Acceso completo",
+    "fullHint": "Analítica y grabación filtrada",
+    "askInfo": "<b>Solo necesario</b> guarda el idioma, el tema, el acceso a proyectos y esta elección. <b>Acceso completo</b> añade PostHog, que registra páginas, clics, errores, origen de la visita, dispositivo, ubicación aproximada y grabaciones de la visita con el texto escrito oculto. Los datos se guardan en Estados Unidos.",
+    "again": "¿Acceso completo?",
+    "no": "No",
+    "yes": "Sí, claro",
+    "againInfo": "PostHog registra páginas, clics, errores, origen de la visita, dispositivo, ubicación aproximada y grabaciones de la visita con el texto escrito oculto. Los datos se guardan en Estados Unidos. Esta elección se puede cambiar en la parte superior de cada página.",
+    "necessaryTitle": "¡Gracias!",
+    "necessaryBody": "Solo se guarda lo necesario.",
+    "yesTitle": "¡Gracias!",
+    "yesBody": "Los datos solo se usan para mejorar este portafolio y sus proyectos.",
+    "noTitle": "¡Sin problema!",
+    "noBody": "La analítica está desactivada. Solo se guarda lo necesario."
+  },
   "NotFound": {
     "title": "Página no encontrada",
     "body": "Esta dirección no corresponde a ninguna página del sitio.",

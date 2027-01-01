@@ -160,6 +160,28 @@
     "lastUpdated": "Last Updated {date}",
     "letterTag": "Love letter"
   },
+  "Consent": {
+    "link": "Analytics choice",
+    "more": "Read more",
+    "less": "Minimize",
+    "close": "Close",
+    "ask": "Allow analytics?",
+    "necessary": "Necessary only",
+    "necessaryHint": "Settings and access",
+    "full": "Full access",
+    "fullHint": "Analytics and filtered replays",
+    "askInfo": "<b>Necessary only</b> saves the language, theme, project access, and this choice. <b>Full access</b> adds PostHog, which records pages, clicks, errors, visit source, device, approximate location, and visit replays with typed text hidden. The data is stored in the United States.",
+    "again": "Grant full access?",
+    "no": "No",
+    "yes": "Sure",
+    "againInfo": "PostHog records pages, clicks, errors, visit source, device, approximate location, and visit replays with typed text hidden. The data is stored in the United States. This choice can be changed at the top of any page.",
+    "necessaryTitle": "Thank you!",
+    "necessaryBody": "Only necessary data is saved.",
+    "yesTitle": "Thank you!",
+    "yesBody": "The data is only used to improve this portfolio and the work in it.",
+    "noTitle": "No problem!",
+    "noBody": "Analytics are off. Only necessary data is saved."
+  },
   "NotFound": {
     "title": "Page not found",
     "body": "This address does not match a page on the site.",

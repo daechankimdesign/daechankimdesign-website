@@ -1,15 +1,21 @@
 import type { PostHog } from "posthog-js";
+import { getConsent, onConsentChange } from "./consent";
+
+// Nothing is recorded, kept for later or loaded until the visitor has chosen full
+// access. What happened before that is never sent.
+const allowed = () => getConsent() === "full";
 
 // PostHog is about 70 KB, so it loads after the page instead of with it. Until
 // it arrives, events wait here with the page and time they happened on.
 let client: PostHog | undefined;
 let loading = false;
 let lastPath = "";
-const waiting: ((ph: PostHog) => void)[] = [];
+let waiting: ((ph: PostHog) => void)[] = [];
 
 const here = () => ({ $current_url: location.href, $pathname: location.pathname });
 
 function capture(event: string, props?: Record<string, unknown>) {
+  if (!allowed()) return;
   if (client) {
     client.capture(event, props);
     return;
@@ -25,7 +31,7 @@ function capture(event: string, props?: Record<string, unknown>) {
  * because it then watches the address itself.
  */
 export function recordPageview() {
-  if (client || location.pathname === lastPath) return;
+  if (client || !allowed() || location.pathname === lastPath) return;
   lastPath = location.pathname;
   // PostHog reads the campaign from the address bar, which may have moved on.
   const params = [...new URLSearchParams(location.search)];
@@ -34,7 +40,7 @@ export function recordPageview() {
 }
 
 function recordError(event: ErrorEvent | PromiseRejectionEvent) {
-  if (client) return;
+  if (client || !allowed()) return;
   const error = "reason" in event ? event.reason : (event.error ?? event.message);
   const page = here();
   waiting.push((ph) => ph.captureException(error, page));
@@ -49,21 +55,30 @@ function forgetDepth(ph: PostHog) {
 }
 
 async function load() {
-  if (loading) return;
+  const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
+  // Without a token, as on a developer's computer, there is nowhere to send to.
+  if (!token || loading || !allowed()) return;
   loading = true;
   // The site works the same without it, for example offline.
   const posthog = await import("posthog-js").catch(() => null);
   if (!posthog) return;
+  if (!allowed()) {
+    loading = false; // the answer changed while it was loading
+    return;
+  }
+  clearStored(); // an earlier "no" may still be noted there
 
   const ph = posthog.default;
-  ph.init(process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN!, {
+  ph.init(token, {
     api_host: "/ingest",
     ui_host: "https://us.posthog.com",
     defaults: "2026-01-30",
     capture_exceptions: true,
+    // Typed text never leaves the browser. The consent message promises this.
+    session_recording: { maskAllInputs: true },
     before_send: (event) => {
       if (event?.event === "$pageview") forgetDepth(ph);
-      return event;
+      return allowed() ? event : null;
     },
     debug: process.env.NODE_ENV === "development",
     // The first page is already waiting above, so PostHog must not send its own.
@@ -77,12 +92,56 @@ async function load() {
   client = ph;
 }
 
-export function startAnalytics() {
+/** Removes what PostHog keeps in this browser. */
+function clearStored(names = /^(ph_|__ph_)/) {
+  const ours = (key: string) => names.test(key);
+  try {
+    for (const store of [localStorage, sessionStorage]) {
+      for (const key of Object.keys(store)) if (ours(key)) store.removeItem(key);
+    }
+  } catch {}
+  for (const cookie of document.cookie.split("; ")) {
+    const name = cookie.split("=")[0];
+    if (!ours(name)) continue;
+    // PostHog sets its cookie for the whole domain where it can.
+    const site = location.hostname.split(".").slice(-2).join(".");
+    for (const domain of ["", `;domain=.${site}`]) {
+      document.cookie = `${name}=;path=/;max-age=0${domain}`;
+    }
+  }
+}
+
+function stop() {
+  waiting = [];
+  lastPath = "";
+  if (client) {
+    client.stopSessionRecording();
+    client.reset(true); // a later yes starts as a new visitor
+    client.set_config({ disable_persistence: true });
+    client.opt_out_capturing();
+    // Its own "no" stays until the next page load, or it would start again.
+    clearStored(/^ph_/);
+  } else {
+    clearStored();
+  }
+}
+
+function resume(ph: PostHog) {
+  // Page tracking is off while it starts, or it would send this page a second time.
+  ph.set_config({ disable_persistence: false, capture_pageview: false });
+  ph.opt_in_capturing({ captureEventName: false });
+  ph.set_config({ capture_pageview: "history_change" });
+  ph.startSessionRecording();
+  ph.capture("$pageview");
+}
+
+function start() {
   // A tab opened in the background is a visit only once it is seen.
   if (document.hidden) {
-    document.addEventListener("visibilitychange", startAnalytics, { once: true });
+    document.addEventListener("visibilitychange", start, { once: true });
     return;
   }
+  if (!allowed()) return;
   recordPageview();
   addEventListener("error", recordError);
   addEventListener("unhandledrejection", recordError);
@@ -91,13 +150,27 @@ export function startAnalytics() {
     if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 1000 });
     else setTimeout(load);
   };
-  addEventListener("load", loadWhenIdle, { once: true });
+  if (document.readyState === "complete") loadWhenIdle();
+  else addEventListener("load", loadWhenIdle, { once: true });
   // On a slow phone the load event can take half a minute.
   setTimeout(loadWhenIdle, 2500);
   // An input or a hidden tab may mean the visitor is about to leave.
   for (const type of ["pointerdown", "keydown", "visibilitychange"]) {
     addEventListener(type, load, { once: true, capture: true });
   }
+}
+
+export function startAnalytics() {
+  let was = allowed();
+  if (was) start();
+  else clearStored();
+  onConsentChange(() => {
+    if (allowed() === was) return;
+    was = allowed();
+    if (!was) stop();
+    else if (client) resume(client);
+    else start();
+  });
 }
 
 const analytics = { capture };

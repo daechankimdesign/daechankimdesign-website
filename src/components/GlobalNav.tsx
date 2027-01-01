@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { motionKey, useReducedMotion } from "@/lib/useReducedMotion";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
+import { AnalyticsToggle } from "./consent/AnalyticsToggle";
 import { LanguageToggle } from "./LanguageToggle";
 import { ThemeToggle } from "./ThemeToggle";
 import { useLanguageSwitch } from "@/lib/useLanguageSwitch";
@@ -27,7 +28,7 @@ const NOTICE_SCROLL = 80;
 const ISLAND = "flex items-center rounded-[20px] border border-hairline-faint bg-canvas p-1 drop-shadow-xl";
 
 /**
- * Top bar: the logo on the left, the language and theme controls on the
+ * Top bar: the logo on the left, the analytics, language and theme controls on the
  * right, each in its own island.
  * On the Home page the LOGO stays hidden over the hero, which already carries the
  * name, and slides down once the hero's bottom edge (`#hero-sentinel`) scrolls
@@ -109,11 +110,15 @@ export function GlobalNav() {
     };
   }, [isHome]);
 
-  // The one open control, so opening either closes the other.
+  // The one open control, so opening one closes the others.
   const language = useLanguageSwitch();
-  const [openControl, setOpenControl] = useState<"language" | "theme" | null>(null);
+  const [openControl, setOpenControl] = useState<"analytics" | "language" | "theme" | null>(null);
   const setLanguageOpen = useCallback(
     (open: boolean) => setOpenControl((cur) => (open ? "language" : cur === "language" ? null : cur)),
+    [],
+  );
+  const setAnalyticsOpen = useCallback(
+    (open: boolean) => setOpenControl((cur) => (open ? "analytics" : cur === "analytics" ? null : cur)),
     [],
   );
   const setThemeOpen = useCallback(
@@ -211,7 +216,7 @@ export function GlobalNav() {
       </header>
       {/* The controls, an island each, in line with the nav island. Outside the bar,
           whose blend would invert them. */}
-      <div data-top-bar className={`pointer-events-none fixed inset-x-0 top-3 ${noticeOpen ? "z-[41]" : "z-40"}`}>
+      <div data-top-bar className={`pointer-events-none fixed inset-x-0 top-3 has-data-grown:z-[41] ${noticeOpen ? "z-[41]" : "z-40"}`}>
         <motion.div
           key={motionKey(reduce)}
           className="container-page flex justify-end"
@@ -220,6 +225,14 @@ export function GlobalNav() {
           transition={entrance}
         >
           <div className="pointer-events-auto flex items-start gap-2" onMouseEnter={navHoverEnter} onMouseLeave={() => navHoverLeave()}>
+            {/* On a phone the translation message needs the whole row. */}
+            <div className={`${ISLAND} ${noticeOpen ? "max-[499px]:hidden" : ""}`}>
+              <AnalyticsToggle
+                open={openControl === "analytics"}
+                onOpenChange={setAnalyticsOpen}
+                blocked={noticeOpen || (openControl !== null && openControl !== "analytics")}
+              />
+            </div>
             <div ref={languageIsland} className={ISLAND}>
               <LanguageToggle
                 open={openControl === "language"}

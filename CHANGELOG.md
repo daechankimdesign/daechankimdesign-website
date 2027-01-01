@@ -25,6 +25,29 @@ Reference docs: `portfolio-master-prompt.md` (the phased plan), `portfolio-proje
   at the top after a finished case study, went from 100% to 24%. Each page is counted once,
   and an early tap still arrives.
 
+### 2027-01-01: Analytics ask for consent (issue 113, not released)
+
+- PostHog loads only after a visitor chooses "Full access". Until then nothing is sent,
+  queued or stored, and whatever PostHog left in the browser from earlier visits is
+  removed. The answer is kept in `localStorage` as `analytics-consent` (`lib/consent.ts`).
+- The question is a third control in the top bar, beside the language and theme
+  (`components/consent/AnalyticsToggle.tsx`). At rest it is an icon. Until it is answered it
+  widens to one line, "Allow analytics?", on each page load and folds away on a scroll or a
+  click elsewhere. Between 768 and 919 px it stays an icon, or it would cover the site menu.
+- Hover, focus or a tap opens "Full access" and "Necessary only". After a first "Necessary
+  only" it asks once more. Each yes gets confetti, drawn in the existing paper colors, and
+  none under reduced motion.
+- The same control changes the answer later. Choosing "Necessary only" there stops PostHog
+  and its replay at once and removes what it stored.
+- Without a PostHog token, as in local development, PostHog is not started.
+- `maskAllInputs` is now set in the code, because the message promises that typed text is
+  hidden. **If what PostHog records changes, change the message in all three languages.**
+- **The visit source from issue 120 is now kept only for visitors who already chose full
+  access.** A first-time visitor sent on to `/ko` or `/es` shows our own page as the source,
+  since keeping the real one would store data before consent.
+- Checked on a production build in Chrome, with PostHog's answers simulated. Not checked on
+  a real phone, in Safari or in Firefox.
+
 ### 2027-01-01: Firebase 13 (issue 114, not released)
 
 - `firebase` goes from 12.19.0 to 13.5.1, which clears the four high-severity warnings in

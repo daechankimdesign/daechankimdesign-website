@@ -5,7 +5,7 @@
    of the few named below, so no other page changes. Light comes from the top left, so every shadow falls down and to the
    right. --pp-tooth and --pp-pebble are painted by surface.ts.
    ============================================================================ */
-.pp-sheet, .pp-mat {
+.pp-sheet, .pp-mat, .pp-confetti {
   --sheet: #fdfdfb;            /* loose paper, the same as the hero wall's */
   --sheet-ink: #1e1e1e;        /* ink on loose paper, the same in both themes */
   --yellow: #fde769;
@@ -25,7 +25,7 @@
   --out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 /* The same desk with the light off. */
-:root[data-theme="dark"] :is(.pp-sheet, .pp-mat) {
+:root[data-theme="dark"] :is(.pp-sheet, .pp-mat, .pp-confetti) {
   --sheet: #e8e6e1;
   --yellow: #dfcb5c;
   --blue: #3f82bd;

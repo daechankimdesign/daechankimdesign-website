@@ -1,0 +1,56 @@
+/* ============================================================================
+   The analytics control in the top bar (AnalyticsToggle.tsx). The island around it is
+   GlobalNav's. Only the island has a border: inside it a choice is plain text, and
+   the dark pill is the only other shape.
+   ============================================================================ */
+.consent { overflow: hidden; word-break: keep-all; letter-spacing: -0.02em; }
+.consent-head { display: flex; align-items: center; height: 30px; }
+/* The same box as the theme's icon. */
+.consent-lead { position: relative; flex: none; width: 34px; height: 30px; border-radius: 99px; color: var(--color-fg); }
+.consent-lead svg { position: absolute; top: 6px; left: 8px; width: 18px; height: 18px; transition: opacity 0.2s; }
+.consent-lead:not([data-info]) svg:last-child, .consent-lead[data-info] svg:first-child { opacity: 0; }
+/* The "i" is a line that turns level and becomes a minus; its dot goes. */
+.consent-stem { transform: translateY(2px) rotate(90deg) scaleX(0.625); transform-origin: 12px 12px; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.consent-dot { transition: opacity 0.2s; }
+.consent-lead[data-info][aria-expanded="true"] .consent-stem { transform: none; }
+.consent-lead[data-info][aria-expanded="true"] .consent-dot { opacity: 0; }
+
+.consent-title { display: flex; flex: 1; align-items: center; justify-content: space-between; white-space: nowrap; }
+.consent-title > button:first-child { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 4px; height: 30px; border-radius: 99px; text-align: left; }
+.consent-title svg { flex: none; width: 16px; height: 16px; margin-right: 8px; color: var(--color-fg-muted); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s; }
+.consent-title [aria-expanded="true"] svg { transform: rotate(180deg); }
+.consent-title .consent-close svg { margin: 0; }
+.consent-close { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 99px; }
+.consent-close:hover svg { color: var(--color-fg); }
+
+.consent-fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.3s; }
+.consent-fold[data-open] { grid-template-rows: 1fr; visibility: visible; }
+.consent-fold > div { overflow: hidden; min-height: 0; }
+.consent-fold p { padding: 4px 8px 8px; color: var(--color-fg-muted); }
+.consent-fold b { font-weight: 600; color: var(--color-fg); }
+.consent-message { padding: 0 8px 8px 34px; color: var(--color-fg-muted); text-wrap: pretty; animation: consent-in 0.3s both; }
+
+/* One dark pill that slides to the choice, as in the site's menu. */
+.consent-pill { position: absolute; top: 0; left: 0; border-radius: 16px; background: var(--color-fg); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.consent-options, .consent-answers { position: relative; display: grid; margin-top: 4px; animation: consent-in 0.3s both; }
+.consent-options { grid-template-rows: 1fr 1fr; }
+.consent-answers { grid-template-columns: 1fr 1fr; }
+.consent-options .consent-pill { width: 100%; height: 50%; }
+.consent-answers .consent-pill { width: 50%; height: 100%; }
+[data-pill="necessary"] .consent-pill { transform: translateY(100%); }
+[data-pill="yes"] .consent-pill { transform: translateX(100%); }
+:is(.consent-options, .consent-answers) button { position: relative; border-radius: 16px; transition: color 0.15s; }
+.consent-options button { display: flex; flex-direction: column; justify-content: center; padding: 6px 12px; text-align: left; }
+.consent-options .text-note { color: var(--color-fg-muted); transition: color 0.15s; }
+.consent-options .text-nav, .consent-answers button { font-weight: 500; }
+.consent-answers button { height: 32px; }
+:is(.consent-options, .consent-answers) [data-lit], .consent-options [data-lit] .text-note { color: var(--color-canvas); }
+
+.consent :focus-visible { outline: 2px solid var(--color-fg); outline-offset: -2px; }
+.consent [data-lit]:focus-visible { outline: 1.5px solid var(--color-canvas); outline-offset: -4px; }
+@keyframes consent-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .consent, .consent * { transition: none !important; animation: none !important; }
+}
+
+.consent-confetti { position: fixed; z-index: 39; inset: 0; width: 100%; height: 100%; pointer-events: none; }

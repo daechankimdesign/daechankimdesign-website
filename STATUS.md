@@ -26,6 +26,7 @@ Firestore, Storage), `@google/genai`, PostHog.
   cutting mat look. The blog is a placeholder.
 - Translation into Korean and Spanish, started by a visitor and saved for everyone after.
 - Images resized and cached by `/api/media`. Pages cached by the CDN.
+- Analytics (PostHog) that start only after the visitor agrees.
 - One password-protected project, checked on the server.
 - Lint, tests, a build and a browser translation test on every pull request.
 
